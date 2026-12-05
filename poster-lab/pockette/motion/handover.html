@@ -1,0 +1,242 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pockette · hand-over · phone to phone</title>
+<script src="vendor/motion.js"></script>
+<script src="kit.js"></script>
+<style>
+  .stage{position:relative}
+  .world{position:absolute;left:0;top:0;transform-origin:0 0}
+  .device{position:absolute;width:424px;height:896px;padding:11px;border-radius:67px;background:#1B1B1D;
+    box-shadow:0 30px 60px rgba(0,0,0,.14);will-change:transform}
+  .device .phone{box-shadow:none}
+  .ui,.cards{position:absolute;inset:0}
+  .cards{z-index:20;pointer-events:none}
+  .cards .card{left:0;top:0}
+  .cards .card.grab{pointer-events:auto;cursor:grab;touch-action:none}
+  .cards .card.grab:active{cursor:grabbing}
+  .fs{position:absolute;left:0;top:0;height:17px;border-radius:50%;background:rgba(0,0,0,.16);filter:blur(8px)}
+  .label{position:absolute;left:0;right:0;text-align:center}
+  .hint{position:absolute;left:0;right:0;text-align:center;font:500 13px/18px Onest;color:#6B6B6B;display:flex;gap:6px;align-items:center;justify-content:center}
+  .pill{position:absolute;left:50%;transform:translateX(-50%);height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;font:500 16px Onest}
+  .circ{position:absolute;top:62px;width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center}
+  .dot{width:6px;height:6px;border-radius:3px;background:#111}
+  .tilt{display:flex;align-items:center;gap:10px;font:500 14px Onest;padding:0 16px;border-radius:22px;height:40px}
+  .tilt input{width:150px;accent-color:#111}
+  .tilt span{width:30px;color:#6B6B6B;font-variant-numeric:tabular-nums}
+</style></head><body>
+<h1>Hand-over · phone to phone</h1>
+<p class="lede">Three ways a card could pass from one phone to another. In all three the card is one object in a space both screens share: each phone draws the part of it that is over its own screen, so what has left one is already on the other, at the same height and speed, and the bezels hide the crossing. That is what makes it read as one card and not a send and a receive. On real phones it needs both people on Pockette's Hand over screen, the phones paired before anything moves (a second or two, and a one-time permission prompt each), and one shared clock. The QR code stays the way to reach someone without the app. Noa is handing her card to Theo; both are made up.</p>
+<div class="grid" id="grid"></div>
+<script>
+const M = window.Motion, grid = document.getElementById('grid');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+const NOA = K.CARDS[0];
+const PW = 402, PH = 874, BEZ = 11, CW = K.PAGE_CARD.w, CH = CW * 177 / 280, CY = K.PAGE_CARD.y + CH / 2;   // the card page's card
+const BACK = `<svg width="22" height="22" viewBox="0 0 22 22"><path d="M13.5 4.5 7 11l6.5 6.5" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const TICK = `<svg width="12" height="10" viewBox="0 0 18 16"><path d="M2 9.5l4.5 4.5L16 2" fill="none" stroke="#6B6B6B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/** A phone in the shared space. (sx, sy) is its screen's top-left before it is turned. */
+function device(world, sx, sy, rot = 0) {
+  const d = K.add(world, `<div class="device"><div class="phone"><div class="ui"></div><div class="cards"></div>
+    <div class="status"><span>9:41</span><div class="island"></div><span class="icons">▮▮▮ ◠ ▭</span></div><div class="homebar"></div></div></div>`);
+  Object.assign(d.style, { left: sx - BEZ + 'px', top: sy - BEZ + 'px', transform: `rotate(${rot}deg)` });
+  const cx = sx + PW / 2, cy = sy + PH / 2, a = rot * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+  return { el: d, ui: d.querySelector('.ui'), cards: d.querySelector('.cards'), rot,
+    local: (wx, wy) => [(wx - cx) * cos + (wy - cy) * sin + PW / 2, -(wx - cx) * sin + (wy - cy) * cos + PH / 2],
+    world: (lx, ly) => [cx + (lx - PW / 2) * cos - (ly - PH / 2) * sin, cy + (lx - PW / 2) * sin + (ly - PH / 2) * cos] };
+}
+/** The card as one phone sees it: the same pose, in that phone's own coordinates. */
+function cardIn(dev) {
+  const sh = K.add(dev.cards, `<div class="fs"></div>`);
+  const el = K.card(NOA, CW, { shadow: false }); dev.cards.appendChild(el);
+  return { el, set(p, opacity = 1) {
+    const [lx, ly] = dev.local(p.x, p.y), r = (p.rot - dev.rot) * Math.PI / 180, c = Math.abs(Math.cos(r)), s = Math.abs(Math.sin(r));
+    el.style.transform = `translate(${lx - CW / 2}px,${ly - CH / 2}px) rotate(${p.rot - dev.rot}deg)`;
+    el.style.opacity = opacity;
+    // the float shadow stays under the card however it is turned
+    const w = (c * CW + s * CH) * .84;
+    sh.style.width = w + 'px';
+    sh.style.transform = `translate(${lx - w / 2}px,${ly + (c * CH + s * CW) / 2 + 13}px)`;
+    sh.style.opacity = opacity;
+  } };
+}
+
+function tile({ title, note, w, h, scale, opts, controlsHTML = '', buttons = [], lift = 0 }) {
+  const t = K.add(grid, `<div class="tile" style="width:${Math.max(Math.round(w * scale), 320)}px"><div class="chip proto">Prototype · awaiting edits</div><h2>${title}</h2><p>${note}</p>
+    <div class="stage" style="width:${w * scale}px;height:${h * scale}px;margin:${lift}px 0"><div class="world" style="transform:scale(${scale})"></div></div>
+    <div class="controls"><button class="btn glass" data-r>Replay</button>${controlsHTML}</div></div>`);
+  const world = t.querySelector('.world'), controls = t.querySelector('.controls');
+  let stop = null;
+  const play = (more = {}) => { if (stop) stop(); world.innerHTML = ''; stop = scene(world, { scale, ...opts, ...more }, controls); };
+  t.querySelector('[data-r]').onclick = () => play();
+  for (const b of buttons) { const el = K.add(controls, `<button class="btn glass">${b.label}</button>`); el.onclick = () => play(b.opts); }
+  play();
+}
+
+/**
+ * One hand-over. layout 'side' (both upright, sender left) or 'face' (seen from above: the
+ * receiver's phone is across from you, turned half a turn). gesture 'drag' or 'tilt'.
+ */
+function scene(world, o, controls) {
+  const side = o.layout === 'side', tiltMode = o.gesture === 'tilt', reduce = o.reduce || K.reduce;
+  const B = side ? device(world, 449, BEZ) : device(world, BEZ, BEZ, 180);
+  const A = side ? device(world, BEZ, BEZ) : device(world, BEZ, 921);
+  const [sx, sy] = A.world(PW / 2, CY), [ex, ey] = B.world(PW / 2, CY), endRot = side ? 0 : 180;
+  const dx = ex - sx, dy = ey - sy, len2 = dx * dx + dy * dy;
+  const timers = [], anims = [];
+  const after = (s, f) => timers.push(setTimeout(f, s * 1000));
+  const fade = (el, to, d = .25) => anims.push(M.animate(el, { opacity: to }, { duration: d, ease: 'easeOut' }));
+
+  // ── the two screens ──
+  const top = (dev, title) => {
+    K.add(dev.ui, `<div class="circ glass" style="left:16px">${BACK}</div>`);
+    K.add(dev.ui, `<div class="label caps" style="top:76px;line-height:16px">${title}</div>`);
+  };
+  top(A, 'Hand over'); top(B, 'Receive');
+  const arrow = side ? '→' : '↑';
+  const say = tiltMode ? `Tip your phone toward Theo's` : side ? `Slide it to Theo's iPhone ${arrow}` : `Slide it up to Theo ${arrow}`;
+  const hintA = K.add(A.ui, `<div class="hint" style="top:${K.PAGE_CARD.hintY}px">${say}</div>`);
+  const sentA = K.add(A.ui, `<div class="hint" style="top:${K.PAGE_CARD.hintY}px;opacity:0">${TICK}Sent to Theo</div>`);
+  K.add(A.ui, `<div class="hint" style="top:790px"><span class="dot"></span>Theo's iPhone is ready</div>`);
+  const slot = K.add(B.ui, `<div style="position:absolute;left:${K.PAGE_CARD.x}px;top:${K.PAGE_CARD.y}px;width:${CW}px;height:${CH}px">
+    <svg width="${CW}" height="${CH}"><rect x=".75" y=".75" width="${CW - 1.5}" height="${CH - 1.5}" rx="15.25" fill="none" stroke="#CFCFCF" stroke-width="1.5" stroke-dasharray="7 6"/></svg></div>`);
+  const hintB = K.add(B.ui, `<div class="hint" style="top:${K.PAGE_CARD.hintY}px">Ready for Noa's card</div>`);
+  // the app's just-saved moment (Figma 265:335): 281 / 324 / 372 pt under the card's top
+  const saved = K.add(B.ui, `<div style="position:absolute;inset:0;opacity:0">
+    <div class="label" style="top:${K.PAGE_CARD.y + 281}px;font:600 24px/31px Onest;letter-spacing:-.01em">In your pockette</div>
+    <div class="label" style="top:${K.PAGE_CARD.y + 324}px;font:400 15px/19px Onest;color:#6B6B6B">${NOA.name} is saved to your Network.</div>
+    <div class="pill pillglass" style="top:${K.PAGE_CARD.y + 372}px;width:200px">Add how we met</div></div>`);
+
+  // ── the card, once, in the space both screens share ──
+  const cA = cardIn(A), cB = cardIn(B);
+  const S = { x: sx, y: sy, vx: 0, vy: 0, mode: 'rest', tilt: 0 };
+  const progress = (x = S.x, y = S.y) => ((x - sx) * dx + (y - sy) * dy) / len2;
+  // face to face it turns half a turn on the way, to arrive the right way up for them
+  // B2 holds the turn until the card is whole on their screen (past .66 of the way), so the crossing is a straight slide
+  const rotAt = (p) => endRot * (o.turn === 'land' ? smooth((p - .66) / .34) : smooth((p - .1) / .8));
+  let fadeOut = 1, fadeIn = 0;            // Reduce Motion only
+  const render = () => {
+    const p = clamp(progress());
+    if (reduce) { cA.set({ x: sx, y: sy, rot: 0 }, fadeOut); cB.set({ x: ex, y: ey, rot: endRot }, fadeIn); }
+    else { const pose = { x: S.x, y: S.y, rot: rotAt(p) }; cA.set(pose); cB.set(pose); }
+    if (S.mode !== 'landed') { hintA.style.opacity = 1 - clamp(p * 5); hintB.style.opacity = 1 - clamp((p - .5) * 4); }
+    if (tiltMode) A.el.style.transform = `perspective(1500px) rotateY(${S.tilt * .7}deg)`;
+  };
+  if (tiltMode) A.el.style.transformOrigin = '100% 50%';   // the edge beside the other phone stays down
+
+  const land = () => {
+    S.mode = 'landed'; S.x = ex; S.y = ey; S.vx = S.vy = 0;
+    hintA.style.opacity = 0; hintB.style.opacity = 0; fade(slot, 0, .2); fade(saved, 1, .3); fade(sentA, 1, .25);
+    // handing a card over doesn't use it up: your own is back a beat later
+    after(.35, () => {
+      const copy = K.card(NOA, CW); Object.assign(copy.style, { left: K.PAGE_CARD.x + 'px', top: K.PAGE_CARD.y + 'px', opacity: 0 });
+      A.cards.appendChild(copy);
+      anims.push(M.animate(copy, { opacity: [0, 1], y: reduce ? 0 : [18, 0] }, { type: 'spring', duration: .5, bounce: 0 }));
+    });
+    if (tiltMode) level();
+  };
+
+  // ── motion: a critically damped spring to wherever the card is going, carrying its speed ──
+  const spring = (h, tx, ty, dur) => {
+    const w = 2 * Math.PI / dur, k = w * w, c = 2 * w;
+    S.vx += (-k * (S.x - tx) - c * S.vx) * h; S.vy += (-k * (S.y - ty) - c * S.vy) * h;
+    S.x += S.vx * h; S.y += S.vy * h;
+    return Math.hypot(S.x - tx, S.y - ty) < .5 && Math.hypot(S.vx, S.vy) < 8;
+  };
+  const step = (h) => {
+    if (S.mode === 'fly') { if (spring(h, ex, ey, o.fly || (side ? .7 : .95))) land(); }
+    else if (S.mode === 'home') { if (spring(h, sx, sy, .5)) { S.mode = 'rest'; S.x = sx; S.y = sy; S.vx = S.vy = 0; } }
+    else if (tiltMode && (S.mode === 'rest' || S.mode === 'slide')) {
+      // gravity down the slope, less friction; under about 7° the card stays put
+      const t = S.tilt * Math.PI / 180, a = 2400 * (Math.sin(t) - .12 * Math.cos(t));
+      if (S.mode === 'rest') { if (a > 0) S.mode = 'slide'; return; }
+      S.vx = Math.max(0, S.vx + a * h); S.x += S.vx * h;
+      if (progress() > .5) S.mode = 'fly';                    // over the gap: the other phone has it
+      else if (S.vx === 0 && a <= 0) S.mode = 'home';          // leveled in time: it settles back
+    }
+  };
+  let raf = 0, last = 0, live = true;
+  const frame = (t) => {
+    if (!live) return;
+    const dt = Math.min(.034, last ? (t - last) / 1000 : 0); last = t;
+    const n = Math.max(1, Math.ceil(dt / .004));
+    for (let i = 0; i < n; i++) step(dt / n);
+    render(); raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+  // The lab's clock, for checking a moment without waiting on real frames.
+  world.__advance = (ms) => { for (let i = 0; i < ms / 4; i++) step(.004); render(); return { mode: S.mode, x: Math.round(S.x), y: Math.round(S.y), p: +progress().toFixed(2) }; };
+
+  // ── gestures ──
+  let touched = false;
+  if (reduce) {
+    // no travel: the card leaves one screen and is on the other
+    const go = () => { if (S.mode !== 'rest') return; S.mode = 'fading';
+      anims.push(M.animate(1, 0, { duration: .2, onUpdate: (v) => { fadeOut = v; } }));
+      after(.2, () => anims.push(M.animate(0, 1, { duration: .2, onUpdate: (v) => { fadeIn = v; } })));
+      after(.4, land); };
+    cA.el.classList.add('grab'); cA.el.onclick = go; after(1.1, go);
+  } else if (tiltMode) {
+    const input = controls.querySelector('input'), out = controls.querySelector('.tilt span');
+    const show = () => { input.value = S.tilt; out.textContent = Math.round(S.tilt) + '°'; };
+    let auto = null;
+    const tiltTo = (deg, d) => { if (auto) auto.stop(); auto = M.animate(S.tilt, deg, { duration: d, ease: 'easeInOut', onUpdate: (v) => { S.tilt = v; show(); } }); anims.push(auto); };
+    var level = () => tiltTo(0, .5);
+    input.oninput = () => { touched = true; if (auto) auto.stop(); S.tilt = +input.value; show(); };
+    S.tilt = 0; show();
+    after(1.0, () => { if (!touched) tiltTo(22, .8); });
+  } else {
+    const toWorld = (e) => { const r = world.getBoundingClientRect(); return [(e.clientX - r.left) / o.scale, (e.clientY - r.top) / o.scale]; };
+    let grab = null, trail = [];
+    const down = (e) => {
+      if (S.mode === 'landed') return;
+      touched = true; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+      const [wx, wy] = toWorld(e); grab = [S.x - wx, S.y - wy]; S.mode = 'drag'; S.vx = S.vy = 0; trail = [[performance.now(), S.x, S.y]];
+    };
+    const move = (e) => {
+      if (!grab) return;
+      const [wx, wy] = toWorld(e); let x = wx + grab[0], y = wy + grab[1];
+      // free along the way to the other phone, held back across it and behind the start
+      const p = progress(x, y), ax = sx + dx * p, ay = sy + dy * p, pp = p < 0 ? p * .2 : p;
+      S.x = sx + dx * pp + (x - ax) * .15; S.y = sy + dy * pp + (y - ay) * .15;
+      trail.push([performance.now(), S.x, S.y]); if (trail.length > 6) trail.shift();
+      if (o.reach && progress() > o.reach) up();   // your finger is at your top edge: the push carries the rest
+    };
+    const up = () => {
+      if (!grab) return; grab = null;
+      const a = trail[0], b = trail[trail.length - 1], dt = (b[0] - a[0]) / 1000;
+      if (dt > 0 && performance.now() - b[0] < 90) { S.vx = (b[1] - a[1]) / dt; S.vy = (b[2] - a[2]) / dt; }
+      // where the throw would carry it decides: past about a third of the way, it goes
+      S.mode = progress(S.x + S.vx * .18, S.y + S.vy * .18) > .34 ? 'fly' : 'home';
+    };
+    for (const c of [cA, cB]) { c.el.classList.add('grab'); c.el.onpointerdown = down; c.el.onpointermove = move; c.el.onpointerup = up; c.el.onpointercancel = up; }
+    // shown once on its own: a flick
+    after(1.1, () => { if (!touched && S.mode === 'rest') { S.vx = dx / Math.sqrt(len2) * 700; S.vy = dy / Math.sqrt(len2) * 700; S.mode = 'fly'; } });
+  }
+  render();
+  return () => { live = false; cancelAnimationFrame(raf); timers.forEach(clearTimeout); anims.forEach((a) => { try { a.stop(); } catch (e) {} }); };
+}
+
+tile({
+  title: 'A · Side by side · slide across',
+  note: 'Both phones are on Hand over and already connected. Drag the card toward the other phone, or flick it: you can leave it half on each screen. Let go early and it springs back; past about a third of the way it carries on, at the speed you gave it, and settles in the slot. Theo gets the same saved moment a scan gives, and Noa\'s own card is back a beat later, because handing one over doesn\'t use it up. No sensing of where the other phone is: the direction of the swipe says it. Drag it yourself after the first run.',
+  w: 862, h: 896, scale: .6, opts: { layout: 'side', gesture: 'drag' },
+  buttons: [{ label: 'Reduce motion', opts: { reduce: true } }],
+});
+tile({
+  title: 'B · Face to face · slide up and turn',
+  note: 'Two people facing each other, seen from above: the top phone is Theo\'s, so it reads upside down to you. The card leaves through the top edge, enters through his top edge and turns half a turn on the way, so it arrives the right way up for him, as a paper card is turned when it is handed over. The pick, and the one built in the app. Drag it up yourself.',
+  w: 424, h: 1806, scale: .44, opts: { layout: 'face', gesture: 'drag' },
+});
+tile({
+  title: 'B2 · Face to face · straight across, turns as it lands',
+  note: 'B\'s layout with A\'s straight crossing. Kept for comparison: B is the pick, and the one built in the app. The card crosses the two top edges without turning, so it reads as one card passing under the bezels, as in A. It turns only once it is whole on Theo\'s screen, in the last third of the way, as it slows into the slot. Your finger can\'t leave your own phone, so the drag ends at your top edge and the push carries the rest. Drag it up yourself.',
+  w: 424, h: 1806, scale: .44, opts: { layout: 'face', gesture: 'drag', turn: 'land', reach: .5, fly: .85 },
+});
+tile({
+  title: 'C · Side by side · tilt to pour',
+  note: 'The video\'s gesture, with one card and no finger on it. Lift the far edge of your phone and the card slides downhill, slowly then faster, off the low edge and into the phone beside it; under about 7° it stays put, and if you level the phone before it leaves it settles back. It needs the motion sensor only. Drag the Tilt slider to try it.',
+  w: 862, h: 896, scale: .6, opts: { layout: 'side', gesture: 'tilt' }, lift: 30,   // room for the lifted edge, which comes toward you
+  controlsHTML: `<label class="tilt glass">Tilt <input type="range" min="0" max="30" step="0.5" value="0"><span>0°</span></label>`,
+});
+</script></body></html>

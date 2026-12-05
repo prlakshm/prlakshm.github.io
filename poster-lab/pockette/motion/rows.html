@@ -1,0 +1,261 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pockette · rows · menu or dial</title>
+<script src="vendor/motion.js"></script>
+<script src="kit.js"></script>
+<style>
+  .back{position:absolute;inset:0;background:#C9C9C9}
+  .sheet{position:absolute;left:0;right:0;top:62px;bottom:0;background:#FAFAFA;border-radius:38px 38px 0 0;overflow:hidden}
+  .bar{height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+  .circ{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center}
+  .caps{font:600 12px Onest;letter-spacing:.24em}
+  .scroll{position:absolute;top:76px;bottom:0;left:0;right:0;overflow-y:auto;padding:0 16px 300px;scrollbar-width:none}
+  .scroll::-webkit-scrollbar,.track::-webkit-scrollbar{display:none}
+  .sec{font:600 11px Onest;letter-spacing:.2em;color:#6B6B6B;margin:20px 16px 10px}
+  .group{background:#fff;border-radius:27px;padding:0 16px}
+  .plain{height:54px;display:flex;align-items:center;font:400 17px Onest;border-bottom:1px solid #E6E6E6}
+  .plain:last-child{border:0}
+  .row{position:relative;border-bottom:1px solid #E6E6E6}
+  .row.active{background:linear-gradient(#F4F4F4,#F4F4F4) no-repeat;background-size:calc(100% + 16px) 100%;background-position:-8px 0;border-radius:10px}
+  .line{min-height:52px;display:flex;align-items:center;gap:12px}
+  .tagbox{width:104px;flex:none;display:flex;align-items:center;gap:2px}
+  .tag,.chev{display:flex;align-items:center;gap:5px;font:500 15px Onest;color:#111;background:none;border:0;padding:0;cursor:pointer;height:44px;white-space:nowrap}
+  .chev{width:20px;justify-content:center;flex:none}
+  .lab,.lab2{border:0;outline:0;background:#F0F0F0;border-radius:8px;height:30px;padding:0 8px;font:500 15px Onest;color:#111;min-width:0}
+  .lab{width:82px}
+  .lab2{width:100%;box-sizing:border-box}
+  .val{flex:1;min-width:0;width:100%;border:0;outline:0;background:none;font:400 15px Onest;color:#6B6B6B;padding:0}
+  .val::placeholder,.lab::placeholder,.lab2::placeholder{color:#B5B5B5;font-weight:400}
+  .col{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .st{flex:none;width:14px;display:flex;justify-content:center}
+  /* 2 px under the value, like the app's two-line rows (title over a 13 pt note) */
+  .help{font:400 13px/17px Onest;color:#C8372D;padding:0 0 12px 116px;margin-top:-15px;display:none}
+  .row.bad .help{display:block}
+  .add{height:52px;display:flex;align-items:center;gap:14px;font:500 15px Onest;cursor:pointer;user-select:none}
+  /* A: the menu */
+  .menu{position:absolute;z-index:60;width:216px;border-radius:22px;padding:6px;background:rgba(255,255,255,.94);backdrop-filter:blur(20px);
+    box-shadow:0 20px 50px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.08);transform-origin:20% 0}
+  .menu .i{height:36px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:400 16px Onest;cursor:pointer}
+  .menu .i:hover{background:rgba(0,0,0,.05)}
+  .menu hr{border:0;height:1px;background:rgba(0,0,0,.08);margin:5px 12px}
+  /* B and C: the dial */
+  .wheel{position:relative;flex:none;user-select:none;touch-action:none;
+    -webkit-mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
+  .wheel .band{position:absolute;left:0;right:0;border-radius:9px;background:rgba(0,0,0,.055);pointer-events:none}
+  .track{height:100%;box-sizing:border-box;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;cursor:grab}
+  .wi{scroll-snap-align:center;display:flex;align-items:center;justify-content:center;font:500 15px Onest;will-change:transform}
+  .wheel.big .wi{font:400 21px Onest}
+  .panel{position:absolute;left:0;right:0;bottom:0;height:274px;z-index:60;background:#F1F1F3;border-top:1px solid rgba(0,0,0,.08)}
+  .pbar{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;font:400 13px Onest;color:#6B6B6B}
+  .pbar b{font:600 16px Onest;color:#111;cursor:pointer}
+  .pw{display:flex;justify-content:center}
+</style></head><body>
+<h1>Rows · menu or dial</h1>
+<p class="lede">Three ways to choose what a row is, on the edit sheet at iPhone 17 size. All three share one list: link types (Website, Portfolio, Instagram and so on) only accept a valid value and get the arrow; fact types (Company, School, Role, City) take any text and never get one. The second row starts wrong on purpose: Portfolio with "Studio 4 store". Try fixing it in each: retype it as a web address, or change its type to Company. Everything here is live: the fields type, the menu opens, the dials scroll (drag, wheel, or tap an option). The section is called Details in these mocks, which is my suggestion for the rename.</p>
+<div class="grid" id="grid"></div>
+<script>
+const grid = document.getElementById('grid');
+const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
+
+// ── what a row can be ─────────────────────────────────────────────────────
+const LINKS = [['Website', 'url', 'example.com'], ['Portfolio', 'url', 'example.com'],
+  ['Instagram', 'handle', '@handle'], ['LinkedIn', 'url', 'linkedin.example/in/you'], ['Email', 'email', 'name@example.com'], ['Phone', 'phone', '(555) 010-0000']];
+const FACTS = [['Company', 'text', 'Where you work'], ['School', 'text', 'Where you study'], ['Role', 'text', 'What you do'], ['City', 'text', 'Where you are']];
+const TYPES = [...LINKS, ...FACTS, ['Other', 'custom', 'Anything']].map(([name, kind, ph]) => ({ name, kind, ph }));
+const NEED = { url: 'a link, like example.com', handle: 'a handle, like @name', email: 'an email address', phone: 'a phone number' };
+const RX = { url: /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i, handle: /^@?[\w.]{2,30}$/, email: /^\S+@[\w-]+(\.[\w-]+)+$/, phone: /^[\d\s()+.-]{7,}$/ };
+/** 'empty' | 'link' (opens something, gets the arrow) | 'text' (a fact) | 'bad' (a link type with something that is not a link). */
+const check = (kind, v) => {
+  v = v.trim();
+  if (!v) return 'empty';
+  if (kind === 'text') return 'text';
+  if (kind === 'custom') return RX.url.test(v) || RX.email.test(v) ? 'link' : 'text';
+  return RX[kind].test(v) ? 'link' : 'bad';
+};
+const START = () => [{ type: 0, value: 'ines-calder.example' }, { type: 1, value: 'Studio 4 store' }, { type: 2, value: '@ines.film' }];
+
+const X = `<svg width="16" height="16" viewBox="0 0 16 16"><path d="M2.5 2.5l11 11M13.5 2.5l-11 11" stroke="#111" stroke-width="1.7" stroke-linecap="round"/></svg>`;
+const CHECK = `<svg width="18" height="16" viewBox="0 0 18 16"><path d="M2 9.5l4.5 4.5L16 2" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const CHEV = `<svg width="8" height="12" viewBox="0 0 8 12"><path d="M1.2 4.2 4 1.5l2.8 2.7M1.2 7.8 4 10.5l2.8-2.7" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ARROW = `<svg width="10" height="10" viewBox="0 0 9 9"><path d="M1.5 7.5l6-6M3 1.5h4.5V6" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const BANG = `<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.2" fill="none" stroke="#C8372D" stroke-width="1.4"/><path d="M7 3.8v3.8" stroke="#C8372D" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="10" r=".9" fill="#C8372D"/></svg>`;
+const TICK = `<svg width="13" height="11" viewBox="0 0 18 16"><path d="M2 9.5l4.5 4.5L16 2" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const PLUS = `<svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1.5v13M1.5 8h13" stroke="#111" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+
+// ── the edit sheet ────────────────────────────────────────────────────────
+function sheet(phone) {
+  K.add(phone, `<div class="back"></div>`);
+  const sh = K.add(phone, `<div class="sheet">
+    <div class="bar"><div class="circ glass">${X}</div><div class="caps">EDIT CARD</div><div class="circ glass">${CHECK}</div></div>
+    <div class="scroll">
+      <div class="sec">ON THE CARD</div>
+      <div class="group"><div class="plain">Ines Calder</div><div class="plain">35mm, always</div></div>
+      <div class="sec">DETAILS</div>
+      <div class="group rows"></div>
+    </div></div>`);
+  return { rows: sh.querySelector('.rows') };
+}
+const labelOf = (r) => TYPES[r.type].kind === 'custom' ? (r.label || 'This row') : TYPES[r.type].name;
+/** Placeholder, arrow or warning, and the line that says what a link type needs. */
+function refresh(row, r) {
+  const t = TYPES[r.type], s = check(t.kind, r.value);
+  row.querySelector('.val').placeholder = t.ph;
+  row.classList.toggle('bad', s === 'bad');
+  row.querySelector('.st').innerHTML = s === 'link' ? ARROW : s === 'bad' ? BANG : '';
+  row.querySelector('.help').textContent = s === 'bad' ? `Needs ${NEED[t.kind]}.` : '';
+}
+
+// ── A and C: a one-line row whose label is a button ───────────────────────
+function rowLine(r, pick) {
+  const row = el(`<div class="row"><div class="line"><div class="tagbox"></div><input class="val" spellcheck="false"><span class="st"></span></div><div class="help"></div></div>`);
+  const val = row.querySelector('.val'), box = row.querySelector('.tagbox');
+  val.value = r.value;
+  val.oninput = () => { r.value = val.value; refresh(row, r); };
+  const after = () => { drawTag(); refresh(row, r); };
+  function drawTag() {
+    const t = TYPES[r.type];
+    box.innerHTML = '';
+    if (t.kind === 'custom') {
+      // Custom / Other: the label itself becomes a field, in place.
+      const inp = el(`<input class="lab" placeholder="Label" spellcheck="false">`);
+      inp.value = r.label || '';
+      inp.oninput = () => { r.label = inp.value; refresh(row, r); };
+      const b = el(`<button class="chev" aria-label="Change type">${CHEV}</button>`);
+      b.onclick = () => pick(r, b, after, row);
+      box.append(inp, b);
+      if (r.fresh) { r.fresh = false; inp.focus(); }
+    } else {
+      const b = el(`<button class="tag">${t.name}${CHEV}</button>`);
+      b.onclick = () => pick(r, b, after, row);
+      box.append(b);
+    }
+  }
+  after();
+  return row;
+}
+
+// ── A: the menu ───────────────────────────────────────────────────────────
+function openMenu(phone, r, anchor, done) {
+  const m = el(`<div class="menu"></div>`), scrim = el(`<div style="position:absolute;inset:0;z-index:59"></div>`);
+  const close = () => { scrim.remove(); m.remove(); };
+  TYPES.forEach((t, j) => {
+    if (j === LINKS.length || j === TYPES.length - 1) m.appendChild(el('<hr>'));
+    const i = el(`<div class="i"><span>${t.kind === 'custom' ? 'Custom…' : t.name}</span>${j === r.type ? TICK : ''}</div>`);
+    i.onclick = () => { if (r.type !== j) { r.type = j; r.fresh = t.kind === 'custom'; } close(); done(); };
+    m.appendChild(i);
+  });
+  scrim.onclick = close;
+  phone.append(scrim, m);
+  // Under the label; if there is no room below, it opens upward, as iOS menus do.
+  const pr = phone.getBoundingClientRect(), ar = anchor.getBoundingClientRect(), h = m.offsetHeight;
+  let top = ar.bottom - pr.top + 2;
+  if (top + h > 874 - 20) top = Math.max(60, ar.top - pr.top - h - 2);
+  if (top < 60) top = 874 - 20 - h;
+  m.style.left = Math.max(12, ar.left - pr.left - 14) + 'px';
+  m.style.top = top + 'px';
+  m.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 180, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+
+// ── B and C: a dial ───────────────────────────────────────────────────────
+function wheel(index, { item = 32, visible = 3, width = 104, big = false, onChange }) {
+  const pad = item * (visible - 1) / 2;
+  const w = el(`<div class="wheel${big ? ' big' : ''}" style="height:${item * visible}px;width:${width}px"><div class="band" style="height:${item}px;top:${pad}px"></div><div class="track" style="padding:${pad}px 0"></div></div>`);
+  const track = w.querySelector('.track');
+  TYPES.forEach((t) => track.appendChild(el(`<div class="wi" style="height:${item}px">${t.name}</div>`)));
+  let cur = index;
+  const paint = () => {
+    const pos = track.scrollTop / item;
+    [...track.children].forEach((c, j) => {
+      const d = Math.abs(j - pos);
+      c.style.opacity = Math.max(.22, 1 - d * .5);
+      c.style.transform = `scale(${Math.max(.84, 1 - d * .09)})`;
+      c.style.color = d < .5 ? '#111' : '#6B6B6B';
+    });
+    const k = Math.min(TYPES.length - 1, Math.max(0, Math.round(pos)));
+    if (k !== cur) { cur = k; onChange(k); }
+  };
+  track.onscroll = paint;
+  requestAnimationFrame(() => { track.scrollTop = index * item; paint(); });
+  // Drag with a mouse as with a finger; a tap on an option turns the dial to it.
+  let drag = null;
+  track.onpointerdown = (e) => { drag = { y: e.clientY, top: track.scrollTop, moved: false }; track.setPointerCapture(e.pointerId); track.style.scrollSnapType = 'none'; };
+  track.onpointermove = (e) => { if (!drag) return; const dy = e.clientY - drag.y; if (Math.abs(dy) > 3) drag.moved = true; track.scrollTop = drag.top - dy; };
+  const end = (e) => {
+    if (!drag) return;
+    const moved = drag.moved; drag = null;
+    const y = e.clientY - track.getBoundingClientRect().top + track.scrollTop - pad;
+    const to = moved ? Math.round(track.scrollTop / item) : Math.floor(y / item);
+    track.scrollTo({ top: Math.min(TYPES.length - 1, Math.max(0, to)) * item, behavior: 'smooth' });
+    setTimeout(() => { track.style.scrollSnapType = ''; }, 350);
+  };
+  track.onpointerup = end; track.onpointercancel = end;
+  return w;
+}
+
+// B: a dial in every row, the field beside it. "Other" is the dial's last stop.
+function rowDial(r) {
+  const row = el(`<div class="row"><div class="line" style="min-height:104px"><div class="wslot"></div>
+    <div class="col"><input class="lab2" placeholder="Label" spellcheck="false" style="display:none"><input class="val" spellcheck="false"></div><span class="st"></span></div><div class="help"></div></div>`);
+  const val = row.querySelector('.val'), lab = row.querySelector('.lab2');
+  val.value = r.value;
+  val.oninput = () => { r.value = val.value; refresh(row, r); };
+  lab.oninput = () => { r.label = lab.value; refresh(row, r); };
+  const sync = () => { lab.style.display = TYPES[r.type].kind === 'custom' ? '' : 'none'; refresh(row, r); };
+  row.querySelector('.wslot').appendChild(wheel(r.type, { onChange: (k) => { r.type = k; sync(); } }));
+  sync();
+  return row;
+}
+
+// C: one dial, at the bottom, where the keyboard would be.
+function openPanel(phone, r, done, row) {
+  if (phone.__closePanel) phone.__closePanel();
+  const p = el(`<div class="panel"><div class="pbar"><span>What is this row?</span><b>Done</b></div><div class="pw"></div></div>`);
+  row.classList.add('active');
+  p.querySelector('.pw').appendChild(wheel(r.type, { item: 36, visible: 5, width: 300, big: true, onChange: (k) => { r.type = k; done(); } }));
+  const close = () => {
+    phone.__closePanel = null;
+    row.classList.remove('active');
+    p.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 220, easing: 'ease-in' }).onfinish = () => p.remove();
+  };
+  phone.__closePanel = close;
+  p.querySelector('b').onclick = () => { close(); if (TYPES[r.type].kind === 'custom') { r.fresh = true; done(); } };
+  phone.appendChild(p);
+  p.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.32,.72,0,1)' });
+}
+
+function build(phone, kind) {
+  const s = sheet(phone), state = START();
+  const pick = kind === 'A' ? (r, anchor, after) => openMenu(phone, r, anchor, after) : (r, anchor, after, row) => openPanel(phone, r, after, row);
+  const make = (r) => kind === 'B' ? rowDial(r) : rowLine(r, pick);
+  const add = el(`<div class="add">${PLUS}<span>Add detail</span></div>`);
+  add.onclick = () => {
+    const used = new Set(state.map((r) => r.type)), t = TYPES.findIndex((_, j) => !used.has(j));
+    const r = { type: t < 0 ? TYPES.length - 1 : t, value: '' };
+    state.push(r);
+    s.rows.insertBefore(make(r), add);
+  };
+  state.forEach((r) => s.rows.appendChild(make(r)));
+  s.rows.appendChild(add);
+  return () => { if (phone.__closePanel) phone.__closePanel = null; };
+}
+
+K.tile(grid, {
+  status: 'final',
+  title: 'A · Menu · no dial',
+  note: 'Chosen, and built into the app\'s edit sheet. Tap a label and a menu lists every type at once: links, then facts, then Custom. Custom turns the label into a field in the row, with no second screen. A link type holding something that is not a link gets one red line right under the value, once you leave the row.',
+  extra: [{ label: 'Open menu', onClick: (ph) => ph.querySelectorAll('.tag')[1].click() }],
+  run: (phone) => build(phone, 'A'),
+});
+K.tile(grid, {
+  status: 'proto',
+  title: 'B · A dial in every row',
+  note: 'The dial on the left, the field on the right. Other is the last stop on the dial and opens a label field above the value. It is the most tactile of the three, and the most costly: each row is twice as tall, only three types show at a time, and a dial scrolls inside a sheet that also scrolls. Add two rows, then scroll the sheet with the pointer over a dial.',
+  run: (phone) => build(phone, 'B'),
+});
+K.tile(grid, {
+  status: 'proto',
+  title: 'C · One dial, at the bottom',
+  note: 'The dial done the way iOS does it: rows stay one line, and tapping a label raises one large dial where the keyboard would be. The row changes as you turn it. Other opens the label field when you tap Done. The cost: two taps and a scroll for what the menu does in two taps, and you cannot turn the dial and type at once.',
+  extra: [{ label: 'Open dial', onClick: (ph) => (ph.querySelectorAll('.tag')[1] || ph.querySelector('.chev')).click() }],
+  run: (phone) => build(phone, 'C'),
+});
+</script></body></html>

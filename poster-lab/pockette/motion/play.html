@@ -1,0 +1,504 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pockette · play · snap, deal, pocket, load</title>
+<script>
+// ?clock: a test clock for checking stills. Time only moves when __advance(ms) is called, so a
+// frame can be inspected even when the tab is in the background. Not used in normal viewing.
+if (new URLSearchParams(location.search).has('clock')) {
+  delete Element.prototype.animate;                    // Motion falls back to its own frame driver
+  let now = 0, id = 0, raf = [], timers = [];
+  performance.now = () => now;
+  window.requestAnimationFrame = (fn) => { raf.push({ id: ++id, fn }); return id; };
+  window.cancelAnimationFrame = (i) => { raf = raf.filter(r => r.id !== i); };
+  window.setTimeout = (fn, ms = 0) => { timers.push({ id: ++id, at: now + ms, fn }); return id; };
+  window.clearTimeout = (i) => { timers = timers.filter(t => t.id !== i); };
+  const tick = () => new Promise(r => queueMicrotask(r));   // Motion caches "now" until a microtask runs
+  window.__advance = async (ms) => {
+    const end = now + ms;
+    while (now < end - 1e-6) {
+      now = Math.min(end, now + 1000 / 60);
+      await tick();
+      for (;;) { timers.sort((a, b) => a.at - b.at); const t = timers[0]; if (!t || t.at > now) break; timers.shift(); t.fn(); await tick(); }
+      const q = raf; raf = []; q.forEach(r => r.fn(now));
+      await tick();
+    }
+    return now;
+  };
+}
+</script>
+<script src="vendor/motion.js"></script>
+<script src="kit.js"></script>
+<style>
+  .ui{position:absolute;z-index:10}
+  .circle{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center}
+  .pill{height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:8px;font:500 16px Onest;color:#111}
+  .center{left:0;right:0;text-align:center}
+  .name{font:600 24px Onest;letter-spacing:-.01em}
+  .bio{font:400 15px Onest;color:#6B6B6B}
+  .label{position:absolute;width:170px;text-align:center;z-index:9}
+  .label b{display:block;font:500 15px Onest;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .label span{display:block;font:400 13px Onest;color:#6B6B6B;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .search{left:16px;right:16px;top:134px;height:44px;border-radius:22px;background:#F0F0F0;color:#6B6B6B;font:400 16px Onest;display:flex;align-items:center;gap:10px;padding:0 16px}
+  .island{left:92.5px;top:784px;width:217px;height:56px;border-radius:28px;z-index:30}
+  .island .seg{position:absolute;top:5px;width:104px;height:46px;border-radius:23px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .island .t{position:absolute;top:0;width:104px;height:56px;display:flex;align-items:center;justify-content:center;font:500 15px Onest;color:#6B6B6B}
+  .fade{left:0;right:0;top:700px;height:174px;z-index:20;background:linear-gradient(rgba(250,250,250,0),#F0F0F0 85%,#E6E6E6);pointer-events:none}
+  .toast{left:50%;top:60px;height:44px;border-radius:22px;padding:0 18px 0 12px;display:flex;align-items:center;gap:10px;font:500 15px Onest;z-index:40;white-space:nowrap}
+  .sheet{left:36px;width:330px;border-radius:32px;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.06);z-index:30;text-align:center}
+</style></head><body>
+<h1>Play · snap, deal, pocket, load</h1>
+<p class="lede">Four physical moments for the app, drawn at iPhone 17 size with the app's real card art and the app's real layout (card pages, Network grid, the final pill). <b>Final · in the app</b> tiles use the same numbers as the Swift code. <b>Prototype</b> tiles are still open and wait for your edits. Each one is a threshold moment (gone, arrived, kept, working), so it can be a little expressive; everything around it stays calm. Every tile has a Reduce Motion version.</p>
+<div class="grid" id="grid"></div>
+<script>
+const { animate } = Motion;
+const grid = document.getElementById('grid');
+
+// ── helpers ────────────────────────────────────────────────────────────────
+function scene() {
+  const timers = [], anims = [], raf = { id: 0 };
+  const sc = {
+    // freeze(): holds the scene on the current frame (used to check stills; not part of the motion)
+    freeze() { timers.forEach(clearTimeout); cancelAnimationFrame(raf.id); anims.forEach(c => { try { c.pause(); } catch (e) {} }); },
+    at(ms, fn) { timers.push(setTimeout(fn, ms)); },
+    a(...args) { const c = animate(...args); anims.push(c); return c; },
+    raf(fn) { const loop = (t) => { if (fn(t) !== false) raf.id = requestAnimationFrame(loop); }; raf.id = requestAnimationFrame(loop); },
+    stop() { timers.forEach(clearTimeout); cancelAnimationFrame(raf.id); anims.forEach(c => { try { c.stop(); } catch (e) {} }); },
+  };
+  (window.__scenes ||= []).push(sc);
+  return sc;
+}
+const add = K.add;
+const CHEVRON = `<svg width="22" height="22" viewBox="0 0 22 22"><path d="M13.5 4.5 7 11l6.5 6.5" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const DOTS = `<svg width="22" height="22" viewBox="0 0 22 22"><g fill="#111"><circle cx="4.5" cy="11" r="1.9"/><circle cx="11" cy="11" r="1.9"/><circle cx="17.5" cy="11" r="1.9"/></g></svg>`;
+const CHECK = `<svg width="18" height="18" viewBox="0 0 18 18"><path d="M3.5 9.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function cardPageChrome(ph) {
+  add(ph, `<div class="ui circle glass">${CHEVRON}</div>`, { left: '16px', top: '62px' });
+  add(ph, `<div class="ui circle glass">${DOTS}</div>`, { right: '16px', top: '62px' });
+}
+function island(ph, sel = 'Network') {
+  const isl = add(ph, `<div class="ui island glass"><div class="seg" style="left:${sel === 'Network' ? 108 : 5}px"></div>
+    <div class="t" style="left:5px;${sel !== 'Network' ? 'color:#111' : ''}">My Cards</div><div class="t" style="left:108px;${sel === 'Network' ? 'color:#111' : ''}">Network</div></div>`);
+  return isl;
+}
+// A positioned wrapper that carries x/y/scale/rotate, so the card inside can tilt in 3D
+// (rotateX with its own perspective) about its own center instead of the phone's.
+function wrapMover(card) {
+  const m = document.createElement('div'); m.className = 'ui';
+  m.style.cssText = `left:${card.style.left};top:${card.style.top};width:${card.style.width};height:${card.style.height};z-index:${card.style.zIndex}`;
+  card.parentNode.insertBefore(m, card); m.appendChild(card); card.style.left = '0px'; card.style.top = '0px';
+  return m;
+}
+function placeCard(ph, c, w, left, top, z = 12) {
+  const el = K.card(c, w); el.style.left = left + 'px'; el.style.top = top + 'px'; el.style.zIndex = z; ph.appendChild(el); return el;
+}
+
+// ── the app's screens, as built ───────────────────────────────────────────
+const PC = K.PAGE_CARD, CW = PC.w, CH = CW * 177 / 280, CX = PC.x, CY = PC.y;
+// Network grid in the app: 144 pt cards at x 45 / 213, first row 210 pt down, rows 192.5 apart.
+const SLOT_W = 144, SLOT_H = 144 * 177 / 280;
+const slot = (i) => ({ left: i % 2 ? 213 : 45, top: 210 + Math.floor(i / 2) * 192.5 });
+const SEARCH = `<div class="ui search"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="7.5" cy="7.5" r="5.8" fill="none" stroke="#6B6B6B" stroke-width="1.8"/><path d="M12 12l4 4" stroke="#6B6B6B" stroke-width="1.8" stroke-linecap="round"/></svg>Search names or places</div>`;
+/** The Network tab. Returns its layer, cards, labels and the count line. */
+function networkScreen(ph, z = 2) {
+  const L = add(ph, `<div class="ui" style="inset:0;z-index:${z};background:#FAFAFA"></div>`);
+  add(L, `<div class="ui center caps" style="top:68px">Network</div>`);
+  const count = add(L, `<div class="ui center bio" style="top:88px;font-size:12px">8 cards</div>`);
+  add(L, SEARCH);
+  const cards = [], labels = [];
+  K.CARDS.forEach((c, i) => {
+    const p = slot(i);
+    cards.push(placeCard(L, c, SLOT_W, p.left, p.top, 12));
+    labels.push(add(L, `<div class="label" style="left:${p.left - 13}px;top:${p.top + 126}px"><b>${c.name}</b><span>${c.bio}</span></div>`));
+  });
+  add(L, `<div class="ui fade"></div>`);
+  island(L, 'Network');
+  return { layer: L, cards, labels, count };
+}
+/** Their card page, open: just the card, "Drag to spin" and the chevron (no name under it). */
+function cardPage(ph) {
+  const page = add(ph, `<div class="ui" style="inset:0;z-index:5;background:#FAFAFA;box-shadow:-12px 0 40px rgba(0,0,0,.06)"></div>`);
+  add(page, `<div class="ui circle glass">${CHEVRON}</div>`, { left: '16px', top: '62px' });
+  add(page, `<div class="ui circle glass">${DOTS}</div>`, { right: '16px', top: '62px' });
+  K.pageHints(page);
+  return page;
+}
+/** The app's ••• menu (or the long-press menu on a grid card), open on its last row. */
+function removeMenu(parent, style) {
+  const row = (t, extra = '') => `<div style="height:46px;border-radius:16px;display:flex;align-items:center;padding:0 14px;font:400 17px Onest;${extra}">${t}</div>`;
+  return add(parent, `<div class="ui glass" style="z-index:40;width:250px;border-radius:24px;padding:8px;transform-origin:100% 0">
+    ${row('Edit how we met')}${row('Share card')}<div style="height:1px;background:rgba(0,0,0,.08);margin:4px 14px"></div>
+    <div class="go">${row('Remove from Network', 'color:#E5383B')}</div></div>`, style);
+}
+/** "Removed · Undo": the pill that replaced the confirmation. 48 pt, 12 pt above the tab island (which sits 54 px up in this frame). */
+function undoPill(ph) {
+  const pill = add(ph, `<div class="ui" style="z-index:60;left:50%;bottom:122px;height:48px;border-radius:24px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.06),inset 0 0 0 .5px rgba(0,0,0,.1);display:flex;align-items:center;white-space:nowrap;font:500 15px Onest;opacity:0">
+    <span style="color:#6B6B6B;padding:0 14px 0 20px">Removed</span><span style="width:1px;height:18px;background:#E6E6E6"></span>
+    <span class="undo" style="font-weight:600;padding:0 20px 0 14px;display:flex;align-items:center;gap:6px"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#111" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h7a3.5 3.5 0 0 1 0 7H6.5"/><path d="M6 3 3 6l3 3"/></svg>Undo</span></div>`);
+  return pill;
+}
+// The snap itself. Numbers are CardSnap.swift's: 0.9 s, break at 0.3 s, the page leaves and the
+// grid closes up at 0.42 s. `w` scales every distance (the grid card is 144 / 296 of the page's).
+const SNAP = { length: 0.9, breakAt: 300, leaveAt: 420 };
+function snapCard(s, ph, c, w, x, y, z = 50) {
+  const h = w * 177 / 280, k = w / 296, mid = w / 2, drop = 874 - y + 80;
+  const half = (side) => {
+    const clip = side < 0 ? `inset(-30px ${w - mid}px -30px -30px)` : `inset(-30px -30px -30px ${mid}px)`;
+    const p = add(ph, `<div class="ui" style="z-index:${z + (side > 0 ? 1 : 0)};left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform-origin:${mid}px ${h / 2}px"></div>`);
+    const inner = add(p, `<div style="position:absolute;inset:0;clip-path:${clip}"></div>`);
+    inner.appendChild(K.card(c, w, { shadow: false })).style.cssText += ';left:0;top:0';
+    // each half darkens toward its outer end as it turns away from the light
+    const shade = add(inner, `<div style="position:absolute;inset:0;border-radius:7.5%/11.8%;background:linear-gradient(${side < 0 ? 90 : 270}deg,rgba(20,30,50,0),rgba(20,30,50,.22));opacity:0"></div>`);
+    return { p, shade };
+  };
+  const L = half(-1), R = half(1);
+  const floor = add(ph, `<div class="ui" style="z-index:${z - 1};left:${x + w * .07}px;top:${y + h + w * .1}px;width:${w * .86}px;height:${Math.max(8, w * .055)}px;border-radius:50%;background:rgba(0,0,0,.14);filter:blur(${w * .03}px)"></div>`);
+  s.a([L.p, R.p], { transformPerspective: 760 * k }, { duration: 0 });
+  // One motion, no pauses: the bend accelerates straight into the break, and the break carries
+  // straight into the fall. Each half is one keyframed path, so its speed never drops to zero.
+  const T = SNAP.length, times = [0, 0.34, 0.44, 1];
+  const ease = [[0.5, 0, 0.9, 0.5], 'linear', [0.3, 0, 0.95, 0.65]];   // bend speeds up, break, gravity
+  s.a(L.p, { rotateY: [0, 26, 44, 82], x: [0, 0, -16 * k, -72 * k], y: [0, -4 * k, -12 * k, drop], rotate: [0, 0, -3, -24] }, { duration: T, times, ease });
+  s.a(R.p, { rotateY: [0, -26, -44, -84], x: [0, 0, 16 * k, 82 * k], y: [0, -4 * k, -11 * k, drop], rotate: [0, 0, 3, 28] }, { duration: T * 1.05, times: [0, 0.324, 0.43, 1], ease });
+  s.a([L.shade, R.shade], { opacity: [0, 0.6, 0.8, 0.8] }, { duration: T, times });
+  s.a(floor, { scaleX: [1, 0.86, 0.8], opacity: [1, 0.8, 0] }, { duration: T * 0.5, times: [0, 0.68, 1] });
+}
+/** The grid closing up over the gap (the app's Motion.standard: spring 0.4 s, no bounce). */
+function closeUp(s, net, gone, how) {
+  const move = how === 'instant' ? { duration: 0 } : how ? { duration: 0.2, ease: 'easeOut' } : { type: 'spring', visualDuration: 0.4, bounce: 0 };
+  for (let i = gone + 1; i < net.cards.length; i++) {
+    const from = slot(i), to = slot(i - 1), d = { x: to.left - from.left, y: to.top - from.top };
+    s.a(net.cards[i], d, move); s.a(net.labels[i], d, move);
+  }
+  net.count.textContent = '7 cards';
+}
+const startAt = (opts) => opts.now ? 300 : 1300;
+
+// ── 1 · delete · snap in half, then Undo (FINAL, in the app) ──────────────
+// A clean break toward you: as if held at both ends, the ends fold toward the viewer around
+// the middle (3D) and the card breaks straight down the center in one continuous motion. The
+// halves keep turning as they drop away. Nothing asks first: an Undo pill comes up where the
+// halves fell and stays 5 s, so it is one tap when you meant it and two only when you didn't.
+K.tile(grid, {
+  status: 'final',
+  title: '1 · Delete · snap in half, then Undo',
+  note: 'As built (CardSnap.swift, Router.remove). ••• › Remove from Network or Delete card, no "are you sure?": the card snaps where it sits. Both ends fold toward you, it breaks down the center at 0.3 s (one rigid haptic), and the halves fall while the page leaves. "Removed · Undo" (or "Deleted · Undo") rises above the tab island as the halves leave the screen and stays 5 s; Undo puts the card back in its slot with its note. From a card page the grid is already closed up when the page slides off it; from the grid it closes up at 0.42 s. Reduce Motion: the page leaves, then the card fades out of the grid.',
+  extra: [{ label: 'Snap now', opts: { now: true } }, { label: 'From grid', opts: { grid: true } }, { label: 'Undo', opts: { grid: true, undo: true } }, { label: 'Reduce motion', opts: { reduce: true } }],
+  run(ph, opts = {}) {
+    const s = scene(), gone = 3, c = K.CARDS[gone];
+    const net = networkScreen(ph);
+    const start = startAt(opts);
+    const hideInGrid = () => { net.cards[gone].style.opacity = 0; net.labels[gone].style.opacity = 0; };
+    const pill = undoPill(ph);
+    s.a(pill, { x: '-50%' }, { duration: 0 });
+    // The pill: up 0.15 s before the halves are gone, away after 5 s (Router.undoTime).
+    const offerUndo = (after) => s.at(after, () => {
+      s.a(pill, { opacity: [0, 1], y: [12, 0] }, { type: 'spring', visualDuration: 0.3, bounce: 0 });
+      if (opts.undo) s.at(1500, () => {
+        // Undo: the grid opens up again (Motion.standard) and the card is back in its slot.
+        s.a(pill.querySelector('.undo'), { scale: [1, 0.96, 1], opacity: [1, 0.5, 1] }, { duration: 0.16 });
+        s.a(pill, { opacity: 0, y: 12 }, { duration: 0.2 });
+        const move = { type: 'spring', visualDuration: 0.4, bounce: 0 };
+        for (let i = gone + 1; i < net.cards.length; i++) { s.a(net.cards[i], { x: 0, y: 0 }, move); s.a(net.labels[i], { x: 0, y: 0 }, move); }
+        s.a([net.cards[gone], net.labels[gone]], { opacity: [0, 1] }, { duration: 0.2, delay: 0.1 });
+        net.count.textContent = '8 cards';
+      });
+      else s.at(5000, () => s.a(pill, { opacity: 0, y: 12 }, { duration: 0.2 }));
+    });
+    const pillAt = SNAP.leaveAt + (SNAP.length * 1.05 * 1000 - SNAP.leaveAt - 150);
+    const press = (menu) => {
+      s.a(menu.querySelector('.go'), { backgroundColor: ['rgba(0,0,0,0)', 'rgba(0,0,0,.06)'] }, { duration: 0.08 });
+      s.a(menu, { opacity: 0, scale: 0.9 }, { duration: 0.18 });
+    };
+
+    if (opts.grid) {
+      // Long-press a card in the grid › Remove from Network: it snaps in its slot.
+      const p = slot(gone);
+      const menu = removeMenu(ph, { left: (p.left + SLOT_W - 250) + 'px', top: (p.top + SLOT_H + 10) + 'px' });
+      s.at(start, () => {
+        press(menu);
+        hideInGrid();
+        snapCard(s, ph, c, SLOT_W, p.left, p.top);
+        s.at(SNAP.leaveAt, () => closeUp(s, net, gone, false));
+        offerUndo(pillAt);
+      });
+      return s.stop;
+    }
+
+    const page = cardPage(ph);
+    const card = placeCard(page, c, CW, CX, CY, 8);
+    const menu = removeMenu(ph, { right: '9px', top: '116px' });
+    // The page leaving is the system's pop: it slides off to the right over the grid.
+    const pop = () => {
+      s.a(page, { x: [0, 402] }, { duration: 0.5, ease: [0.32, 0.72, 0, 1] });
+      s.a(net.layer, { x: [-110, 0] }, { duration: 0.5, ease: [0.32, 0.72, 0, 1] });
+    };
+    s.at(start, () => {
+      press(menu);
+      if (opts.reduce) {
+        // Reduce Motion: no snap. The page leaves (a crossfade), then the card fades from the grid.
+        s.a(page, { opacity: 0 }, { duration: 0.3 });
+        s.at(450, () => {
+          s.a([net.cards[gone], net.labels[gone]], { opacity: 0 }, { duration: 0.2 });
+          closeUp(s, net, gone, true);
+          offerUndo(0);
+        });
+        return;
+      }
+      card.style.opacity = 0; hideInGrid();
+      snapCard(s, ph, c, CW, CX, CY);
+      // The grid is closed up before the page slides off it.
+      s.at(SNAP.leaveAt, () => { closeUp(s, net, gone, 'instant'); pop(); });
+      offerUndo(pillAt);
+    });
+    return s.stop;
+  },
+});
+
+// ── 2 · cards dealt in ────────────────────────────────────────────────────
+const deckOffset = (i) => {
+  const p = slot(i), cx = p.left + SLOT_W / 2, cy = p.top + SLOT_H / 2;
+  return { x: 201 - cx + (i - 3.5) * 2.2, y: 690 - cy - i * 1.6, rotate: -9 + i * 2.5 };
+};
+K.tile(grid, {
+  status: 'proto',
+  title: '2 · Cards dealt in',
+  note: 'Network opens on a held deck; each card is dealt along a slight arc into its place and lands with a soft spring, 60 ms apart, then its name fades up. "Pinch to stack" gathers the grid into a deck and spreads it again. Haptic: light tick per card, soft on the last.',
+  extra: [
+    { label: 'Pinch to stack', onClick: (ph) => ph.__toggle && ph.__toggle() },
+    { label: 'Reduce motion', opts: { reduce: true } },
+  ],
+  run(ph, opts = {}) {
+    const s = scene();
+    const { layer, cards, labels } = networkScreen(ph);
+    layer.style.background = 'none';
+    labels.forEach(l => l.style.opacity = 0);
+    if (opts.reduce) {
+      cards.forEach(c => c.style.opacity = 0);
+      s.at(300, () => { s.a(cards, { opacity: 1 }, { duration: 0.3 }); s.a(labels, { opacity: 1 }, { duration: 0.3, delay: 0.1 }); });
+      ph.__toggle = null;
+      return s.stop;
+    }
+    // the deck: first-dealt card on top
+    cards.forEach((c, i) => {
+      const d = deckOffset(i); c.style.zIndex = 40 - i;
+      s.a(c, { x: d.x, y: d.y, rotate: d.rotate, scale: 1.04 }, { duration: 0 });
+      s.a(c.querySelector('.shadow'), { opacity: 0.4 }, { duration: 0 });
+    });
+    cards.forEach((c, i) => {
+      const delay = 0.45 + i * 0.06, d = deckOffset(i);
+      s.a(c, { x: [d.x, 0] }, { type: 'spring', stiffness: 230, damping: 22, delay });
+      s.a(c, { y: [d.y, 0] }, { type: 'spring', stiffness: 170, damping: 19, delay });          // slower: the arc
+      s.a(c, { rotate: [d.rotate, 0] }, { type: 'spring', stiffness: 220, damping: 14, delay }); // small overshoot
+      s.a(c, { scale: [1.04, 1.1, 1] }, { duration: 0.5, delay, ease: 'easeOut' });
+      s.a(c.querySelector('.shadow'), { opacity: 1 }, { duration: 0.3, delay: delay + 0.25 });
+      s.a(labels[i], { opacity: [0, 1], y: [4, 0] }, { duration: 0.28, delay: delay + 0.36 });
+    });
+    s.at(1300, () => cards.forEach(c => c.style.zIndex = 12));
+    let stacked = false;
+    ph.__toggle = () => {
+      stacked = !stacked;
+      cards.forEach((c, i) => {
+        const p = slot(i), cx = p.left + SLOT_W / 2, cy = p.top + SLOT_H / 2;
+        const j = stacked ? i : 7 - i;
+        c.style.zIndex = stacked ? 40 - i : 12;
+        const target = stacked ? { x: 201 - cx + (i - 3.5) * 0.8, y: 420 - cy - i * 2, rotate: [-3, 2, -1.5, 3, -2.5, 1, -1, 2.5][i] } : { x: 0, y: 0, rotate: 0 };
+        s.a(c, target, { type: 'spring', stiffness: 260, damping: 24, delay: j * 0.025 });
+        s.a(labels[i], { opacity: stacked ? 0 : 1 }, { duration: 0.2, delay: stacked ? 0 : 0.25 + j * 0.025 });
+      });
+    };
+    return s.stop;
+  },
+});
+
+// ── 3 · saved into the pocket ─────────────────────────────────────────────
+const PK = { w: 236, h: 188 };
+const POCKET_PATH = 'M0 0 L236 0 L236 118 Q236 143.3 214.1 151.7 L129.8 182 Q118 186.3 106.2 182 L21.9 151.7 Q0 143.3 0 118 Z';
+const STITCH_PATH = 'M12.6 13.5 L223.3 13.5 L223.3 115.9 Q223.3 134 207.3 139.9 L125.6 169.4 Q118 172.4 110.4 169.4 L28.7 139.9 Q12.6 134 12.6 115.9 Z';
+K.tile(grid, {
+  status: 'proto',
+  title: '3 · Saved into the pocket',
+  note: 'Saving someone\'s card: a pearl pocket rises, the card shrinks, tips forward and slides down into it behind the glass, the pocket gives a soft squash, and "Saved to Network" drops in. Haptic: soft impact as the card is tucked in, success after. ~1.2 s.',
+  extra: [{ label: 'Reduce motion', opts: { reduce: true } }],
+  run(ph, opts = {}) {
+    const s = scene();
+    cardPageChrome(ph);
+    const c = K.CARDS[1];
+    const card = placeCard(ph, c, CW, CX, CY, 8);
+    K.pageHints(ph).forEach(n => n.style.zIndex = 5);
+    const btn = add(ph, `<div class="ui pill pillglass" style="left:96px;top:568px;width:210px">Save to Network</div>`);
+    const px = (402 - PK.w) / 2, py = 628;
+    const pShadow = add(ph, `<div class="ui" style="z-index:6;left:${px}px;top:${py + 14}px;width:${PK.w}px;height:${PK.h}px;filter:blur(14px)"><div style="width:100%;height:100%;clip-path:path('${POCKET_PATH}');background:rgba(30,40,70,.18)"></div></div>`);
+    // the garment behind the pocket: a pearl panel whose top shows above the pocket mouth
+    const pBack = add(ph, `<div class="ui" style="z-index:7;left:${px + 8}px;top:${py - 12}px;width:${PK.w - 16}px;height:70px;border-radius:16px 16px 6px 6px;
+      background:linear-gradient(180deg,#E6EAF0,#D9DEE6);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -10px 14px rgba(60,70,90,.12)"></div>`);
+    const pFront = add(ph, `<div class="ui" style="z-index:9;left:${px}px;top:${py}px;width:${PK.w}px;height:${PK.h}px;clip-path:path('${POCKET_PATH}');
+      backdrop-filter:blur(9px) saturate(1.15);-webkit-backdrop-filter:blur(9px) saturate(1.15);
+      background:linear-gradient(165deg,rgba(255,255,255,.93),rgba(240,243,250,.74) 40%,rgba(228,236,248,.8) 75%,rgba(236,246,244,.9))"></div>`);
+    const pStitch = add(ph, `<div class="ui" style="z-index:10;left:${px}px;top:${py}px;width:${PK.w}px;height:${PK.h}px"><svg width="${PK.w}" height="${PK.h}" style="overflow:visible">
+      <path d="${POCKET_PATH}" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="1.5"/>
+      <path d="M2 1 L234 1" stroke="#fff" stroke-width="2"/>
+      <path d="M2 3.2 L234 3.2" stroke="rgba(90,110,140,.22)" stroke-width="1.4"/>
+      <path d="${STITCH_PATH}" fill="none" stroke="#7EB5E0" stroke-width="1.6" stroke-dasharray="6 4.5" stroke-linecap="round" opacity=".9"/>
+      <path d="M12.6 22 L223.3 22" stroke="#7EB5E0" stroke-width="1.4" stroke-dasharray="6 4.5" stroke-linecap="round" opacity=".65"/></svg></div>`);
+    const pocket = [pShadow, pBack, pFront, pStitch];
+    pocket.forEach(p => { p.style.opacity = 0; p.style.transformOrigin = '50% 100%'; });
+    const toast = add(ph, `<div class="ui toast glass">${K.flower(22)}Saved to Network</div>`);
+    toast.style.opacity = 0;
+    s.a(toast, { x: '-50%' }, { duration: 0 });
+    const done = () => { btn.innerHTML = `<span style="color:#6B6B6B;display:flex;gap:6px;align-items:center">${CHECK}In your Network</span>`; };
+
+    if (opts.reduce) {
+      s.at(1000, () => {
+        s.a(btn, { opacity: [1, 0.5, 1] }, { duration: 0.3 }); done();
+        s.a(toast, { opacity: [0, 1] }, { duration: 0.25 });
+        s.at(1900, () => s.a(toast, { opacity: 0 }, { duration: 0.25 }));
+      });
+      return s.stop;
+    }
+    const mover = wrapMover(card);
+    s.a(card, { transformPerspective: 520 }, { duration: 0 });
+    const T = 1000;
+    s.at(T, () => {
+      s.a(btn, { scale: [1, 0.95, 1] }, { duration: 0.22 });
+      s.a(btn, { opacity: 0 }, { duration: 0.2, delay: 0.16 });
+      s.a(card.querySelector('.shadow'), { opacity: 0 }, { duration: 0.2 });
+      s.a(mover, { y: -8, scale: 1.02 }, { type: 'spring', visualDuration: 0.18, bounce: 0 });
+      s.a(pocket, { opacity: [0, 1], y: [220, 0] }, { type: 'spring', visualDuration: 0.42, bounce: 0.16, delay: 0.08 });
+    });
+    // shrink, tip forward, drop to the pocket mouth, peek, then tuck in
+    const go = T + 220, dur = 0.72;
+    const cy0 = CY + 93.5, mouth = py;
+    const peek = mouth + 34 - cy0, inside = mouth + 84 - cy0;           // card center positions
+    s.at(go, () => {
+      s.a(mover, { y: [-8, mouth - 70 - cy0, peek, inside], scale: [1.02, 0.66, 0.62, 0.6], rotate: [0, -2.5, -1, 0] },
+        { duration: dur, times: [0, 0.46, 0.72, 1], ease: ['easeInOut', [0.4, 0, 0.6, 1], [0.6, 0, 0.9, 0.6]] });
+      s.a(card, { rotateX: [0, 24, 18, 12] }, { duration: dur, times: [0, 0.46, 0.72, 1] });
+    });
+    const tuck = go + dur * 1000;
+    s.at(tuck - 40, () => {
+      s.a([pFront, pStitch, pShadow, pBack], { scaleY: [1, 0.95, 1.012, 1], scaleX: [1, 1.03, 0.996, 1] }, { duration: 0.42, ease: 'easeOut' });
+      s.a(toast, { opacity: [0, 1], y: [-46, 0] }, { type: 'spring', visualDuration: 0.36, bounce: 0.2 });
+    });
+    s.at(tuck + 420, () => {
+      const ease = [0.55, 0, 0.9, 0.45];
+      s.a(pocket, { y: 280 }, { duration: 0.42, ease });
+      s.a(mover, { y: inside + 280 }, { duration: 0.42, ease });
+    });
+    // their card page settles back, now saved
+    s.at(tuck + 880, () => {
+      s.a(mover, { y: 0, rotate: 0 }, { duration: 0 });
+      s.a(card, { rotateX: 0 }, { duration: 0 });
+      s.a(mover, { opacity: [0, 1], scale: [0.96, 1] }, { type: 'spring', visualDuration: 0.3, bounce: 0 });
+      s.a(card.querySelector('.shadow'), { opacity: 1 }, { duration: 0.3 });
+      done(); s.a(btn, { opacity: [0, 1], scale: 1 }, { duration: 0.25 });
+    });
+    s.at(tuck + 1900, () => s.a(toast, { opacity: 0, y: -30 }, { duration: 0.25 }));
+    return s.stop;
+  },
+});
+
+// ── 4 · flower loader ─────────────────────────────────────────────────────
+// A flower whose petals can be filled one by one: gray base, gradient fill clipped from the eye
+// outward. The animated parts are inner groups so their CSS transform doesn't clobber the
+// rotate() that places each petal.
+let lid = 0;
+function loaderFlower(size, { pollen = true, base = '#E4E7EB' } = {}) {
+  const id = 'lf' + (++lid);
+  const stops = K.PETAL.map((c, i) => `<stop offset="${[0, .2, .42, .62, .82, 1][i]}" stop-color="${c}"/>`).join('');
+  let defs = `<linearGradient id="${id}g" x1="0" y1="1" x2="1" y2="0">${stops}</linearGradient>`, g = '';
+  for (let i = 0; i < 5; i++) {
+    defs += `<clipPath id="${id}c${i}" clipPathUnits="userSpaceOnUse"><rect class="clip" x="-140" y="-55" width="280" height="0"/></clipPath>`;
+    g += `<g transform="translate(512 512) rotate(${i * 72})"><g class="pet" style="transform-box:fill-box;transform-origin:50% 50%">
+      <rect x="-118" y="-362" width="236" height="300" rx="46" fill="${base}" stroke="#fff" stroke-width="14"/>
+      <rect class="fill" x="-118" y="-362" width="236" height="300" rx="46" fill="url(#${id}g)" stroke="#fff" stroke-width="14" clip-path="url(#${id}c${i})"/></g></g>`;
+  }
+  g += `<g class="eye" style="transform-box:fill-box;transform-origin:50% 50%"><circle cx="512" cy="512" r="104" fill="#fff"/>
+    <circle class="pollen" cx="512" cy="512" r="70" fill="${pollen ? K.POLLEN : '#D7DBE0'}"/></g>`;
+  const wrap = K.el(`<div style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" viewBox="0 0 1024 1024" style="overflow:visible;display:block"><defs>${defs}</defs>${g}</svg></div>`);
+  const pets = [...wrap.querySelectorAll('.pet')], fills = [...wrap.querySelectorAll('.fill')], clips = [...wrap.querySelectorAll('.clip')];
+  const setFill = (i, f) => { const h = 316 * f; clips[i].setAttribute('y', (-55 - h).toFixed(1)); clips[i].setAttribute('height', h.toFixed(1)); };
+  return { wrap, pets, fills, clips, setFill, eye: wrap.querySelector('.eye'), pollen: wrap.querySelector('.pollen') };
+}
+
+K.tile(grid, {
+  status: 'proto',
+  title: '4 · Flower loader',
+  note: 'The five card petals as the progress mark. Top: the status pill while something is busy, petals filling in and emptying in turn (1.1 s a cycle). Center: exporting a video, each 20% fills one petal from the eye outward; the eye pops at 100%. Haptic: none while loading; success when ready.',
+  extra: [{ label: 'Reduce motion', opts: { reduce: true } }],
+  run(ph, opts = {}) {
+    const s = scene();
+    // the card page underneath, dimmed by the export sheet
+    cardPageChrome(ph);
+    const c = K.CARDS[3];
+    placeCard(ph, c, CW, CX, CY, 8);
+    K.pageHints(ph);
+    add(ph, `<div class="ui" style="inset:0;z-index:25;background:rgba(20,24,30,.22)"></div>`);
+    // (a) status pill with a mini flower
+    const pill = add(ph, `<div class="ui toast glass" style="top:60px;z-index:45">Making your video</div>`);
+    s.a(pill, { x: '-50%' }, { duration: 0 });
+    const mini = loaderFlower(24, { base: '#CDD3DB' }); pill.prepend(mini.wrap);
+    // (b) export sheet
+    const sheet = add(ph, `<div class="ui sheet" style="top:250px;padding:28px 24px 26px">
+      <div style="font:600 17px Onest">Export as video</div>
+      <div class="bio" style="font-size:13px;margin-top:4px">${c.name}'s card · 9:16</div>
+      <div class="fl" style="display:flex;justify-content:center;margin:26px 0 22px"></div>
+      <div class="status" style="position:static;height:auto;display:flex;justify-content:center;align-items:center;gap:6px;font:500 15px Onest;padding:0;color:#111"></div>
+      <div class="sub bio" style="font-size:13px;margin-top:4px">Keep Pockette open</div>
+      <div class="share pill pillglass" style="width:200px;margin:18px auto 0;opacity:0">Share video</div></div>`);
+    const big = loaderFlower(132, { pollen: false });
+    sheet.querySelector('.fl').appendChild(big.wrap);
+    const status = sheet.querySelector('.status'), sub = sheet.querySelector('.sub'), share = sheet.querySelector('.share');
+    status.textContent = 'Rendering 0%';
+
+    if (opts.reduce) {
+      for (let i = 0; i < 5; i++) mini.setFill(i, 1);
+      const t0 = performance.now();
+      s.raf((t) => {
+        const p = Math.min(1, (t - t0) / 3000);
+        for (let i = 0; i < 5; i++) big.setFill(i, Math.min(1, Math.max(0, (p - i * 0.2) / 0.2)));
+        status.textContent = `Rendering ${Math.round(p * 100)}%`;
+        if (p >= 1) { big.pollen.setAttribute('fill', K.POLLEN); status.innerHTML = `${CHECK}Video ready`; sub.style.opacity = 0; share.style.opacity = 1; return false; }
+      });
+      return s.stop;
+    }
+    // (a) indeterminate: fill in turn, empty in turn
+    for (let i = 0; i < 5; i++) { mini.setFill(i, 1); mini.fills[i].style.transformBox = 'fill-box'; mini.fills[i].style.transformOrigin = '50% 100%'; }
+    s.a(mini.fills, { opacity: 0, scale: 0.6 }, { duration: 0 });
+    const cycle = () => {
+      mini.fills.forEach((f, i) => {
+        s.a(f, { opacity: 1, scale: 1 }, { type: 'spring', visualDuration: 0.22, bounce: 0.3, delay: i * 0.1 });
+        s.a(f, { opacity: 0, scale: 0.6 }, { duration: 0.18, ease: 'easeIn', delay: 0.55 + i * 0.1 });
+      });
+      s.at(1100, cycle);
+    };
+    cycle();
+    // (b) determinate: each 20% fills one petal from the eye outward
+    const runExport = () => {
+      for (let i = 0; i < 5; i++) big.setFill(i, 0);
+      big.pollen.setAttribute('fill', '#D7DBE0');
+      status.textContent = 'Rendering 0%'; sub.style.opacity = 1; share.style.opacity = 0;
+      const t0 = performance.now() + 500, D = 3000, popped = [false, false, false, false, false];
+      s.raf((t) => {
+        const p = Math.min(1, Math.max(0, (t - t0) / D));
+        const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;      // ease in-out, so it never looks stalled
+        for (let i = 0; i < 5; i++) {
+          const f = Math.min(1, Math.max(0, (e - i * 0.2) / 0.2));
+          big.setFill(i, f);
+          if (f >= 1 && !popped[i]) { popped[i] = true; s.a(big.pets[i], { scale: [1, 1.08, 1] }, { type: 'spring', visualDuration: 0.25, bounce: 0.4 }); }
+        }
+        status.textContent = `Rendering ${Math.round(e * 100)}%`;
+        if (p >= 1) {
+          big.pollen.setAttribute('fill', K.POLLEN);
+          s.a(big.eye, { scale: [0.55, 1] }, { type: 'spring', visualDuration: 0.35, bounce: 0.45 });
+          status.innerHTML = `${CHECK}Video ready`;
+          s.a(sub, { opacity: 0 }, { duration: 0.2 });
+          s.a(share, { opacity: [0, 1], y: [6, 0] }, { duration: 0.3, delay: 0.15 });
+          s.at(2600, runExport);
+          return false;
+        }
+      });
+    };
+    runExport();
+    return s.stop;
+  },
+});
+</script></body></html>
