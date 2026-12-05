@@ -5,6 +5,7 @@ html {
   margin: 0;
   padding: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   /* The page ground (--parchment, #f8fafc), because the worktable pages are
      what this ground is seen through. It IS seen: App.tsx cross-fades the view
      wrapper on every navigation, so for those 180ms the body is what you are
@@ -112,6 +113,7 @@ html {
   color: #e11d48;
   background-color: #fff1f2;
   text-decoration: underline;
+  text-underline-offset: 0.2em;
   text-decoration-thickness: 1.5px;
   text-decoration-color: #f43f5e;
   text-shadow: 0 1px 5px rgba(225, 29, 72, 0.1);
@@ -210,6 +212,7 @@ a {
 .header a:active {
   color: #e11d48;
   text-decoration: underline;
+  text-underline-offset: 0.2em;
   text-decoration-thickness: 1.5px;
   text-decoration-color: #f43f5e;
   transform: translateY(-0.5px);

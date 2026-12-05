@@ -128,7 +128,7 @@ main::before{bottom:0}
   display:grid;grid-template-columns:var(--side) minmax(0,1fr);gap:clamp(24px,4vw,64px)}
 
 /* ---------------- sidebar ---------------- */
-.side{position:sticky;top:var(--nav-height);align-self:start;height:calc(100vh - var(--nav-height));
+.side{position:sticky;top:var(--nav-height);align-self:start;height:calc(100vh - var(--nav-height));height:calc(100dvh - var(--nav-height));
   padding-block:var(--intro-grid-offset) clamp(28px,5vw,64px);
   display:flex;flex-direction:column;gap:22px}
 /* Keep both rows on the same raster phase and the same local ground. A page-grid
@@ -639,6 +639,22 @@ figure img,.shot img{display:block;width:100%;height:auto;border:1px solid var(-
   .rv{opacity:1;transform:none;transition:none}
   .tile .inner{transition:none}
 }
+
+
+/* ---- small details -------------------------------------------------------- */
+/* A button is a control, not copy: a double click must not select its label. */
+button,[role="tab"],[role="button"]{-webkit-user-select:none;user-select:none}
+/* A third-level heading never leaves one word alone on its last line (h1 and
+   h2 already balance). */
+h3{text-wrap:balance}
+/* A word longer than its line wraps instead of pushing the page sideways. */
+body{overflow-wrap:break-word}
+/* Small text links keep their size and get a finger-sized target around them.
+   Each stops halfway to its neighbor, so two targets never overlap. */
+.links a,.links .ff,.case-home,.case-next{position:relative}
+.links a::after,.links .ff::after{content:"";position:absolute;inset:-9px -5px}
+.case-home::after{content:"";position:absolute;inset:-18px 0 -5px}
+.case-next::after{content:"";position:absolute;inset:-5px 0 -18px}
 
 </style>
 

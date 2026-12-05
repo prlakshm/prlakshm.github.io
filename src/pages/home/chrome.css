@@ -93,6 +93,26 @@
   padding-block: 4px;
 }
 
+/* Nav labels are controls: a double click does not select them. */
+.wt-nav-toggle,
+.wt-nav-links a,
+.wt-nav-links button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The row of links is 34px tall. The type stays put and the target grows to
+   44px; the gap between links is at least 26px, so the targets never touch.
+   The phone menu has its own full-width rows. */
+@media (min-width: 768px) {
+  .wt-nav-links a::after,
+  .wt-nav-links button::after {
+    content: "";
+    position: absolute;
+    inset: -5px -8px;
+  }
+}
+
 /* WORK is a <button> for routing reasons; strip the UA chrome so it is
    indistinguishable from its sibling links. */
 .wt-nav-links button {
