@@ -1,0 +1,171 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pockette · intro · the yellow center</title>
+<script src="vendor/motion.js"></script>
+<script src="kit.js"></script>
+<style>
+  .layer{position:absolute;inset:0}
+  .pane{position:absolute;pointer-events:none;
+    background:linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,.18) 42%,rgba(255,255,255,.18) 58%,rgba(255,255,255,.36));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(0,0,0,.03),inset 0 0 0 1px rgba(255,255,255,.55)}
+  .fl{position:absolute;left:0;top:0;will-change:transform,filter,opacity}
+  .fl svg{display:block}
+  .copy{position:absolute;left:28px;right:28px;text-align:center}
+  .h28{font-weight:600;font-size:26px;letter-spacing:-.015em;line-height:1.15;white-space:nowrap}
+  .h24{font-weight:600;font-size:24px;letter-spacing:-.01em}
+  .body15{font-size:15px;line-height:1.45;color:#6B6B6B;margin-top:10px}
+  .pill{position:absolute;left:50%;transform:translateX(-50%);height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;
+    font:500 16px Onest;color:#111;cursor:pointer;user-select:none}
+  .hint{position:absolute;left:0;right:0;text-align:center;font:500 13px Onest;color:#6B6B6B}
+  .dots{position:absolute;left:0;right:0;display:flex;gap:8px;justify-content:center}
+  .dots i{width:7px;height:7px;border-radius:4px;background:#111;opacity:.18;transition:all .35s cubic-bezier(.2,.8,.2,1)}
+  .dots i.on{width:22px;opacity:.9}
+  .island{position:absolute;left:50%;bottom:54px;width:217px;height:56px;margin-left:-108.5px;border-radius:28px;display:flex;align-items:center;padding:5px}
+  .island span{flex:1;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;font:500 15px Onest;color:#6B6B6B}
+  .island span.sel{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .label{position:absolute;left:0;right:0;text-align:center}
+  /* The empty slot's pane: the pill's gray frost at about half strength, without its white rim. */
+  .slotgray{background:rgba(0,0,0,.034)}.slotgray::before{background:rgba(0,0,0,.05)}
+  .norim::after{box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.035),inset -5px -6px 7px -3px rgba(255,255,255,.42),inset 0 4px 5px -3px rgba(0,0,0,.02)}
+  .pick{display:inline-block;font:600 10px Onest;letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:10px;margin:0 0 8px 6px;background:#EBD477;color:#111}
+  .tile p{min-height:150px}
+</style></head><body>
+<h1>Intro · the yellow center, without the pop</h1>
+<p class="lede">The intro as built, with only the center changed. The five cards still appear in their places, 80 ms apart, with no spin and no travel, and the mark still fades onto My Cards at 0.95 s. What changes is how the yellow center arrives: the pop is gone in every option. A and B place it the way the cards are placed. C and D fill it, the way the loader fills its petals. The first tile is the pop the app had, for comparison. You chose A, and it is in the app. Slow ×4 plays any of them at quarter speed.</p>
+<div class="grid" id="grid"></div>
+<script>
+const M = window.Motion;
+const grid = document.getElementById('grid');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, s, l) => clamp((t - s) / l);
+const ease = x => 1 - Math.pow(1 - x, 3);
+const easeIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const spring = (x, b = 1) => x >= 1 ? 1 : 1 - Math.exp(-5.5 * x / b) * Math.cos(7 * x * b);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/** rAF loop; fn(t seconds) returns false to stop. Returns a stop function. */
+function loop(fn, speed = 1) {
+  let id, t0 = performance.now(), alive = true;
+  const step = now => { if (!alive) return; if (fn((now - t0) / 1000 * speed) === false) return; id = requestAnimationFrame(step); };
+  id = requestAnimationFrame(step);
+  return () => { alive = false; cancelAnimationFrame(id); };
+}
+/** A floating forget-me-not node. */
+function bloom(parent, size, opts = {}) {
+  const n = document.createElement('div'); n.className = 'fl';
+  n.innerHTML = K.flower(size, opts); parent.appendChild(n);
+  n._s = size; return n;
+}
+/** Place a flower node centered at (x, y) with scale, rotation, blur, haze (0 = clear, 1 = washed to pearl). */
+function put(n, x, y, s = 1, rot = 0, blur = 0, op = 1, haze = 0) {
+  n.style.transform = `translate(${x - n._s / 2}px,${y - n._s / 2}px) rotate(${rot}deg) scale(${s})`;
+  n.style.filter = `blur(${blur.toFixed(2)}px) saturate(${(1 - .55 * haze).toFixed(3)}) brightness(${(1 + .22 * haze).toFixed(3)})`;
+  n.style.opacity = op;
+}
+/** Depth look: d = 0 far, 1 at the glass. */
+function depthLook(d) { return { s: .42 + .58 * d, blur: (1 - d) * 7, op: .5 + .5 * d, haze: 1 - d }; }
+function pane(parent, rect, blur, radius = 0) {
+  const p = document.createElement('div'); p.className = 'pane';
+  Object.assign(p.style, { left: rect[0] + 'px', top: rect[1] + 'px', width: rect[2] + 'px', height: rect[3] + 'px', borderRadius: radius + 'px',
+    backdropFilter: `blur(${blur}px) saturate(1.15)`, webkitBackdropFilter: `blur(${blur}px) saturate(1.15)` });
+  parent.appendChild(p); return p;
+}
+const timers = () => { const ids = []; return { after: (s, f) => ids.push(setTimeout(f, s * 1000)), every: (s, f) => ids.push(setInterval(f, s * 1000)), clear: () => ids.forEach(i => { clearTimeout(i); clearInterval(i); }) }; };
+
+/** The home screen the intro opens onto (My Cards). */
+function home(phone) {
+  const h = K.add(phone, `<div class="layer" style="background:#FAFAFA"></div>`);
+  K.add(h, `<div class="caps label" style="top:80px">My Cards</div>`);
+  const hero = K.card({ art: 'C8', tint: '#C9DDB5' }, 280); Object.assign(hero.style, { left: '61px', top: '138px' }); h.appendChild(hero);
+  K.add(h, `<div class="label" style="top:356px;font:600 20px Onest">Ines Calder</div>`);
+  K.add(h, `<div class="label" style="top:386px;font:400 15px Onest;color:#6B6B6B">35mm, always</div>`);
+  K.add(h, `<div class="label" style="top:446px;font:600 11px Onest;letter-spacing:.2em;color:#6B6B6B">OTHER CARDS</div>`);
+  [['C9', '#F0BACB', 45, 'Prints'], ['C10', '#C7A3C9', 213, 'Film Club']].forEach(([art, tint, x, name]) => {
+    const c = K.card({ art, tint }, 144); Object.assign(c.style, { left: x + 'px', top: '488px' }); h.appendChild(c);
+    K.add(h, `<div style="position:absolute;left:${x}px;width:144px;top:600px;text-align:center;font:400 13px Onest">${name}</div>`);
+  });
+  K.add(h, `<div class="island glass"><span class="sel">My Cards</span><span>Network</span></div>`);
+  return h;
+}
+
+
+
+const io = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+// The card petals' own entrance: fade up over the first 60%, and the last 10% of size.
+const LEN = .46, STAGGER = .08;
+const placed = (t, begin) => ({ op: ease(prog(t, begin, LEN * .6)), s: .9 + .1 * ease(prog(t, begin, LEN)) });
+
+/** mode: pop | last | first | center | sweep */
+function intro(mode) {
+  return (phone, o = {}) => {
+    const reduce = o.reduce || K.reduce;
+    home(phone);
+    const bg = K.add(phone, `<div class="layer" style="background:#F2F3F5"></div>`);
+    const cx = 201, cy = 407;
+    const fwrap = K.add(phone, `<div style="position:absolute;left:${cx - 130}px;top:${cy - 130}px;width:260px;height:260px"></div>`);
+    const k = .33, PW = 236 * k, PH = 300 * k, R = 212 * k;
+    const petals = [0, 1, 2, 3, 4].map(() => K.add(fwrap, `<div style="position:absolute;left:${130 - PW / 2 - 7 * k * 236 / 250}px;top:${130 - PH / 2}px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.06))">${K.petal(PW)}</div>`));
+    // the center in two parts, so the white disc and the yellow can arrive separately
+    const ring = K.add(fwrap, `<div style="position:absolute;left:${130 - 104 * k}px;top:${130 - 104 * k}px;width:${208 * k}px;height:${208 * k}px;border-radius:50%;background:#fff"></div>`);
+    const yolk = K.add(fwrap, `<div style="position:absolute;left:${130 - 70 * k}px;top:${130 - 70 * k}px;width:${140 * k}px;height:${140 * k}px;border-radius:50%;background:#EBD477"></div>`);
+    const word = K.add(phone, `<div class="serif label" style="font-size:64px;line-height:1;top:${cy + 160 - 32}px;letter-spacing:-.02em">pockette</div>`);
+    // When the center is there first, the cards start one beat later, so the whole thing is the same length.
+    const petal0 = mode === 'pop' || mode === 'last' ? .05 : .13;
+    const both = (op, s) => { [ring, yolk].forEach(n => { n.style.opacity = op; n.style.transform = `scale(${s})`; }); };
+    const draw = t => {
+      petals.forEach((p, i) => {
+        const e = placed(t, petal0 + i * STAGGER);
+        const a = i * 72, rad = a * Math.PI / 180;
+        p.style.transform = `translate(${R * Math.sin(rad)}px,${-R * Math.cos(rad)}px) rotate(${a}deg) scale(${e.s})`;
+        p.style.opacity = e.op;
+      });
+      if (mode === 'pop') both(1, Math.max(0, spring(prog(t, .52, .38), 1.4)));
+      else if (mode === 'last') { const e = placed(t, .05 + 5 * STAGGER); both(e.op, e.s); }     // the sixth card
+      else if (mode === 'first') { const e = placed(t, .05); both(e.op, e.s); }
+      else {
+        // The white disc is placed first, like a card. Then the yellow fills while the cards arrive.
+        const e = placed(t, .05);
+        ring.style.opacity = e.op; ring.style.transform = `scale(${e.s})`;
+        const f = io(prog(t, .17, .5));                                                           // 0.17 to 0.67 s
+        if (mode === 'center') { yolk.style.opacity = 1; yolk.style.transform = `scale(${f})`; }
+        else {
+          // clockwise from the top, the way the cards go round
+          const a = f * 360, m = f >= 1 ? 'none' : `conic-gradient(from 0deg, #000 ${a}deg, transparent ${a + 1.5}deg)`;
+          yolk.style.opacity = f > 0 ? 1 : 0; yolk.style.maskImage = m; yolk.style.webkitMaskImage = m;
+        }
+      }
+      const w = ease(prog(t, .58, .32));
+      const leave = 1 - io(prog(t, .95, .3));
+      bg.style.opacity = leave; fwrap.style.opacity = leave;
+      word.style.opacity = w * leave;
+      word.style.transform = `translateY(${10 * (1 - w)}px)`;
+      return t < 1.9;                                  // a short hold on My Cards before it loops
+    };
+    if (reduce) {
+      draw(.94);
+      const tm = timers();
+      tm.after(.5, () => [bg, fwrap, word].forEach(n => M.animate(n, { opacity: [1, 0] }, { duration: .3, ease: 'easeOut' })));
+      return tm.clear;
+    }
+    // ?at=0.3 freezes every tile at that moment, for checking frames.
+    const at = new URLSearchParams(location.search).get('at');
+    if (at !== null && !o.speed) { draw(+at); return; }
+    let stop = () => {}, alive = true;
+    const again = () => { if (!alive) return; stop = loop(t => { const go = draw(t); if (!go) setTimeout(again, 700 / (o.speed || 1)); return go; }, o.speed || 1); };
+    again();
+    return () => { alive = false; stop(); };
+  };
+}
+const EXTRA = [{ label: 'Slow ×4', opts: { speed: .25 } }, { label: 'Reduce motion', opts: { reduce: true } }];
+const OPTIONS = [
+  { mode: 'pop', title: 'Before · the pop', note: 'What the app had, for comparison. The cards appear, then the center springs up from nothing and overshoots. It is the only thing in the intro that bounces, which is why it sticks out.' },
+  { mode: 'first', status: 'final', chosen: true, title: 'A · There first', note: 'Your choice, now built in the app (IntroView.swift). The center is placed first, exactly like a card: it fades up in its place with the last 10% of its size. Then the five cards appear round it. The white disc covers the spot where the cards overlap, so that join is never seen bare, and it matches the loader, where the yellow is there the whole time. The mark grows from its middle outward.' },
+  { mode: 'last', title: 'B · Placed last, like a sixth card', note: 'The same placing, on the sixth beat: five cards, then the center, all with one curve and one rhythm. Nothing is treated as special. The cost: for half a second the cards overlap in the middle with nothing over them.' },
+  { mode: 'center', title: 'C · Fills from the middle out', note: 'Fill, like the loader. The white disc is placed first. Then the yellow grows slowly from a dot to full size over 0.5 s while the cards arrive, with no overshoot. It reads as the flower filling up, not as a pop, because it takes as long as the cards do.' },
+  { mode: 'sweep', title: 'D · Fills round with the cards', note: 'Fill, like the loader, and the most literal: the yellow sweeps round clockwise from the top, in step with the cards as they appear, and closes as the last one lands. It ties the intro to the loader most closely. The risk is that it reads as a progress pie, which makes a 1 s intro feel like waiting.' },
+];
+OPTIONS.forEach(o => {
+  const t = K.tile(grid, { status: o.status || 'proto', title: o.title, note: o.note, extra: EXTRA, run: intro(o.mode) });
+  if (o.chosen) t.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick" style="background:#111;color:#fff">You chose this</span>`);
+  if (o.pick) t.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick">My pick</span>`);
+});
+</script></body></html>

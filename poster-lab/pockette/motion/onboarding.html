@@ -1,0 +1,307 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pockette · onboarding · flowers behind the glass</title>
+<script src="vendor/motion.js"></script>
+<script src="kit.js"></script>
+<style>
+  .layer{position:absolute;inset:0}
+  .pane{position:absolute;pointer-events:none;
+    background:linear-gradient(135deg,rgba(255,255,255,.42),rgba(255,255,255,.18) 42%,rgba(255,255,255,.18) 58%,rgba(255,255,255,.36));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(0,0,0,.03),inset 0 0 0 1px rgba(255,255,255,.55)}
+  .fl{position:absolute;left:0;top:0;will-change:transform,filter,opacity}
+  .fl svg{display:block}
+  .copy{position:absolute;left:28px;right:28px;text-align:center}
+  .h28{font-weight:600;font-size:26px;letter-spacing:-.015em;line-height:1.15;white-space:nowrap}
+  .h24{font-weight:600;font-size:24px;letter-spacing:-.01em}
+  .body15{font-size:15px;line-height:1.45;color:#6B6B6B;margin-top:10px}
+  .pill{position:absolute;left:50%;transform:translateX(-50%);height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;
+    font:500 16px Onest;color:#111;cursor:pointer;user-select:none}
+  .hint{position:absolute;left:0;right:0;text-align:center;font:500 13px Onest;color:#6B6B6B}
+  .dots{position:absolute;left:0;right:0;display:flex;gap:8px;justify-content:center}
+  .dots i{width:7px;height:7px;border-radius:4px;background:#111;opacity:.18;transition:all .35s cubic-bezier(.2,.8,.2,1)}
+  .dots i.on{width:22px;opacity:.9}
+  .island{position:absolute;left:50%;bottom:54px;width:217px;height:56px;margin-left:-108.5px;border-radius:28px;display:flex;align-items:center;padding:5px}
+  .island span{flex:1;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;font:500 15px Onest;color:#6B6B6B}
+  .island span.sel{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .label{position:absolute;left:0;right:0;text-align:center}
+  /* The empty slot's pane: the pill's gray frost at about half strength, without its white rim. */
+  .slotgray{background:rgba(0,0,0,.034)}.slotgray::before{background:rgba(0,0,0,.05)}
+  .norim::after{box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.035),inset -5px -6px 7px -3px rgba(255,255,255,.42),inset 0 4px 5px -3px rgba(0,0,0,.02)}
+  .pick{display:inline-block;font:600 10px Onest;letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:10px;margin:0 0 8px 6px;background:#EBD477;color:#111}
+  .tile p{min-height:196px}
+</style></head><body>
+<h1>Onboarding · flowers behind the glass</h1>
+<p class="lede">The first-run window, back to how it was: the flowers stay where they are, and only some come forward, each at its own time. The side-to-side breeze is gone. What moves now is depth: every flower drifts toward the glass and away from it, so it grows as it nears and shrinks into the haze as it goes. The first tile is the earlier version, for comparison. A keeps the twelve flowers, B to D have eight. In C and D a flower also comes into focus as it nears the glass. Next still changes who is in front. Every tile turns its own page every 4 s. You chose D. It now keeps the space behind the two front flowers clear, and D·1 to D·3 after it are three other answers to what, if anything, should sit in front of the glass. You then chose D·1; D·1a and D·1b are that one with bigger flowers and a more satisfying float, and D·1c is D·1b with bigger flowers moving slower and only one flower at the biggest size. You chose D·1a, then D·1a·1, which is that one with a smoother page change and the big flowers spread between top and bottom.</p>
+<div class="grid" id="grid"></div>
+<script>
+const M = window.Motion;
+const grid = document.getElementById('grid');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, s, l) => clamp((t - s) / l);
+const ease = x => 1 - Math.pow(1 - x, 3);
+const easeIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const spring = (x, b = 1) => x >= 1 ? 1 : 1 - Math.exp(-5.5 * x / b) * Math.cos(7 * x * b);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/** rAF loop; fn(t seconds) returns false to stop. Returns a stop function. */
+function loop(fn, speed = 1) {
+  let id, t0 = performance.now(), alive = true;
+  const step = now => { if (!alive) return; if (fn((now - t0) / 1000 * speed) === false) return; id = requestAnimationFrame(step); };
+  id = requestAnimationFrame(step);
+  return () => { alive = false; cancelAnimationFrame(id); };
+}
+/** A floating forget-me-not node. */
+function bloom(parent, size, opts = {}) {
+  const n = document.createElement('div'); n.className = 'fl';
+  n.innerHTML = K.flower(size, opts); parent.appendChild(n);
+  n._s = size; return n;
+}
+/** Place a flower node centered at (x, y) with scale, rotation, blur, haze (0 = clear, 1 = washed to pearl). */
+function put(n, x, y, s = 1, rot = 0, blur = 0, op = 1, haze = 0) {
+  n.style.transform = `translate(${x - n._s / 2}px,${y - n._s / 2}px) rotate(${rot}deg) scale(${s})`;
+  n.style.filter = `blur(${blur.toFixed(2)}px) saturate(${(1 - .55 * haze).toFixed(3)}) brightness(${(1 + .22 * haze).toFixed(3)})`;
+  n.style.opacity = op;
+}
+/** Depth look: d = 0 far, 1 at the glass. */
+function depthLook(d) { return { s: .42 + .58 * d, blur: (1 - d) * 7, op: .5 + .5 * d, haze: 1 - d }; }
+function pane(parent, rect, blur, radius = 0) {
+  const p = document.createElement('div'); p.className = 'pane';
+  Object.assign(p.style, { left: rect[0] + 'px', top: rect[1] + 'px', width: rect[2] + 'px', height: rect[3] + 'px', borderRadius: radius + 'px',
+    backdropFilter: `blur(${blur}px) saturate(1.15)`, webkitBackdropFilter: `blur(${blur}px) saturate(1.15)` });
+  parent.appendChild(p); return p;
+}
+const timers = () => { const ids = []; return { after: (s, f) => ids.push(setTimeout(f, s * 1000)), every: (s, f) => ids.push(setInterval(f, s * 1000)), clear: () => ids.forEach(i => { clearTimeout(i); clearInterval(i); }) }; };
+
+/** The home screen the intro opens onto (My Cards). */
+function home(phone) {
+  const h = K.add(phone, `<div class="layer" style="background:#FAFAFA"></div>`);
+  K.add(h, `<div class="caps label" style="top:80px">My Cards</div>`);
+  const hero = K.card({ art: 'C8', tint: '#C9DDB5' }, 280); Object.assign(hero.style, { left: '61px', top: '138px' }); h.appendChild(hero);
+  K.add(h, `<div class="label" style="top:356px;font:600 20px Onest">Ines Calder</div>`);
+  K.add(h, `<div class="label" style="top:386px;font:400 15px Onest;color:#6B6B6B">35mm, always</div>`);
+  K.add(h, `<div class="label" style="top:446px;font:600 11px Onest;letter-spacing:.2em;color:#6B6B6B">OTHER CARDS</div>`);
+  [['C9', '#F0BACB', 45, 'Prints'], ['C10', '#C7A3C9', 213, 'Film Club']].forEach(([art, tint, x, name]) => {
+    const c = K.card({ art, tint }, 144); Object.assign(c.style, { left: x + 'px', top: '488px' }); h.appendChild(c);
+    K.add(h, `<div style="position:absolute;left:${x}px;width:144px;top:600px;text-align:center;font:400 13px Onest">${name}</div>`);
+  });
+  K.add(h, `<div class="island glass"><span class="sel">My Cards</span><span>Network</span></div>`);
+  return h;
+}
+
+
+
+const TAU = Math.PI * 2;
+// [x, y, size] inside the 370 × 470 window, then each flower's depth on pages 1, 2, 3 (0 far, 1 at the glass).
+const TWELVE = { seed: [[60, 70, 70], [190, 110, 60], [300, 60, 80], [110, 230, 90], [250, 250, 70], [40, 380, 80], [180, 360, 100], [320, 380, 66], [150, 30, 54], [330, 200, 58], [20, 200, 60], [230, 440, 70]],
+  ds: [[.15, .7, .3], [.5, .2, .8], [.3, .85, .45], [.7, .35, .2], [.2, .55, .9], [.45, .9, .25], [.85, .4, .6], [.35, .2, .75], [.1, .3, .5], [.6, .8, .3], [.4, .1, .65], [.55, .75, .15]] };
+const EIGHT = { seed: [[62, 74, 72], [300, 64, 80], [186, 150, 60], [104, 262, 90], [288, 268, 70], [46, 400, 78], [190, 384, 98], [330, 420, 62]],
+  ds: [[.2, .6, .35], [.35, .75, .2], [.55, .2, .7], [.65, .3, .2], [.2, .5, .8], [.4, .8, .3], [.75, .35, .55], [.3, .15, .65]] };
+const DS8 = EIGHT.ds;
+// Eight with both bottom corners left empty, for the two flowers in front of the glass there.
+const CORNERS_CLEAR = { seed: [[62, 74, 72], [300, 64, 80], [186, 150, 60], [104, 262, 90], [288, 268, 70], [30, 168, 56], [190, 336, 92], [338, 162, 54]], ds: DS8 };
+// Eight with only the bottom left corner empty.
+const LEFT_CLEAR = { seed: [[62, 74, 72], [300, 64, 80], [186, 150, 60], [104, 262, 90], [288, 268, 70], [30, 168, 56], [200, 340, 92], [330, 416, 62]], ds: DS8 };
+// Eight with the bottom third empty, for a card in front of the glass there.
+const BOTTOM_CLEAR = { seed: [[62, 74, 72], [300, 64, 80], [186, 150, 60], [104, 262, 90], [288, 258, 70], [30, 168, 56], [196, 286, 64], [338, 162, 54]], ds: DS8 };
+// The same eight places, but sized like a real cluster: one big flower, two middling, five small.
+const ONE_BIG = { seed: [[62, 74, 64], [300, 64, 84], [186, 150, 58], [104, 262, 86], [288, 268, 62], [46, 400, 68], [190, 384, 106], [330, 420, 58]], ds: DS8 };
+// The same eight places with the size spread out: a big flower top right, one bottom middle and a
+// largish one mid left, and each page brings a different one of them near (top, then bottom, then left).
+const BIG_MOVES = { seed: [[62, 74, 72], [300, 64, 96], [186, 150, 60], [104, 262, 88], [288, 268, 70], [46, 400, 76], [190, 384, 96], [330, 420, 62]],
+  ds: [[.3, .6, .35], [.75, .3, .5], [.5, .2, .7], [.4, .3, .72], [.2, .6, .4], [.45, .4, .25], [.3, .75, .4], [.3, .15, .6]] };
+const TWO_FRONT = [{ x: 64, y: 505, sz: 74 }, { x: 340, y: 520, sz: 60 }];
+
+/** Place a flower with a 3D tilt (degrees) about its own center, as if nodding on a stem. */
+function put3(n, x, y, s, rot, tiltX, tiltY, blur, op, haze) {
+  n.style.transform = `translate(${x - n._s / 2}px,${y - n._s / 2}px) perspective(520px) rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg) rotate(${rot}deg) scale(${s})`;
+  n.style.filter = `blur(${blur.toFixed(2)}px) saturate(${(1 - .55 * haze).toFixed(3)}) brightness(${(1 + .22 * haze).toFixed(3)})`;
+  n.style.opacity = op;
+}
+
+/** mode: before | soft | clear | nod (nod is clear plus the turn).
+ *  front: the flowers in front of the glass. keepOut: nothing behind the glass may come near them.
+ *  card: a card in front of the glass in their place. size: every flower this much bigger.
+ *  trips: the flowers take turns, one setting off every 2 to 3 s, and each trip has weight
+ *  (it rises, leans in at the glass, lingers, and sinks more slowly than it rose).
+ *  heavy: the bigger a flower is, the slower everything it does.
+ *  step: how a page change moves the garden. 'ease' (as first drawn): depth and slide each chase
+ *  their new value, fastest on the first frame. 'spring': one page position, moved by one spring
+ *  that starts from rest, and every flower's depth and slide are read off it. 'slide': the same
+ *  spring, but a page change only slides the layers; it does not change who is near. */
+function onboarding(set, mode, { front: frontSpec = TWO_FRONT, keepOut = false, card = false, size = 1, trips = false, heavy = false, step = 'ease' } = {}) {
+  return (phone, o = {}) => {
+    const reduce = o.reduce || K.reduce;
+    const W = [16, 64, 370, 470];
+    const garden = K.add(phone, `<div style="position:absolute;left:${W[0]}px;top:${W[1]}px;width:${W[2]}px;height:${W[3]}px;border-radius:40px;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#EDF2F9,#F3F1FA 60%,#F1F6F5)"></div>`);
+    // isolation: the flowers are re-stacked by depth every frame, and that order has to stay inside the
+    // garden. Without it a flower with a z-index is painted over the glass, sharp, in front of the frost.
+    const n = set.seed.length;
+    // Turns are spread evenly round the cycle and then shuffled, so the flowers never come forward together.
+    const order = set.seed.map((_, i) => i).sort(() => Math.random() - .5);
+    // k: how slow this flower is. The smallest moves at 0.8 of the usual time, the biggest takes 1.7 times as long.
+    const sizes = set.seed.map(q => q[2]), small = Math.min(...sizes), big = Math.max(...sizes);
+    const slow = (sz) => heavy ? lerp(.8, 1.7, (sz - small) / (big - small || 1)) : 1;
+    const fl = set.seed.map(([x, y, sz], i) => ({ n: bloom(garden, Math.round(sz * size)), x, y, k: slow(sz), d: set.ds[i][0], ds: set.ds[i],
+      ph: Math.random() * 6.28, w: .35 + Math.random() * .25, rot: K.rand(-25, 25),
+      zp: order[i] / n * TAU, zw: TAU / K.rand(9, 13),            // one trip toward the glass and back every 9 to 13 s
+      peak: trips ? K.rand(.9, .95) : K.rand(.72, .96), lean: K.rand(0, TAU), trip: -1, face: -1 }));           // how close to the glass its trip takes it
+    // Soft: the glass frosts everything behind it by the same 9 pt, as before. Clear: frosted glass blurs a
+    // thing less the closer it is, so the glass itself has no blur and each flower is blurred by its own depth.
+    const clear = mode === 'clear' || mode === 'nod';
+    pane(phone, W, clear ? 0 : 9, 40);
+    // Two flowers resting right at the glass, sharp, overlapping its lower edge.
+    const front = frontSpec.map(f => ({ ...f, n: bloom(phone, f.sz), ph: Math.random() * 6.28 }));
+    // Or the product in front of the glass: your card, then held out, then with two more behind it.
+    let cards = null, float = null;
+    if (card) {
+      float = K.add(phone, `<div style="position:absolute;left:85px;top:404px;width:232px;height:${232 * 177 / 280}px"></div>`);
+      cards = [2, 1, 0].map(i => { const c = K.card(K.CARDS[i], 232); c.style.left = '0px'; c.style.top = '0px'; float.appendChild(c); return c; }).reverse();
+      M.animate(cards[0], { rotate: -5 }, { duration: 0 });
+      cards.slice(1).forEach(c => M.animate(c, { opacity: 0, scale: .9, rotate: -5 }, { duration: 0 }));
+    }
+    const poseCards = () => {
+      if (!cards) return;
+      const sp = reduce ? { duration: 0 } : { type: 'spring', visualDuration: .5, bounce: .18 };
+      M.animate(cards[0], { rotate: [-5, 5, -3][page], y: [0, -10, 0][page] }, sp);
+      M.animate(cards[1], { opacity: page === 2 ? 1 : 0, x: page === 2 ? -58 : 0, y: page === 2 ? -22 : 0, rotate: page === 2 ? -15 : -5, scale: .9 }, sp);
+      M.animate(cards[2], { opacity: page === 2 ? 1 : 0, x: page === 2 ? 58 : 0, y: page === 2 ? -26 : 0, rotate: page === 2 ? 11 : -5, scale: .9 }, sp);
+    };
+    const pages = [['Your card, designed by you', 'Bring the card you made. Pockette keeps it crisp, catching the light as you tilt it.'],
+      ['Share it in a tap', 'Hold up your phone. They see your card, give it a spin and save it.'],
+      ['Keep everyone you meet', 'Every card you get lands in your Network, with a note on how you met.']];
+    const copy = K.add(phone, `<div class="copy" style="top:572px"><div class="h28"></div><div class="body15"></div></div>`);
+    const dots = K.add(phone, `<div class="dots" style="top:706px"><i></i><i></i><i></i></div>`);
+    const next = K.add(phone, `<div class="pill pillglass" style="top:752px;width:200px">Next</div>`);
+    let page = 0, par = 0, parT = 0;
+    const setCopy = (i, animate) => {
+      const [h, b] = pages[i];
+      const apply = () => { copy.children[0].textContent = h; copy.children[1].textContent = b; next.textContent = i === 2 ? 'Get started' : 'Next'; };
+      [...dots.children].forEach((d, j) => d.classList.toggle('on', j === i));
+      if (!animate) return apply();
+      M.animate(copy, { opacity: [1, 0], y: [0, -6] }, { duration: .18 }).then(() => { apply(); M.animate(copy, { opacity: [0, 1], y: [8, 0] }, { duration: .32, ease: [.2, .8, .2, 1] }); });
+    };
+    setCopy(0, false);
+    const springy = step !== 'ease';
+    // The page position, 0 to 2, and its speed. A critically damped spring: no bounce, settled in about 1 s,
+    // and never moving faster than the old version did on its first frame.
+    // Because it keeps its speed, a second tap mid-move bends the motion and never restarts it.
+    let P = 0, V = 0, target = 0; const OMEGA = 6;
+    const go = () => {
+      if (springy && page === 2) {
+        // Only in this demo: after the last page it starts over, behind a quick fade. In the app that tap opens the app.
+        page = 0; setCopy(0, !reduce);
+        M.animate(garden, { opacity: [1, 0] }, { duration: .2, ease: 'easeIn' }).then(() => { P = 0; V = 0; target = 0; M.animate(garden, { opacity: [0, 1] }, { duration: .35, ease: 'easeOut' }); });
+        return;
+      }
+      page = (page + 1) % 3; target = page; parT = -page * 46; setCopy(page, !reduce); poseCards();
+    };
+    next.onclick = go;
+    const tm = timers(); tm.every(4, go);
+    const CX = W[2] / 2, CY = W[3] / 2;
+    // Taking turns: seconds to rise, to linger at the glass, and to sink back.
+    const RISE = 1.7, HOLD = 1.1, SINK = 2.8;
+    let nextAt = .6, last = null, lastT = 0;
+    // A tile that is scrolled off screen does no work, so the ones you are looking at stay smooth.
+    let seen = true; const io = new IntersectionObserver(es => { seen = es[0].isIntersecting; }); io.observe(phone);
+    const frame = t => {
+      if (!seen) { lastT = t; return; }
+      const dt = Math.min(.05, Math.max(0, t - lastT)); lastT = t;
+      if (springy) {
+        if (reduce) { P = target = page; V = 0; }
+        else for (let h = dt; h > 1e-6; h -= 1 / 240) { const st = Math.min(h, 1 / 240); V += (-OMEGA * OMEGA * (P - target) - 2 * OMEGA * V) * st; P += V * st; }
+        par = -46 * P;
+      } else par += (parT - par) * (reduce ? 1 : .05);
+      if (trips && !reduce && t >= nextAt) {
+        // whoever goes next is resting now, fully inside the window, and not next door to the one that just went
+        // (and when size sets the pace, never two of the big slow ones up at once)
+        const bigUp = heavy && fl.some(f => f.trip >= 0 && f.k > 1.2);
+        const free = fl.filter(f => f.trip < 0 && (f.sx === undefined || (f.sx > 48 && f.sx < W[2] - 48)) && !(bigUp && f.k > 1.2)), apart = free.filter(f => !last || Math.hypot(f.x - last.x, f.y - last.y) > 130);
+        const pool = apart.length ? apart : free;
+        if (pool.length) { last = pool[Math.floor(Math.random() * pool.length)]; last.trip = t; }
+        nextAt = t + K.rand(2.2, 3);
+      }
+      fl.forEach(f => {
+        if (springy) {
+          const q = clamp(P, 0, 2), i = Math.min(1, Math.floor(q));
+          f.d = step === 'slide' ? f.ds[0] : lerp(f.ds[i], f.ds[i + 1], q - i);
+        } else f.d += (f.ds[page] - f.d) * (reduce ? 1 : .045);
+        if (mode === 'before') {
+          const L = depthLook(f.d), sway = reduce ? 0 : 1;
+          put(f.n, f.x + par * (1.2 - f.d) + sway * 6 * Math.sin(t * f.w + f.ph), f.y + sway * 4 * Math.cos(t * f.w * .8 + f.ph),
+            L.s, f.rot + sway * 5 * Math.sin(t * f.w * .7 + f.ph), L.blur * .6, L.op, L.haze * .7);
+          return;
+        }
+        // Depth sway. One slow wave per flower. For most of it the flower rests and only breathes a
+        // little; for the top third it makes its trip up to the glass and back.
+        const wave = reduce ? 0 : Math.sin(t * f.zw / f.k + f.zp);
+        let trip;
+        if (trips) {
+          const u = f.trip < 0 ? -1 : (t - f.trip) / f.k;          // a slower flower lives through the same trip, stretched
+          if (u < 0) trip = 0;
+          else if (u < RISE) trip = easeIO(u / RISE);
+          else if (u < RISE + HOLD) trip = 1 + .04 * Math.sin(Math.PI * (u - RISE) / HOLD);        // leans in against the glass
+          else if (u < RISE + HOLD + SINK) trip = .5 + .5 * Math.cos(Math.PI * (u - RISE - HOLD) / SINK);
+          else { trip = 0; f.trip = -1; }
+        } else { const up = clamp((wave - .35) / .65); trip = up * up * (3 - 2 * up); }
+        const z = Math.max(0, f.peak - f.d) * trip + .06 * wave * (1 - Math.min(1, trip));
+        const d = clamp(f.d + z, .04, trips ? .985 : .97), L = depthLook(d);
+        // (a CSS blur is scaled with the flower, so divide by its scale to get points on screen: about 9 pt
+        // far away, which is the old frost, down to 1.7 pt at the glass)
+        const blur = clear ? (1.4 + 10 * Math.pow(1 - d, 1.2)) / L.s : L.blur * .6;
+        // A thing that comes toward the camera also moves away from the middle of the frame, a little.
+        const spread = 1 + .1 * z;
+        let x = CX + (f.x - CX) * spread + par * (1.2 - f.d), y = CY + (f.y - CY) * spread;
+        f.sx = x;
+        // Clear space round each flower in front of the glass: a soft one right behind a sharp one
+        // reads as a smudge on it. Anything that would come closer is held at arm's length.
+        if (keepOut) front.forEach(q => {
+          const qx = q.x - W[0], qy = q.y - W[1], dx = x - qx, dy = y - qy, dist = Math.hypot(dx, dy) || 1;
+          const min = q.sz / 2 + f.n._s * L.s / 2 + 56;
+          if (dist < min) { x = qx + dx / dist * min; y = qy + dy / dist * min; }
+        });
+        if (mode === 'nod') {
+          // Far away the head hangs tilted off to one side; as it comes forward it turns to face you.
+          // With turns, the head follows a moment behind the body: it is still turning to face you
+          // as the flower arrives, and it twists a few degrees as it does.
+          const want = clamp((d - .1) / .75);
+          f.face = !trips || f.face < 0 || reduce ? want : f.face + (want - f.face) * (1 - Math.exp(-dt * 2.6 / f.k));
+          const tilt = 34 * (1 - f.face);
+          put3(f.n, x, y, L.s, f.rot + (trips ? 10 * (f.face - .5) : 0), tilt * Math.cos(f.lean), tilt * Math.sin(f.lean), blur, L.op, L.haze * .7);
+        } else put(f.n, x, y, L.s, f.rot, blur, L.op, L.haze * .7);
+        // With the spring, each flower keeps one place in the stack (small behind, big in front), so two that
+        // overlap never swap over mid-move.
+        f.n.style.zIndex = springy ? f.n._s : Math.round(d * 100);
+      });
+      // the two at the glass only breathe: a few percent nearer and further
+      front.forEach(f => mode === 'before' ? put(f.n, f.x + (reduce ? 0 : 3 * Math.sin(t * .5 + f.ph)), f.y, 1, reduce ? 0 : 6 * Math.sin(t * .4 + f.ph), 0, 1, 0)
+        : put(f.n, f.x, f.y, reduce ? 1 : 1 + .05 * Math.sin(t * .55 + f.ph), 0, 0, 1, 0));
+      if (float && !reduce) float.style.transform = `translateY(${(3 * Math.sin(t * .7)).toFixed(2)}px) scale(${(1 + .012 * Math.sin(t * .5)).toFixed(4)})`;
+      if (reduce) return false;
+    };
+    const stop = loop(frame);
+    return () => { stop(); tm.clear(); io.disconnect(); };
+  };
+}
+const EXTRA = [{ label: 'Reduce motion', opts: { reduce: true } }];
+const OPTIONS = [
+  { set: TWELVE, mode: 'before', title: 'Before · swaying side to side', note: 'The earlier version, for comparison: twelve flowers, each swaying a few points left and right where it sits, all equally soft behind the frost. Next brings some forward and sends some back.' },
+  { set: TWELVE, mode: 'soft', title: 'A · Depth sway · twelve, soft', note: 'The closest to before: the same twelve in the same places, behind the same frost. Nothing moves sideways. Each flower rests, and every 9 to 13 s makes one slow trip toward the glass and back, on its own clock. Because the frost is the same for all of them, coming forward shows only as a bigger, deeper-colored blur.' },
+  { set: EIGHT, mode: 'soft', title: 'B · Depth sway · eight, soft', note: 'A with eight flowers. Calmer, and each trip forward has room round it.' },
+  { set: EIGHT, mode: 'clear', title: 'C · Eight · clearing as they near', note: 'How frosted glass really behaves: it blurs a thing less the closer that thing is to it. Far flowers are the same soft blur as before. A flower on its trip forward comes into focus as it nears the glass, until you can make out its petals, then melts back. This is what makes "coming to the front" read. Never fully sharp: it stays behind the glass.' },
+  { set: CORNERS_CLEAR, mode: 'nod', opt: { keepOut: true }, title: 'D · Eight · clearing, and turning to face you', note: 'Your first choice, with your note applied: both bottom corners behind the glass are now empty, and no flower behind the glass can come near the two in front. Far away each head hangs tilted off to one side; as it comes forward it comes into focus and turns to face you flat on, then tips away again as it goes.' },
+  { set: EIGHT, mode: 'nod', opt: { front: [] }, title: 'D·1 · Nothing in front', note: 'D with the two front flowers taken away. They were there to show where the glass is. In D the flowers that come into focus already show that, so the front pair is no longer doing a job, and without it the eight can use the whole window.' },
+  { set: EIGHT, mode: 'nod', opt: { front: [], size: 1.15 }, title: 'D·1a · A little bigger', note: 'D·1 with every flower 15% bigger and nothing else changed. At this size you can make out the petals of a flower at the glass, which is most of what makes it feel like it arrived. Past about 20% the big one at the bottom starts to crowd the headline.' },
+  { set: BIG_MOVES, mode: 'nod', opt: { front: [], size: 1.15, step: 'spring' }, chosen: true, status: 'final', title: 'D·1a·1 · One spring per step', note: 'Your choice, now built in the app (OnboardingView.swift), with your note applied: the big flower is no longer always at the bottom. There is now a big one top right as well as bottom middle, and each page brings a different one near: top right on page 1, bottom middle on page 2, mid left on page 3. Otherwise D·1a with only the page change reworked. Before, a tap made every flower set off at top speed on the very first frame, which is the jump. Now the page has one position, moved by one spring that starts from rest, is never faster than before, and settles in about 1 s with no bounce, and each flower reads its depth and its slide off it. A second tap mid-move bends the motion and does not restart it. Overlapping flowers no longer swap over. The same flowers still come forward on each page.' },
+  { set: EIGHT, mode: 'nod', opt: { front: [], size: 1.15, step: 'slide' }, title: 'D·1a·2 · Same spring, the step only slides', note: 'The same spring, doing less. A page change only slides the garden, near flowers further than far ones, the way layers pass when you step sideways past a window. It no longer changes who is near; the flowers\' own slow trips do that. The calmest step, because one thing happens on a tap and not two.' },
+  { set: EIGHT, mode: 'nod', opt: { front: [], size: 1.15, trips: true }, title: 'D·1b · A little bigger, and a trip with weight', note: 'The same 15%, and the float itself reworked. The flowers take turns: one sets off every 2 to 3 s, never the neighbor of the last. Each trip rises in 1.7 s, leans in against the glass and lingers for a second so you get to see it, then sinks back more slowly than it came. The head turns to face you a moment after it arrives and twists a few degrees as it does. Every trip goes all the way to the glass.' },
+  { set: ONE_BIG, mode: 'nod', opt: { front: [], trips: true, heavy: true }, tag: 'Your notes', title: 'D·1c · One big flower, and size sets the pace', note: 'D·1b with your two notes. Size now sets the pace: the biggest flower takes about 2.9 s to rise and 4.8 s to sink, the smallest 1.4 s and 2.2 s, and the same goes for its resting breath and the turn of its head. And there is only one big flower now (bottom middle), with two middling and five small; before, five of the eight were large. Two of the larger ones never come forward at the same time.' },
+  { set: LEFT_CLEAR, mode: 'nod', opt: { front: [TWO_FRONT[0]], keepOut: true }, title: 'D·2 · One in front', note: 'One sharp flower, low on the left, overlapping the edge of the glass. One reads as a deliberate accent; two in the two corners read as a matching pair of ornaments. Space behind it is kept clear.' },
+  { set: BOTTOM_CLEAR, mode: 'nod', opt: { front: [], card: true }, title: 'D·3 · Your card in front', note: 'The sharp thing in front of the glass is the product, not a decoration: your card, with the flowers soft behind it. It follows the copy: one card on page 1, held out on page 2, two more behind it on page 3. The bigger idea, and the most work; the cards here are stand-ins.' },
+];
+OPTIONS.forEach(o => {
+  const t = K.tile(grid, { status: o.status || 'proto', title: o.title, note: o.note, extra: EXTRA, run: onboarding(o.set, o.mode, o.opt) });
+  if (o.mode === 'before') t.phone.parentNode.querySelector('.chip').textContent = 'Earlier version';
+  if (o.tag) t.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick" style="background:#111;color:#fff">${o.tag}</span>`);
+  if (o.pick) t.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick">My pick</span>`);
+  if (o.chosen) t.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick" style="background:#111;color:#fff">You chose this</span>`);
+});
+</script></body></html>

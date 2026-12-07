@@ -23,9 +23,12 @@
   .island span{flex:1;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;font:500 15px Onest;color:#6B6B6B}
   .island span.sel{background:#fff;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .label{position:absolute;left:0;right:0;text-align:center}
+  /* The empty slot's pane: the pill's gray frost at about half strength, without its white rim. */
+  .slotgray{background:rgba(0,0,0,.034)}.slotgray::before{background:rgba(0,0,0,.05)}
+  .norim::after{box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.035),inset -5px -6px 7px -3px rgba(255,255,255,.42),inset 0 4px 5px -3px rgba(0,0,0,.02)}
 </style></head><body>
-<h1>Glass · what shipped, and three places still open</h1>
-<p class="lede"><b>Final · in the app</b> tiles are drawn from the Swift code and the Figma frames it was measured against: the glass pill (264:382), the shared card page and its swipe up, the two empty states (S3), and the page right after a card is saved (265:335) with the How we met note back under the bio. <b>Prototype</b> tiles are the forget-me-nots behind frosted pearl glass, still open and waiting for your edits; their buttons already use the final pill. The rule for those: one expressive moment per screen, and glass only where nothing has to be read through it.</p>
+<h1>Glass · what shipped, and what is still open</h1>
+<p class="lede"><b>Final · in the app</b> tiles are drawn from the Swift code and the Figma frames it was measured against: the glass pill (264:382), the shared card page and its swipe up, the two empty states (S3), the page right after a card is saved (265:335), and the intro, which now has each card appear in its place with no spin and no exit move. <b>Prototype</b>: the first-run onboarding window, where the forget-me-nots behind the frosted glass now drift and take turns coming forward. The empty slot in neutral frosted glass has its own sheet, <a href="empty.html" style="color:#111">empty.html</a>.</p>
 <div class="grid" id="grid"></div>
 <script>
 const M = window.Motion;
@@ -139,15 +142,16 @@ K.tile(grid, {
 K.tile(grid, {
   status: 'final',
   title: 'B · Empty states · the slot and the pill',
-  note: 'As built from Figma S3. A dashed slot where the first card will sit (it is a button too), one line of what to do, and the glass pill. Network is the same shape with its own verb. The tab pill slides in 0.3 s and the pages crossfade in 0.15 s. Headlines are yours: "Import your first card" on My Cards, "Scan your first card" on Network.',
+  note: 'The slot you chose (3a on the empty sheet): a card-shaped pane of gray frosted glass, the same glass as the pill at about half its gray, with no white rim and a dashed line round it (1.5 pt, 7 on, 6 off). The icon is ink at 2 pt. It is a button too. One line of what to do, and the glass pill. Network is the same shape with its own verb. The tab pill slides in 0.3 s; the page swap here is still the plain fade (your come-forward swap is on the tabs sheet and in the app). Headlines are yours: "Import your first card" on My Cards, "Scan your first card" on Network. The slot is in the app now, on both empty screens.',
   extra: [{ label: 'Switch tab', onClick: (ph) => ph.__tab && ph.__tab() }],
   run(phone) {
-    const PLUS = `<svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 3v20M3 13h20" stroke="#6B6B6B" stroke-width="1.5" stroke-linecap="round"/></svg>`;
-    const SCAN = `<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V6a3 3 0 0 1 3-3h3M21 3h3a3 3 0 0 1 3 3v3M27 21v3a3 3 0 0 1-3 3h-3M9 27H6a3 3 0 0 1-3-3v-3"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/><rect x="16.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="16.5" width="4.5" height="4.5" rx="1"/><path d="M17 17h.01M20.5 17h.01M17 20.5h.01M20.5 20.5h.01"/></svg>`;
+    // ink, 2 pt: the icon is the thing to press, so it is the clearest thing in the slot
+    const PLUS = `<svg width="30" height="30" viewBox="0 0 26 26"><path d="M13 3v20M3 13h20" stroke="#111" stroke-width="2" stroke-linecap="round"/></svg>`;
+    const SCAN = `<svg width="34" height="34" viewBox="0 0 30 30" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V6a3 3 0 0 1 3-3h3M21 3h3a3 3 0 0 1 3 3v3M27 21v3a3 3 0 0 1-3 3h-3M9 27H6a3 3 0 0 1-3-3v-3"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/><rect x="16.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="16.5" width="4.5" height="4.5" rx="1"/><path d="M17 17h.01M20.5 17h.01M17 20.5h.01M20.5 20.5h.01"/></svg>`;
     const page = (title, icon, head, body, action) => {
       const L = K.add(phone, `<div class="layer"></div>`);
       K.add(L, `<div class="caps label" style="top:80px">${title}</div>`);
-      K.add(L, `<div style="position:absolute;left:61px;top:148px;width:280px;height:177px"><svg width="280" height="177" style="position:absolute;inset:0"><rect x=".75" y=".75" width="278.5" height="175.5" rx="15.25" fill="none" stroke="#CFCFCF" stroke-width="1.5" stroke-dasharray="7 6"/></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${icon}</div></div>`);
+      K.add(L, `<div style="position:absolute;left:61px;top:148px;width:280px;height:177px"><div class="pillglass slotgray norim" style="position:absolute;inset:0;border-radius:21px"></div><svg width="280" height="177" style="position:absolute;inset:0"><rect x=".75" y=".75" width="278.5" height="175.5" rx="20.25" fill="none" stroke="#B4B4B4" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="7 6"/></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${icon}</div></div>`);
       K.add(L, `<div class="copy" style="top:378px;left:56px;right:56px"><div class="h24" style="line-height:30px">${head}</div><div class="body15" style="margin-top:13px;line-height:22px">${body}</div></div>`);
       K.add(L, `<div class="pill pillglass" style="top:499px;width:190px">${action}</div>`);
       return L;
@@ -172,7 +176,6 @@ K.tile(grid, {
   }
 });
 
-// ───────────────────────── 1 · INTRO · GLASS EXIT ─────────────────────────
 // ── C · just saved (FINAL, in the app) ────────────────────────────────────
 K.tile(grid, {
   status: 'final',
@@ -220,13 +223,13 @@ K.tile(grid, {
 });
 
 K.tile(grid, {
-  status: 'proto',
-  title: '1 · Intro · glass exit',
-  note: 'The app intro as built (card petals spin in, the eye pops, the wordmark settles). Then a frosted pane rises and forget-me-nots drift forward through it, sharpening at the glass, and the glass clears onto My Cards. 1.6 s.',
+  status: 'final',
+  title: '1 · Intro · cards appear in place',
+  note: 'As built (IntroView.swift). Each card petal fades up already in its place in the circle, 80 ms apart: no spin and no travel, only the last 10% of its size. The eye pops, the wordmark settles, and the mark fades onto My Cards, which is already in place. No exit move and no glass. 1.25 s.',
   extra: [{ label: 'Slow ×4', opts: { speed: .25 } }, { label: 'Reduce motion', opts: { reduce: true } }],
   run(phone, o = {}) {
     const reduce = o.reduce || K.reduce;
-    const H = home(phone);
+    home(phone);
     const bg = K.add(phone, `<div class="layer" style="background:#F2F3F5"></div>`);
     const cx = 201, cy = 407;
     const fwrap = K.add(phone, `<div style="position:absolute;left:${cx - 130}px;top:${cy - 130}px;width:260px;height:260px"></div>`);
@@ -234,54 +237,31 @@ K.tile(grid, {
     const petals = [0, 1, 2, 3, 4].map(() => K.add(fwrap, `<div style="position:absolute;left:${130 - PW / 2 - 7 * k * 236 / 250}px;top:${130 - PH / 2}px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.06))">${K.petal(PW)}</div>`));
     const eye = K.add(fwrap, `<div style="position:absolute;left:${130 - 104 * k}px;top:${130 - 104 * k}px;width:${208 * k}px;height:${208 * k}px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center"><div style="width:${140 * k}px;height:${140 * k}px;border-radius:50%;background:#EBD477"></div></div>`);
     const word = K.add(phone, `<div class="serif label" style="font-size:64px;line-height:1;top:${cy + 160 - 32}px;letter-spacing:-.02em">pockette</div>`);
-    const glass = pane(phone, [0, 0, 402, 874], 0);
-    glass.style.opacity = 0;
-    const front = K.add(phone, `<div class="layer" style="pointer-events:none"></div>`);
-    // Seven forget-me-nots that come forward through the glass, each to its own resting place.
-    const F = [[-128, -220, 92, -14], [132, -168, 74, 18], [-150, 30, 116, 8], [150, 96, 84, -20], [-70, 232, 64, 26], [96, 262, 104, -6], [6, -30, 138, 12]]
-      .map(([dx, dy, sz, rot], i) => ({ n: bloom(front, sz), dx, dy, rot, delay: [0, .04, .02, .07, .05, .09, .03][i] }));
-    F.forEach(f => f.n.style.opacity = 0);
-
+    const io = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
     const draw = t => {
-      // Petals, eye, wordmark: the app's timeline.
+      // Petals: each one in its own slot from the first frame. Opacity, and the last 10% of its size.
       petals.forEach((p, i) => {
-        const begin = .05 + i * .08, s = spring(prog(t, begin, .46)), grow = ease(prog(t, begin, .46 * .6));
-        const a = i * 72 - 200 * (1 - s), r = R * (.25 + .75 * s), rad = a * Math.PI / 180;
-        p.style.transform = `translate(${r * Math.sin(rad)}px,${-r * Math.cos(rad)}px) rotate(${a}deg) scale(${.35 + .65 * grow})`;
-        p.style.opacity = Math.min(1, grow * 2.5);
+        const begin = .05 + i * .08, q = ease(prog(t, begin, .46)), grow = ease(prog(t, begin, .46 * .6));
+        const a = i * 72, rad = a * Math.PI / 180;
+        p.style.transform = `translate(${R * Math.sin(rad)}px,${-R * Math.cos(rad)}px) rotate(${a}deg) scale(${.9 + .1 * q})`;
+        p.style.opacity = grow;
       });
       eye.style.transform = `scale(${Math.max(0, spring(prog(t, .52, .38), 1.4))})`;
       const w = ease(prog(t, .58, .32));
-      // Exit: the pane frosts over the mark, flowers come forward, then the glass clears.
-      const paneIn = ease(prog(t, .88, .2)), paneOut = easeIO(prog(t, 1.3, .3));
-      glass.style.opacity = paneIn * (1 - paneOut);
-      const gb = 18 * paneIn * (1 - paneOut);
-      glass.style.backdropFilter = glass.style.webkitBackdropFilter = `blur(${gb.toFixed(1)}px) saturate(1.15)`;
-      const dissolve = ease(prog(t, .95, .32));
-      fwrap.style.opacity = 1 - dissolve;
-      fwrap.style.transform = `scale(${1 + .08 * dissolve})`;
-      word.style.opacity = w * (1 - ease(prog(t, .9, .18)));
+      // The whole mark leaves as one fade (0.95 to 1.25 s). Nothing zooms.
+      const leave = 1 - io(prog(t, .95, .3));
+      bg.style.opacity = leave; fwrap.style.opacity = leave;
+      word.style.opacity = w * leave;
       word.style.transform = `translateY(${10 * (1 - w)}px)`;
-      F.forEach(f => {
-        const a = ease(prog(t, .95 + f.delay, .45)), b = easeIO(prog(t, 1.3 + f.delay * .5, .3));
-        const reach = lerp(.18, 1, a) * (1 + .12 * b);
-        put(f.n, cx + f.dx * reach, cy + f.dy * reach, lerp(.3, 1, a) * (1 + .22 * b), f.rot * (1 - .4 * a),
-          lerp(9, 0, a) + 2.5 * b, Math.min(1, a * 1.6) * (1 - b), 1 - a);
-      });
-      bg.style.opacity = 1 - easeIO(prog(t, 1.22, .32));
-      const open = easeIO(prog(t, 1.15, .45));
-      H.style.transform = `scale(${.94 + .06 * open})`;
-      return t < 1.75;
+      return t < 1.3;
     };
     if (reduce) {
-      draw(.94); F.forEach(f => f.n.style.opacity = 0); glass.style.opacity = 0; fwrap.style.opacity = 1; fwrap.style.transform = ''; word.style.opacity = 1; word.style.transform = '';
-      H.style.transform = 'scale(1)';
-      const intro = [bg, fwrap, word];
+      draw(.94);
       const tm = timers();
-      tm.after(.5, () => intro.forEach(n => M.animate(n, { opacity: [1, 0] }, { duration: .4, ease: 'easeOut' })));
+      tm.after(.5, () => [bg, fwrap, word].forEach(n => M.animate(n, { opacity: [1, 0] }, { duration: .3, ease: 'easeOut' })));
       return tm.clear;
     }
-    // ?at=1.1 freezes the intro at that moment, for checking frames.
+    // ?at=0.3 freezes the intro at that moment, for checking frames.
     const at = new URLSearchParams(location.search).get('at');
     if (at !== null && !o.speed) { draw(+at); return; }
     return loop(draw, o.speed || 1);
@@ -292,12 +272,12 @@ K.tile(grid, {
 K.tile(grid, {
   status: 'proto',
   title: '2 · First-run onboarding · window',
-  note: 'Shown once. A tall frosted window with forget-me-nots swaying at different depths. Next shifts them: some come forward, some recede, all drift sideways. Copy in Onest. Plays itself every 3 s here.',
+  note: 'Shown once. A tall frosted window with forget-me-nots behind it. They are never still: a slow breeze carries each one a little, and they take turns drifting forward until they almost touch the glass (bigger, sharper, brighter), then sink back into the haze. Next shifts the whole garden sideways and changes who is in front. Copy in Onest. Plays itself every 3 s here. You found this one too busy; the versions that replace it (the earlier calm layout, with the flowers swaying toward the glass and away) are on <a href="onboarding.html" style="color:#111">onboarding.html</a>.',
   extra: [{ label: 'Reduce motion', opts: { reduce: true } }],
   run(phone, o = {}) {
     const reduce = o.reduce || K.reduce;
     const W = [16, 64, 370, 470];
-    const garden = K.add(phone, `<div style="position:absolute;left:${W[0]}px;top:${W[1]}px;width:${W[2]}px;height:${W[3]}px;border-radius:40px;overflow:hidden;background:linear-gradient(180deg,#EDF2F9,#F3F1FA 60%,#F1F6F5)"></div>`);
+    const garden = K.add(phone, `<div style="position:absolute;left:${W[0]}px;top:${W[1]}px;width:${W[2]}px;height:${W[3]}px;border-radius:40px;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#EDF2F9,#F3F1FA 60%,#F1F6F5)"></div>`);
     const seed = [[60, 70, 70], [190, 110, 60], [300, 60, 80], [110, 230, 90], [250, 250, 70], [40, 380, 80], [180, 360, 100], [320, 380, 66], [150, 30, 54], [330, 200, 58], [20, 200, 60], [230, 440, 70]];
     const fl = seed.map(([x, y, sz], i) => ({ n: bloom(garden, sz), x, y, d: [.15, .5, .3, .7, .2, .45, .85, .35, .1, .6, .4, .55][i],
       ds: [[.15, .7, .3], [.5, .2, .8], [.3, .85, .45], [.7, .35, .2], [.2, .55, .9], [.45, .9, .25], [.85, .4, .6], [.35, .2, .75], [.1, .3, .5], [.6, .8, .3], [.4, .1, .65], [.55, .75, .15]][i],
@@ -323,71 +303,34 @@ K.tile(grid, {
     const go = () => { page = (page + 1) % 3; parT = -page * 46; setCopy(page, !reduce); };
     next.onclick = go;
     const tm = timers(); tm.every(3, go);
+    // The breeze: one slow gust that crosses the window, so neighbors lean together and not
+    // each on its own. Then each flower's own slow breath toward the glass and back, and now
+    // and then one comes all the way up to it.
+    fl.forEach((f, i) => { f.bp = Math.random() * 6.28; f.bw = .22 + Math.random() * .14; f.near = 0; });
+    let visit = -1, visitAt = 0;
     const frame = t => {
       par += (parT - par) * (reduce ? 1 : .05);
-      fl.forEach(f => {
+      // every 2.6 s another flower takes its turn at the glass, for about 2 s
+      if (!reduce && t - visitAt > 2.6) { visitAt = t; visit = (visit + 1 + Math.floor(Math.random() * 3)) % fl.length; }
+      fl.forEach((f, i) => {
         f.d += (f.ds[page] - f.d) * (reduce ? 1 : .045);
-        const L = depthLook(f.d), sway = reduce ? 0 : 1;
-        put(f.n, f.x + par * (1.2 - f.d) + sway * 6 * Math.sin(t * f.w + f.ph), f.y + sway * 4 * Math.cos(t * f.w * .8 + f.ph),
-          L.s, f.rot + sway * 5 * Math.sin(t * f.w * .7 + f.ph), L.blur * .6, L.op, L.haze * .7);
+        const turn = i === visit ? Math.sin(Math.min(1, (t - visitAt) / 2.1) * Math.PI) : 0;
+        f.near += (turn - f.near) * .06;
+        const breath = reduce ? 0 : .13 * Math.sin(t * f.bw + f.bp);
+        const d = clamp(f.d + breath + .5 * f.near * (1 - f.d), .05, .97);
+        const L = depthLook(d), sway = reduce ? 0 : 1;
+        const gust = Math.sin(t * .45 - f.x * .012) * .6 + Math.sin(t * .17 + f.y * .01) * .4;   // -1…1, travels left to right
+        const reach = 5 + 9 * d;                                                                // nearer flowers move further
+        put(f.n, f.x + par * (1.2 - f.d) + sway * (reach * gust + 4 * Math.sin(t * f.w + f.ph)),
+          f.y + sway * (5 * Math.cos(t * f.w * .8 + f.ph) - 6 * f.near),
+          L.s, f.rot + sway * (7 * gust + 4 * Math.sin(t * f.w * .7 + f.ph)), L.blur * .6, L.op, L.haze * .7);
+        f.n.style.zIndex = Math.round(d * 100);
       });
       front.forEach(f => put(f.n, f.x + (reduce ? 0 : 3 * Math.sin(t * .5 + f.ph)), f.y, 1, reduce ? 0 : 6 * Math.sin(t * .4 + f.ph), 0, 1, 0));
       if (reduce) return false;
     };
     const stop = loop(frame);
     return () => { stop(); tm.clear(); };
-  }
-});
-
-// ───────────────────────── 3 · EMPTY MY CARDS · GLASS SLOT ─────────────────────────
-K.tile(grid, {
-  status: 'proto',
-  title: '3 · Empty My Cards · glass slot',
-  note: 'An alternative to the built empty state (tile B): a card-shaped pane of frosted glass with forget-me-nots behind it. Import a card and it drops onto the glass, the flowers part, and the glass clears. Tap Import, or wait 2 s.',
-  extra: [{ label: 'Reduce motion', opts: { reduce: true } }],
-  run(phone, o = {}) {
-    const reduce = o.reduce || K.reduce;
-    K.add(phone, `<div class="caps label" style="top:80px">My Cards</div>`);
-    const S = [61, 140, 280, 177];
-    const garden = K.add(phone, `<div style="position:absolute;left:${S[0]}px;top:${S[1]}px;width:${S[2]}px;height:${S[3]}px;border-radius:21px;overflow:hidden;background:linear-gradient(160deg,#EEF2FA,#F3F1FA)"></div>`);
-    const fl = [[50, 50, 64, .35], [140, 96, 92, .75], [232, 46, 58, .25], [84, 146, 56, .5], [214, 140, 70, .6], [150, 12, 46, .15]]
-      .map(([x, y, sz, d]) => ({ n: bloom(garden, sz), x, y, d, ph: Math.random() * 6.28, rot: K.rand(-30, 30), out: 0 }));
-    const glass = pane(phone, S, 7, 21);
-    const copy = K.add(phone, `<div class="copy" style="top:372px"><div class="h24">Make your first card</div><div class="body15">Import a card you designed. It lives here, ready to share in a tap.</div></div>`);
-    const btn = K.add(phone, `<div class="pill pillglass" style="top:500px;width:190px">Import a card</div>`);
-    const named = K.add(phone, `<div style="position:absolute;left:0;right:0;top:356px;opacity:0"><div class="label" style="position:relative;font:600 20px Onest">Ines Calder</div><div class="label" style="position:relative;margin-top:8px;font:400 15px Onest;color:#6B6B6B">35mm, always</div></div>`);
-    K.add(phone, `<div class="island glass"><span class="sel">My Cards</span><span>Network</span></div>`);
-    let part = 0, partT = 0, done = false;
-    const stopLoop = loop(t => {
-      part += (partT - part) * .085;
-      fl.forEach(f => {
-        const L = depthLook(f.d), dx = f.x - 140, dy = f.y - 88, m = Math.hypot(dx, dy) || 1;
-        const sw = reduce ? 0 : 1;
-        put(f.n, f.x + dx / m * 90 * part + sw * 4 * Math.sin(t * .5 + f.ph), f.y + dy / m * 50 * part + sw * 3 * Math.cos(t * .4 + f.ph),
-          L.s * (1 + .25 * part), f.rot + sw * 6 * Math.sin(t * .35 + f.ph), L.blur * .5 + 6 * part, L.op * (1 - part), L.haze * .6);
-      });
-      if (reduce && done && part > .99) return false;
-    });
-    const tm = timers();
-    const land = () => {
-      if (done) return; done = true;
-      M.animate([copy, btn], { opacity: 0 }, { duration: .25 });
-      const c = K.card({ art: 'C8', tint: '#C9DDB5' }, 280);
-      Object.assign(c.style, { left: S[0] + 'px', top: S[1] + 'px', transformOrigin: '50% 100%' });
-      phone.insertBefore(c, phone.querySelector(':scope > .island.glass'));
-      if (reduce) {
-        partT = 1; part = 1;
-        M.animate(c, { opacity: [0, 1] }, { duration: .3 }); M.animate(glass, { opacity: 0 }, { duration: .3 });
-        M.animate(named, { opacity: 1 }, { duration: .3, delay: .15 }); return;
-      }
-      M.animate(-330, 0, { type: 'spring', bounce: 0, duration: .75, onUpdate: v => { c.style.transform = `translateY(${v}px) rotate(${v / 330 * -7}deg)`; } })
-        .then(() => M.animate(0, 1, { duration: .22, onUpdate: p => { const q = Math.sin(p * Math.PI); c.style.transform = `scale(${1 + .012 * q},${1 - .018 * q})`; } }));
-      tm.after(.42, () => { partT = 1; M.animate(glass, { opacity: 0 }, { duration: .45, ease: 'easeOut' }); });
-      M.animate(named, { opacity: [0, 1], y: [8, 0] }, { duration: .4, delay: .7, ease: [.2, .8, .2, 1] });
-    };
-    btn.onclick = land;
-    tm.after(2, land);
-    return () => { stopLoop(); tm.clear(); };
   }
 });
 

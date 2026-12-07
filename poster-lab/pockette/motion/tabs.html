@@ -1,0 +1,294 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pockette · My Cards to Network · motion options</title>
+<script src="vendor/motion.js"></script>
+<script src="kit.js"></script>
+<style>
+  .layer{position:absolute;inset:0}
+  .head{position:absolute;left:0;right:0;top:60px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  .count{font:400 13px Onest;color:#6B6B6B}
+  .corner{position:absolute;left:338px;top:60px;width:48px;height:48px;border-radius:24px;z-index:6}
+  .corner svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+  .island{position:absolute;left:92.5px;top:786px;width:217px;height:56px;border-radius:28px;z-index:6}
+  .island span{position:absolute;top:0;width:104px;height:56px;display:flex;align-items:center;justify-content:center;font:500 15px Onest;color:#6B6B6B;transition:color .15s ease-out}
+  .t20{position:absolute;left:0;right:0;text-align:center;font:600 20px Onest;letter-spacing:-.01em}
+  .sub{position:absolute;left:0;right:0;text-align:center;font:400 15px Onest;color:#6B6B6B}
+  .lab{position:absolute;width:144px;text-align:center;font:500 15px Onest}
+  .bio{position:absolute;width:144px;text-align:center;font:400 13px Onest;color:#6B6B6B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .search{position:absolute;left:16px;top:133px;width:370px;height:45px;border-radius:23px;background:#EFEFEF;display:flex;align-items:center;gap:9px;padding:0 16px;font:400 16px Onest;color:#6B6B6B}
+  .band{position:absolute;inset:0;will-change:opacity}
+  .fadeb{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(rgba(250,250,250,0),#FAFAFA 62%);z-index:5;pointer-events:none}
+  .tile h2{min-height:30px}.tile p{min-height:114px}
+  .sec{font:600 13px Onest;letter-spacing:.2em;text-transform:uppercase;margin:0 0 22px;padding-top:6px}
+  #gridNew{margin-bottom:64px}
+  .pick{display:inline-block;font:600 10px Onest;letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:10px;margin:0 0 8px 6px;background:#EBD477;color:#111}
+</style></head><body>
+<h1>My Cards to Network · a little motion, none of it sideways</h1>
+<p class="lede">The swap between the two tabs, on the real screens at iPhone 17 size. The plain fades were not satisfying: what you liked in the old slide was that something moved, and what you did not like was that it moved sideways. So the new ones at the top keep a little movement and take the sideways out of it: things move up, down or toward you, by a few points, and settle. You narrowed it to H or I; I·1 to I·3 are three ways to make I more satisfying. The headings move with the page in each, a little less than the content. The five plain fades are kept under them for comparison. Every tile switches by itself; Switch tab lets you interrupt it mid-move, and Slow ×4 plays the same thing at quarter speed.</p>
+<h3 class="sec">New · moves a little, never sideways</h3>
+<div class="grid" id="gridNew"></div>
+<h3 class="sec">Earlier · plain fades</h3>
+<div class="grid" id="grid"></div>
+<script>
+const M = window.Motion;
+const grid = document.getElementById('grid');
+const G = K.GRAY;
+
+const IMPORT = `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 6H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-1.5"/><path d="M11 2.5v10.5M7.6 9.8 11 13.2l3.4-3.4"/></svg>`;
+const SCAN = `<svg width="22" height="22" viewBox="0 0 30 30" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V6a3 3 0 0 1 3-3h3M21 3h3a3 3 0 0 1 3 3v3M27 21v3a3 3 0 0 1-3 3h-3M9 27H6a3 3 0 0 1-3-3v-3"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/><rect x="16.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="16.5" width="4.5" height="4.5" rx="1"/><path d="M17 17h.01M20.5 17h.01M17 20.5h.01M20.5 20.5h.01"/></svg>`;
+const LENS = `<svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="${G}" stroke-width="1.7" stroke-linecap="round"><circle cx="7.2" cy="7.2" r="5"/><path d="m11 11 4 4"/></svg>`;
+const PEN = `<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="${G}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="margin-left:8px;vertical-align:1px"><path d="M9.6 2.2 11.8 4.4 5 11.2l-2.8.6.6-2.8z"/></svg>`;
+
+const MINE = [
+  { art: 'C8', tint: '#BFD8B4' }, { art: 'C9', tint: '#EDB8C8', name: 'Prints' },
+  { art: 'C10', tint: '#C9A8CF', name: 'Film Club' }, { art: 'C11', tint: '#DCDCE2', name: 'Weddings' },
+];
+
+function put(parent, c, w, x, y) {
+  const el = K.card(c, w); el.style.left = x + 'px'; el.style.top = y + 'px'; parent.appendChild(el); return el;
+}
+
+/** A page: `head` (the heading, fades in place) and `bands` (the content, top to bottom). */
+function myCards(phone) {
+  const L = K.add(phone, `<div class="layer"></div>`);
+  const head = K.add(L, `<div class="head"><div class="caps">My Cards</div></div>`);
+  const b1 = K.add(L, `<div class="band"></div>`);
+  put(b1, MINE[0], 280, 61, 146);
+  K.add(b1, `<div class="t20" style="top:382px">Ines's Portfolio - Photographer${PEN}</div>`);
+  K.add(b1, `<div class="sub" style="top:413px">35mm, always</div>`);
+  const b2 = K.add(L, `<div class="band"></div>`);
+  K.add(b2, `<div class="caps" style="position:absolute;left:0;right:0;top:476px;text-align:center;color:${G};font-weight:500">Other cards</div>`);
+  put(b2, MINE[1], 144, 44, 521); put(b2, MINE[2], 144, 213, 521);
+  K.add(b2, `<div class="lab" style="left:44px;top:646px">Prints</div>`);
+  K.add(b2, `<div class="lab" style="left:213px;top:646px">Film Club</div>`);
+  const b3 = K.add(L, `<div class="band"></div>`);
+  put(b3, MINE[3], 144, 44, 698);
+  K.add(L, `<div class="fadeb"></div>`);
+  return { root: L, head, bands: [b1, b2, b3] };
+}
+function network(phone) {
+  const L = K.add(phone, `<div class="layer"></div>`);
+  const head = K.add(L, `<div class="head"><div class="caps">Network</div><div class="count">8 cards</div></div>`);
+  const b0 = K.add(L, `<div class="band"></div>`);
+  K.add(b0, `<div class="search">${LENS}Search names or places</div>`);
+  const bands = [b0];
+  for (let r = 0; r < 4; r++) {
+    const b = K.add(L, `<div class="band"></div>`), y = 210 + r * 191;
+    for (let c = 0; c < 2; c++) {
+      const p = K.CARDS[r * 2 + c], x = c ? 213 : 44;
+      put(b, p, 144, x, y);
+      K.add(b, `<div class="lab" style="left:${x}px;top:${y + 126}px">${p.name}</div>`);
+      K.add(b, `<div class="bio" style="left:${x}px;top:${y + 146}px">${p.bio}</div>`);
+    }
+    bands.push(b);
+  }
+  K.add(L, `<div class="fadeb"></div>`);
+  return { root: L, head, bands };
+}
+
+// ── the five ways ─────────────────────────────────────────────────────────
+// Each gets the page going out, the page coming in, and k (1, or 4 when slowed). Every call
+// animates from wherever the element is now, so a second tap mid-fade just turns it around.
+const all = (p) => [p.head, ...p.bands];
+const MID = '201px 437px';   // the middle of the screen
+// Something fully out starts from its offset; something caught mid-move just turns around from where it is.
+const fresh = (e) => parseFloat(getComputedStyle(e).opacity) < .05;
+const enterY = (e, d, opt) => M.animate(e, { y: fresh(e) ? [d, 0] : 0 }, opt);
+const WAYS = {
+  // A: what the app does today. Both pages at once, 0.15 s.
+  cross(out, inn, k) {
+    all(out).forEach(e => M.animate(e, { opacity: 0 }, { duration: .15 * k, ease: 'easeOut' }));
+    all(inn).forEach(e => M.animate(e, { opacity: 1 }, { duration: .15 * k, ease: 'easeOut' }));
+  },
+  // B: fade through. The old page leaves first and fast; the new one arrives a beat later and
+  // slower, so the two are never both half there.
+  through(out, inn, k) {
+    all(out).forEach(e => M.animate(e, { opacity: 0 }, { duration: .12 * k, ease: [.4, 0, 1, 1] }));
+    all(inn).forEach(e => M.animate(e, { opacity: 1 }, { duration: .24 * k, delay: .08 * k, ease: [0, 0, .2, 1] }));
+  },
+  // C: soft focus. The content loses focus as it leaves and finds it as it arrives. Headings only fade.
+  focus(out, inn, k) {
+    M.animate(out.head, { opacity: 0 }, { duration: .14 * k, ease: 'easeOut' });
+    M.animate(inn.head, { opacity: 1 }, { duration: .22 * k, delay: .05 * k, ease: 'easeOut' });
+    out.bands.forEach(e => M.animate(e, { opacity: 0, filter: 'blur(5px)' }, { duration: .13 * k, ease: [.4, 0, 1, 1] }));
+    inn.bands.forEach(e => M.animate(e, { opacity: [null, 1], filter: ['blur(6px)', 'blur(0px)'] }, { duration: .26 * k, delay: .11 * k, ease: [0, 0, .2, 1] }));
+  },
+  // D: settle. The new content arrives 1.5% small and eases to size; no travel. Headings only fade.
+  settle(out, inn, k) {
+    all(out).forEach(e => M.animate(e, { opacity: 0 }, { duration: .12 * k, ease: [.4, 0, 1, 1] }));
+    M.animate(inn.head, { opacity: 1 }, { duration: .22 * k, delay: .06 * k, ease: 'easeOut' });
+    inn.bands.forEach(e => {
+      e.style.transformOrigin = '201px 437px';
+      M.animate(e, { opacity: 1 }, { duration: .22 * k, delay: .06 * k, ease: [0, 0, .2, 1] });
+      M.animate(e, { scale: [.985, 1] }, { duration: .32 * k, delay: .06 * k, ease: [.2, .8, .2, 1] });
+    });
+  },
+  // ── with a little motion (2026-12-06). Nothing moves sideways: up, down, or toward you. ──
+  // F: rise. The new page and its heading come up a few points as they fade in, and stop.
+  rise(out, inn, k) {
+    all(out).forEach(e => M.animate(e, { opacity: 0 }, { duration: .12 * k, ease: [.4, 0, 1, 1] }));
+    all(inn).forEach(e => {
+      enterY(e, e === inn.head ? 6 : 12, { type: 'spring', visualDuration: .3 * k, bounce: 0, delay: .1 * k });
+      M.animate(e, { opacity: 1 }, { duration: .2 * k, delay: .1 * k, ease: 'easeOut' });
+    });
+  },
+  // G: rise, row by row, with a soft landing. Each row comes up 14 pt, 30 ms after the one above
+  // it, and settles with a small overshoot.
+  cascade(out, inn, k) {
+    all(out).forEach(e => M.animate(e, { opacity: 0 }, { duration: .12 * k, ease: [.4, 0, 1, 1] }));
+    all(inn).forEach((e, i) => {
+      const delay = (.1 + i * .03) * k;
+      enterY(e, e === inn.head ? 6 : 14, { type: 'spring', visualDuration: .32 * k, bounce: .24, delay });
+      M.animate(e, { opacity: 1 }, { duration: .18 * k, delay, ease: 'easeOut' });
+    });
+  },
+  // H: roll. It knows which way you are going: to Network the old page leaves upward and the new
+  // one comes up from below; back to My Cards it all runs the other way.
+  roll(out, inn, k, dir) {
+    all(out).forEach(e => M.animate(e, { opacity: 0, y: -dir * (e === out.head ? 7 : 12) }, { duration: .13 * k, ease: [.4, 0, 1, 1] }));
+    all(inn).forEach(e => {
+      enterY(e, dir * (e === inn.head ? 8 : 14), { type: 'spring', visualDuration: .32 * k, bounce: .14, delay: .11 * k });
+      M.animate(e, { opacity: 1 }, { duration: .2 * k, delay: .11 * k, ease: 'easeOut' });
+    });
+  },
+  // I: land. Depth, not travel: the old page sinks back a little, the new one arrives slightly
+  // large, as if from in front of the screen, and lands at size.
+  land(out, inn, k) {
+    M.animate(out.head, { opacity: 0 }, { duration: .12 * k, ease: [.4, 0, 1, 1] });
+    out.bands.forEach(e => { e.style.transformOrigin = '201px 437px'; M.animate(e, { opacity: 0, scale: .975 }, { duration: .13 * k, ease: [.4, 0, 1, 1] }); });
+    M.animate(inn.head, { opacity: 1, scale: fresh(inn.head) ? [1.06, 1] : 1 }, { duration: .26 * k, delay: .11 * k, ease: [.2, .8, .2, 1] });
+    inn.bands.forEach(e => {
+      e.style.transformOrigin = '201px 437px';
+      M.animate(e, { scale: fresh(e) ? [1.035, 1] : 1 }, { type: 'spring', visualDuration: .34 * k, bounce: .1, delay: .11 * k });
+      M.animate(e, { opacity: 1 }, { duration: .2 * k, delay: .11 * k, ease: 'easeOut' });
+    });
+  },
+  // ── I, made more satisfying (2026-12-06). Still depth and no travel. ──
+  // I·1: land, with weight. The same idea as I with more of it: the old page sinks further, the
+  // new one arrives larger and lands on a spring you can feel settle (one small overshoot).
+  landHeavy(out, inn, k) {
+    M.animate(out.head, { opacity: 0 }, { duration: .11 * k, ease: [.4, 0, 1, 1] });
+    out.bands.forEach(e => { e.style.transformOrigin = MID; M.animate(e, { opacity: 0, scale: .955 }, { duration: .14 * k, ease: [.4, 0, 1, 1] }); });
+    M.animate(inn.head, { scale: fresh(inn.head) ? [1.1, 1] : 1 }, { type: 'spring', visualDuration: .36 * k, bounce: .3, delay: .1 * k });
+    M.animate(inn.head, { opacity: 1 }, { duration: .16 * k, delay: .1 * k, ease: 'easeOut' });
+    inn.bands.forEach(e => {
+      e.style.transformOrigin = MID;
+      M.animate(e, { scale: fresh(e) ? [1.06, 1] : 1 }, { type: 'spring', visualDuration: .36 * k, bounce: .3, delay: .1 * k });
+      M.animate(e, { opacity: 1 }, { duration: .16 * k, delay: .1 * k, ease: 'easeOut' });
+    });
+  },
+  // I·2: come forward. The two pages trade places in depth: the old one steps back and fades,
+  // the new one comes up from just behind it (95.5% to full size) and settles. Arriving things
+  // grow; that is why this reads as "here it is" where I reads as "it let go".
+  forward(out, inn, k, dir, amt = 1, bounce = .28) {
+    // amt scales every distance: 1 is I·2 as first drawn, .8 is the gentler one she asked for
+    const back = 1 - .025 * amt, headFrom = 1 - .08 * amt, pageFrom = 1 - .045 * amt;
+    M.animate(out.head, { opacity: 0 }, { duration: .11 * k, ease: [.4, 0, 1, 1] });
+    out.bands.forEach(e => { e.style.transformOrigin = MID; M.animate(e, { opacity: 0, scale: back }, { duration: .13 * k, ease: [.4, 0, 1, 1] }); });
+    M.animate(inn.head, { scale: fresh(inn.head) ? [headFrom, 1] : 1 }, { type: 'spring', visualDuration: .34 * k, bounce, delay: .09 * k });
+    M.animate(inn.head, { opacity: 1 }, { duration: .16 * k, delay: .09 * k, ease: 'easeOut' });
+    inn.bands.forEach(e => {
+      e.style.transformOrigin = MID;
+      M.animate(e, { scale: fresh(e) ? [pageFrom, 1] : 1 }, { type: 'spring', visualDuration: .34 * k, bounce, delay: .09 * k });
+      M.animate(e, { opacity: 1 }, { duration: .16 * k, delay: .09 * k, ease: 'easeOut' });
+    });
+  },
+  forward80(out, inn, k, dir) { WAYS.forward(out, inn, k, dir, .8); },
+  // The quiet pass: the same move with no overshoot. The new page comes up to size and stops.
+  forward80Quiet(out, inn, k, dir) { WAYS.forward(out, inn, k, dir, .8, 0); },
+  // I·3: come forward, row by row. I·2, but each row comes forward about its own middle, 28 ms
+  // after the row above it, so the page arrives as a quick ripple from the heading down.
+  forwardRows(out, inn, k) {
+    M.animate(out.head, { opacity: 0 }, { duration: .11 * k, ease: [.4, 0, 1, 1] });
+    out.bands.forEach(e => { e.style.transformOrigin = MID; M.animate(e, { opacity: 0, scale: .975 }, { duration: .13 * k, ease: [.4, 0, 1, 1] }); });
+    all(inn).forEach((e, i) => {
+      const delay = (.09 + i * .028) * k, head = e === inn.head;
+      if (!head) e.style.transformOrigin = e.__own || MID;
+      M.animate(e, { scale: fresh(e) ? [head ? .92 : .94, 1] : 1 }, { type: 'spring', visualDuration: .32 * k, bounce: .3, delay });
+      M.animate(e, { opacity: 1 }, { duration: .15 * k, delay, ease: 'easeOut' });
+    });
+  },
+  // E: top down. The new page fades in a row at a time from the heading, 35 ms apart. Opacity only.
+  rows(out, inn, k) {
+    all(out).forEach(e => M.animate(e, { opacity: 0 }, { duration: .12 * k, ease: [.4, 0, 1, 1] }));
+    all(inn).forEach((e, i) => M.animate(e, { opacity: 1 }, { duration: .22 * k, delay: (.06 + i * .035) * k, ease: [0, 0, .2, 1] }));
+  },
+};
+
+function option({ title, note, way, pick, chosen, status = 'proto', into = grid }) {
+  const t = K.tile(into, {
+    status, title, note,
+    extra: [
+      { label: 'Switch tab', onClick: (ph) => ph.__tab && ph.__tab(1) },
+      { label: 'Slow ×4', onClick: (ph) => ph.__tab && ph.__tab(4) },
+    ],
+    run(phone) {
+      const mine = myCards(phone), net = network(phone);
+      all(net).forEach(e => { e.style.opacity = 0; });
+      // each row's own middle, in phone points, for the ways that move rows one at a time
+      [...mine.bands, ...net.bands].forEach(b => {
+        const r = b.getBoundingClientRect(), f = 874 / r.height;
+        let top = Infinity, bot = -Infinity;
+        [...b.children].forEach(c => { const q = c.getBoundingClientRect(); top = Math.min(top, q.top); bot = Math.max(bot, q.bottom); });
+        if (bot > top) b.__own = `201px ${(((top + bot) / 2 - r.top) * f).toFixed(1)}px`;
+      });
+      // The corner button: the glass stays, the icons trade places by opacity.
+      const corner = K.add(phone, `<div class="corner glass">${IMPORT}${SCAN}</div>`);
+      const [iImport, iScan] = corner.querySelectorAll('svg');
+      iScan.style.opacity = 0;
+      const isl = K.add(phone, `<div class="island glass"><i style="position:absolute;left:5px;top:5px;width:104px;height:46px;border-radius:23px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)"></i>
+        <span style="left:5px;color:#111">My Cards</span><span style="left:108px">Network</span></div>`);
+      const seg = isl.querySelector('i'), [a, b] = isl.querySelectorAll('span');
+      let onNet = false, timer = null;
+      const tab = (k = 1) => {
+        onNet = !onNet;
+        const out = onNet ? mine : net, inn = onNet ? net : mine;
+        // z-order: the page coming in is on top, so its taps would land.
+        inn.root.style.zIndex = 2; out.root.style.zIndex = 1;
+        M.animate(seg, { x: onNet ? 103 : 0 }, { type: 'spring', duration: .3 * k, bounce: 0 });
+        a.style.color = onNet ? G : '#111'; b.style.color = onNet ? '#111' : G;
+        M.animate(iImport, { opacity: onNet ? 0 : 1 }, { duration: .15 * k, ease: 'easeOut' });
+        M.animate(iScan, { opacity: onNet ? 1 : 0 }, { duration: .15 * k, ease: 'easeOut' });
+        // reduce motion: the plain fade through, whatever the tile
+        WAYS[K.reduce ? 'through' : way](out, inn, k, onNet ? 1 : -1);
+        clearTimeout(timer);
+        timer = setTimeout(() => tab(1), k > 1 ? 4200 : 2600);
+      };
+      phone.__tab = tab;
+      timer = setTimeout(() => tab(1), 1800);
+      return () => clearTimeout(timer);
+    },
+  });
+  if (pick) t.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick">My pick</span>`);
+  if (chosen) t.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick" style="background:#111;color:#fff">Your version</span>`);
+}
+
+const NEW = document.getElementById('gridNew');
+option({ into: NEW, way: 'rise', title: 'F · Rise',
+  note: 'The new page comes up 12 pt as it fades in, and its heading comes up 6 pt with it. One small move, straight up, then still. The quietest of the four: it is the fade through with a direction.' });
+option({ into: NEW, way: 'cascade', title: 'G · Rise, row by row',
+  note: 'The same rise, but each row follows the one above it by 30 ms and lands with a small overshoot, so the page seems to be dealt onto the screen from the heading down. This is the satisfying one: you feel it arrive. About 0.4 s to the last row.' });
+option({ into: NEW, way: 'roll', title: 'H · Roll',
+  note: 'It knows which way you are going. To Network, My Cards leaves upward and Network comes up from below; coming back, it runs the other way. The two tabs feel like two faces of one drum, which is the nearest thing here to the old slide, turned upright. The headings roll with it.' });
+option({ into: NEW, way: 'land', title: 'I · Land',
+  note: 'Depth and no travel at all: the old page sinks back a little and the new one arrives slightly large, as if from in front of the glass, and lands at size. The heading does the same, smaller. The most different from a slide; choose it if up and down still feels like scrolling.' });
+option({ into: NEW, way: 'landHeavy', title: 'I·1 · Land, with weight',
+  note: 'I with more of it. The old page sinks further back, the new one arrives larger (6%, the heading 10%) and lands on a spring with one small overshoot, so you feel it settle. Same idea as I, just no longer shy about it.' });
+option({ into: NEW, way: 'forward', title: 'I·2 · Come forward',
+  note: 'The two pages trade places in depth: the old one steps back and fades, the new one comes up from just behind it, 95.5% to full size, and settles with one small overshoot. Things that arrive should grow; I has the new page shrinking into place, which is why it feels like letting go. This is the same depth, pointed the right way.' });
+option({ into: NEW, way: 'forward80', chosen: true, title: 'I·2 at 80%',
+  note: 'I·2 with every distance taken down to 80%: the new page grows from 96.4% instead of 95.5%, the heading from 93.6% instead of 92%, and the old page steps back to 98%. Same timing, same spring, so the settle is the same shape, just smaller. Next to I·2 so you can compare.' });
+option({ into: NEW, way: 'forward80Quiet', status: 'final', title: 'I·2 at 80%, no overshoot',
+  note: 'In the app now, from the quiet pass. Your version exactly (same distances, same 0.34 s, same fades) with the overshoot taken out: the new page comes up to size and stops there. It was the only move in the app where whole pages went past their mark, on the control you press most. Next to yours so you can compare; say the word and the overshoot goes back.' });
+option({ into: NEW, way: 'forwardRows', title: 'I·3 · Come forward, row by row',
+  note: 'I·2, with each row coming forward about its own middle 28 ms after the row above. A quick ripple from the heading down: the most to look at, and the most satisfying on the first press. About 0.1 s longer, which you would feel on a tab you press all day.' });
+option({ way: 'cross', title: 'A · Crossfade · 0.15 s',
+  note: 'In the app before I·2. Both pages fade at once, 0.15 s, and the headings do the same in place. Fast and honest. Its one roughness: for a moment both pages are half there, so the big card and the grid show through each other.' });
+option({ way: 'through', title: 'B · Fade through',
+  note: 'The old page leaves first (0.12 s, speeding up), and the new one arrives a beat later (0.24 s, slowing down). The two never overlap, so there is no ghosting, and the slower arrival is what reads as smooth. 0.32 s in all. The calmest of the five.' });
+option({ way: 'focus', title: 'C · Soft focus',
+  note: 'Fade through, plus focus: the cards blur a little as they leave and come into focus as they arrive, like the glass in the rest of the app. The headings only fade, so the text never smears. The softest of the five. The cost is blur on a full page of cards, which is the heaviest thing here for a phone to draw.' });
+option({ way: 'settle', title: 'D · Settle',
+  note: 'Fade through, and the new content arrives 1.5% small and eases up to size around the middle of the screen. It is a scale, not a slide: nothing crosses the screen, and the headings stay still. Gives the page a little weight. The one to choose if a plain fade feels flat.' });
+option({ way: 'rows', title: 'E · Top down',
+  note: 'The new page fades in a row at a time from the heading down, 35 ms apart, opacity only. It reads as the page being laid out for you. The longest of the five (about 0.45 s to the last row), and the busiest; it is here to show where "more" stops helping.' });
+</script></body></html>

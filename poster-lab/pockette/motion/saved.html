@@ -1,0 +1,303 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pockette · saved to Network · where the pocket save ends</title>
+<script>
+// ?clock: a test clock for checking stills. Time only moves when __advance(ms) is called, so a
+// frame can be inspected even when the tab is in the background. Not used in normal viewing.
+if (new URLSearchParams(location.search).has('clock')) {
+  delete Element.prototype.animate;                    // Motion falls back to its own frame driver
+  let now = 0, id = 0, raf = [], timers = [];
+  performance.now = () => now;
+  window.requestAnimationFrame = (fn) => { raf.push({ id: ++id, fn }); return id; };
+  window.cancelAnimationFrame = (i) => { raf = raf.filter(r => r.id !== i); };
+  window.setTimeout = (fn, ms = 0) => { timers.push({ id: ++id, at: now + ms, fn }); return id; };
+  window.clearTimeout = (i) => { timers = timers.filter(t => t.id !== i); };
+  const tick = () => new Promise(r => queueMicrotask(r));   // Motion caches "now" until a microtask runs
+  window.__advance = async (ms) => {
+    const end = now + ms;
+    while (now < end - 1e-6) {
+      now = Math.min(end, now + 1000 / 60);
+      await tick();
+      for (;;) { timers.sort((a, b) => a.at - b.at); const t = timers[0]; if (!t || t.at > now) break; timers.shift(); t.fn(); await tick(); }
+      const q = raf; raf = []; q.forEach(r => r.fn(now));
+      await tick();
+    }
+    return now;
+  };
+}
+</script>
+<script src="vendor/motion.js"></script>
+<script src="kit.js"></script>
+<style>
+  .ui{position:absolute}
+  .layer{position:absolute;inset:0}
+  .head{position:absolute;left:0;right:0;top:60px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  .count{font:400 13px Onest;color:#6B6B6B}
+  .round{position:absolute;top:60px;width:48px;height:48px;border-radius:24px;z-index:12}
+  .round svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+  .island{position:absolute;left:92.5px;top:786px;width:217px;height:56px;border-radius:28px;z-index:6}
+  .island span{position:absolute;top:0;width:104px;height:56px;display:flex;align-items:center;justify-content:center;font:500 15px Onest;color:#6B6B6B}
+  .item{position:absolute;width:144px}
+  .lab{position:absolute;left:0;top:126px;width:144px;text-align:center;font:500 15px Onest}
+  .bio{position:absolute;left:0;top:146px;width:144px;text-align:center;font:400 13px Onest;color:#6B6B6B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .search{position:absolute;left:16px;top:133px;width:370px;height:45px;border-radius:23px;background:#EFEFEF;display:flex;align-items:center;gap:9px;padding:0 16px;font:400 16px Onest;color:#6B6B6B}
+  .fadeb{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(rgba(250,250,250,0),#FAFAFA 62%);z-index:5;pointer-events:none}
+  .tile h2{min-height:30px}.tile p{min-height:150px}
+  .pick{display:inline-block;font:600 10px Onest;letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:10px;margin:0 0 8px 6px;background:#EBD477;color:#111}
+</style></head><body>
+<h1>Saved to Network · where the pocket save ends</h1>
+<p class="lede">Where the pocket save ends. It used to end back on the card's own page; these seven end in Network instead, so the card's trip finishes where the card now lives. C·3, the one you chose, is in the app now. All seven start the same way, with the save you chose (Pearl linen, same timings). What differs is how the card gets from the pocket to its place in the grid. A is the sequence you described. B is the same idea with the pocket's exit and return taken out, B·2 is B with a quieter grid, and C has nothing fly at all. You first chose C with the cards seen making room (C·2, at the end), then B·2 with only the end of the grid making room seen (B·3), and then settled on C's quiet with that same ending: C·3. The new card lands first in the grid, since Network is newest first. In all seven, "Add how we met" moves from the card page to a pill above the tab island, the same pill as "Removed · Undo"; say if you would sooner leave it out. In the app the pill stays as long as the Undo pill does (5 s), and Network comes forward with the app's own page close, not the tab swap drawn here.</p>
+<div class="grid" id="grid"></div>
+<script>
+const M = window.Motion, animate = M.animate;
+const grid = document.getElementById('grid');
+const add = K.add, G = K.GRAY;
+
+const SCAN = `<svg width="22" height="22" viewBox="0 0 30 30" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V6a3 3 0 0 1 3-3h3M21 3h3a3 3 0 0 1 3 3v3M27 21v3a3 3 0 0 1-3 3h-3M9 27H6a3 3 0 0 1-3-3v-3"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/><rect x="16.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="16.5" width="4.5" height="4.5" rx="1"/><path d="M17 17h.01M20.5 17h.01M17 20.5h.01M20.5 20.5h.01"/></svg>`;
+const DOTS = `<svg width="20" height="6" viewBox="0 0 20 6" fill="#111"><circle cx="3" cy="3" r="2"/><circle cx="10" cy="3" r="2"/><circle cx="17" cy="3" r="2"/></svg>`;
+const BACK = `<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>`;
+const LENS = `<svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="${G}" stroke-width="1.7" stroke-linecap="round"><circle cx="7.2" cy="7.2" r="5"/><path d="m11 11 4 4"/></svg>`;
+const PEN = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.6 2.2 11.8 4.4 5 11.2l-2.8.6.6-2.8z"/></svg>`;
+
+function scene() {
+  const timers = [], anims = [];
+  return {
+    at(ms, fn) { timers.push(setTimeout(fn, ms)); },
+    a(...args) { const c = animate(...args); anims.push(c); return c; },
+    stop() { timers.forEach(clearTimeout); anims.forEach(c => { try { c.stop(); } catch (e) {} }); },
+  };
+}
+
+// The card that was just scanned (made up, as everyone here is).
+const NEW = { art: 'C13', tint: '#EFE2DC', name: 'Otis Vale', bio: 'makes chairs, slowly' };
+const PC = K.PAGE_CARD, CW = PC.w, CH = CW * 177 / 280, CX = PC.x, CY = PC.y;
+const MID = '201px 437px';
+// A place in the Network grid: two columns, 191 pt a row.
+const slot = (i) => ({ x: i % 2 ? 213 : 44, y: 210 + Math.floor(i / 2) * 191 });
+
+const PK = { w: 224, h: 252, cs: .7, peek: 26 };
+/** The pocket's outline, `i` px inside its edge (for the stitch row). */
+function pocketPath(w, h, i = 0) {
+  const x0 = i, x1 = w - i, y0 = i, y1 = h - i, r = 30 - i * .7;
+  return `M${x0} ${y0} L${x1} ${y0} L${x1} ${y1 - r} A${r} ${r} 0 0 1 ${x1 - r} ${y1} L${x0 + r} ${y1} A${r} ${r} 0 0 1 ${x0} ${y1 - r} Z`;
+}
+let pkId = 0;
+/** Draws the linen pocket with its mouth at (px, py). The card goes between `back` (z 7) and `front` (z 9). */
+function drawPocket(parent, px, py) {
+  const { w, h } = PK, id = 'pk' + (++pkId), path = pocketPath(w, h), row = pocketPath(w, h, 11);
+  const HEM = 24, SW = 1.3, dash = `${(SW * 4).toFixed(1)} ${(SW * 3).toFixed(1)}`;
+  const shadow = add(parent, `<div class="ui" style="z-index:6;left:${px}px;top:${py + 14}px;width:${w}px;height:${h}px;filter:blur(14px)"><div style="width:100%;height:100%;clip-path:path('${path}');background:rgba(30,40,70,.18)"></div></div>`);
+  // the lining: the back of the pocket, whose top shows above the mouth
+  const back = add(parent, `<div class="ui" style="z-index:7;left:${px + 8}px;top:${py - 12}px;width:${w - 16}px;height:70px;border-radius:16px 16px 6px 6px;
+    background:linear-gradient(180deg,#D9DDE4,#E4E7EC);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -12px 16px rgba(20,30,60,.2)"></div>`);
+  const front = add(parent, `<div class="ui" style="z-index:9;left:${px}px;top:${py}px;width:${w}px;height:${h}px"><svg width="${w}" height="${h}" style="overflow:visible;display:block">
+    <defs><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F5F7"/><stop offset="1" stop-color="#E6E9EE"/></linearGradient>
+      <pattern id="${id}p" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.1" fill="#5A6680" fill-opacity=".11"/><rect width="1.1" height="4" fill="#fff" fill-opacity=".6"/><rect x="2" width="1" height="4" fill="#5A6680" fill-opacity=".07"/></pattern>
+      <filter id="${id}n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9"/><feColorMatrix values=".3 0 0 0 .72  .3 0 0 0 .72  .3 0 0 0 .72  0 0 0 0 1"/></filter>
+      <linearGradient id="${id}v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1B2A4A" stop-opacity=".10"/></linearGradient>
+      <clipPath id="${id}c"><path d="${path}"/></clipPath></defs>
+    <g clip-path="url(#${id}c)"><rect width="${w}" height="${h}" fill="url(#${id}b)"/><rect width="${w}" height="${h}" fill="url(#${id}p)"/>
+      <rect width="${w}" height="${h}" filter="url(#${id}n)" opacity=".4" style="mix-blend-mode:multiply"/><rect width="${w}" height="${h}" fill="url(#${id}v)"/>
+      <rect width="${w}" height="${HEM}" fill="#fff" fill-opacity=".1"/><rect y="${HEM}" width="${w}" height="1.4" fill="#1B2A4A" fill-opacity=".14"/>
+      <path d="M11 ${HEM - 5} L${w - 11} ${HEM - 5}" stroke="#111" stroke-width="${SW}" stroke-dasharray="${dash}" stroke-linecap="round" opacity="${(.62 * .85).toFixed(3)}"/></g>
+    <path d="${row}" fill="none" stroke="#111" stroke-width="${SW}" stroke-dasharray="${dash}" stroke-linecap="round" opacity=".62"/>
+    <path d="${path}" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="1.2"/>
+    <path d="M1 .8 L${w - 1} .8" stroke="#fff" stroke-opacity=".8" stroke-width="1.6"/></svg>
+    <div style="position:absolute;left:${w / 2 - 17}px;top:${h - 78}px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.9))">${K.flower(34)}</div></div>`);
+  return { shadow, back, front };
+}
+
+/** The Network tab. `made` true: the grid already has room for the new card at the front. */
+function network(ph, made, flown) {
+  const L = add(ph, `<div class="layer" style="z-index:1;opacity:0"></div>`);
+  L.style.transformOrigin = MID;
+  const count = add(L, `<div class="head"><div class="caps">Network</div><div class="count">${made ? 9 : 8} cards</div></div>`).querySelector('.count');
+  add(L, `<div class="search">${LENS}Search names or places</div>`);
+  const item = (c, i) => {
+    const it = add(L, `<div class="item"><div class="lab">${c.name}</div><div class="bio">${c.bio}</div></div>`);
+    const card = K.card(c, 144); card.style.left = '0px'; card.style.top = '0px'; it.insertBefore(card, it.firstChild);
+    const p = slot(i); it.style.left = p.x + 'px'; it.style.top = p.y + 'px';   // moved later with x and y, from here
+    return it;
+  };
+  const items = K.CARDS.map((c, i) => item(c, made ? i + 1 : i));
+  // The new card's place: its name and line, and (only where it is placed, not flown in) the card.
+  const fresh = item(NEW, 0);
+  if (flown) fresh.querySelector('.card').remove();
+  fresh.style.opacity = 0;
+  add(L, `<div class="fadeb"></div>`);
+  const island = add(L, `<div class="island glass"><i style="position:absolute;left:108px;top:5px;width:104px;height:46px;border-radius:23px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)"></i>
+    <span style="left:5px">My Cards</span><span style="left:108px;color:#111">Network</span></div>`);
+  return { root: L, items, fresh, island, count };
+}
+
+/** "Saved · Add how we met": the Undo pill's shape, 12 pt above the tab island. */
+function notePill(ph) {
+  return add(ph, `<div class="ui" style="z-index:60;left:50%;bottom:100px;height:48px;border-radius:24px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.06),inset 0 0 0 .5px rgba(0,0,0,.1);display:flex;align-items:center;white-space:nowrap;font:500 15px Onest;opacity:0">
+    <span style="color:#6B6B6B;padding:0 14px 0 20px">Saved</span><span style="width:1px;height:18px;background:#E6E6E6"></span>
+    <span style="font-weight:600;padding:0 20px 0 14px;display:flex;align-items:center;gap:6px">${PEN}Add how we met</span></div>`);
+}
+
+// way: 'return' (A: the pocket leaves and comes back), 'stay' (B: the pocket stays while the page
+// changes behind it), 'ready' (B·2: as B, but the grid arrives with the place already open), 'placed' (C: the pocket drops and the card is already in the grid).
+function run(ph, way) {
+  const s = scene();
+  const ready = way === 'placed' || way === 'ready';
+  const placed = way === 'placed' || way === 'shift' || way === 'settle';
+  const tail = way === 'tail';   // B·3: as B·2, but Network arrives with the grid just finishing making room
+  const net = network(ph, ready, !placed);
+  const back = add(ph, `<div class="round glass" style="left:16px">${BACK}</div>`);
+  const corner = add(ph, `<div class="round glass" style="left:338px">${DOTS}${SCAN}</div>`);
+  const [iDots, iScan] = corner.querySelectorAll('svg'); iScan.style.opacity = 0;
+  const card = K.card(NEW, CW); Object.assign(card.style, { left: CX + 'px', top: CY + 'px', zIndex: 8 }); ph.appendChild(card);
+  const mover = document.createElement('div'); mover.className = 'ui';
+  mover.style.cssText = `left:${CX}px;top:${CY}px;width:${CW}px;height:${CH}px;z-index:8`;
+  ph.insertBefore(mover, card); mover.appendChild(card); card.style.left = '0px'; card.style.top = '0px';
+  const edge = card.querySelector('.edge'), shadow = card.querySelector('.shadow');
+  const px = (402 - PK.w) / 2, py = 874 - 44 - PK.h;
+  const parts = drawPocket(ph, px, py), pocket = Object.values(parts);
+  pocket.forEach(n => { n.style.opacity = 0; n.style.transformOrigin = '50% 100%'; });
+  const pill = notePill(ph); s.a(pill, { x: '-50%' }, { duration: 0 });
+
+  // ── the save, as chosen and as built (pocket.html) ──
+  const T = 900, rise = 874 - py + 30, away = PK.h + 90;
+  const cy0 = CY + CH / 2, half = (k) => CW * k / 2;
+  const above = py - half(.88) - 12 - cy0, lip = py - half(.8) + 30 - cy0, inside = py + (half(PK.cs) - PK.peek) - cy0;
+  s.at(T, () => {
+    s.a(shadow, { opacity: 0 }, { duration: 0.2 });
+    s.a(mover, { y: -8, scale: 1.02 }, { type: 'spring', visualDuration: 0.18, bounce: 0 });
+    s.a(pocket, { opacity: 1 }, { duration: 0.01, delay: 0.08 });
+    s.a(pocket, { y: [rise, 0] }, { type: 'spring', visualDuration: 0.42, bounce: 0.16, delay: 0.08 });
+  });
+  const go = T + 220, dur = 0.84;
+  s.at(go, () => {
+    s.a(mover, { y: [-8, above, lip, inside], scale: [1.02, .88, .8, PK.cs] },
+      { duration: dur, times: [0, 0.46, 0.64, 1], ease: ['easeInOut', [0.4, 0, 0.6, 1], [0.5, 0, 0.3, 1]] });
+    s.a(mover, { rotate: [0, 90] }, { type: 'spring', visualDuration: dur * 0.44, bounce: 0.12 });
+    s.a(edge, { x: ['0%', '2.02%'], y: ['3.2%', '0%'] }, { duration: dur * 0.4, ease: 'easeInOut' });
+  });
+  const tuck = go + dur * 1000;
+  s.at(tuck - 60, () => s.a(pocket, { scaleY: [1, 0.972, 1.006, 1], scaleX: [1, 1.02, 0.997, 1] }, { duration: 0.42, ease: 'easeOut' }));
+
+  // ── the pieces the three endings are made of ──
+  const DROP = [0.55, 0, 0.9, 0.45];
+  // The card page gives way to Network: the same come-forward as the tab swap. The corner button
+  // changes its icon in place and the back button fades.
+  const toNetwork = () => {
+    s.a(back, { opacity: 0 }, { duration: 0.15 });
+    s.a(iDots, { opacity: 0 }, { duration: 0.15 }); s.a(iScan, { opacity: 1 }, { duration: 0.15 });
+    s.a(net.root, { opacity: [0, 1] }, { duration: 0.16, delay: 0.09, ease: 'easeOut' });
+    s.a(net.root, { scale: [0.964, 1] }, { type: 'spring', visualDuration: 0.34, bounce: 0.28, delay: 0.09 });
+  };
+  // The grid makes room at the front: every card moves on one place (the app's grid spring).
+  const makeRoom = () => {
+    net.items.forEach((it, i) => { const a = slot(i), b = slot(i + 1); s.a(it, { x: b.x - a.x, y: b.y - a.y }, { type: 'spring', visualDuration: 0.4, bounce: 0 }); });
+    net.count.textContent = '9 cards';
+  };
+  // The card comes up out of the pocket, straight, then turns flat and glides to the first place
+  // in the grid, shrinking to a grid card as it goes. One move: it never stops over the mouth.
+  const home = slot(0), hx = home.x + 72 - 201, hy = home.y + (144 * 177 / 280) / 2 - cy0;
+  const clear = py - half(PK.cs) - 10 - cy0, FLY = 0.9, UP = 0.4;
+  const flyHome = () => {
+    s.a(mover, { y: [inside, clear, hy] }, { duration: FLY, times: [0, UP, 1], ease: ['easeIn', [0.2, 0.46, 0.3, 1]] });
+    const rest = { duration: FLY * (1 - UP), delay: FLY * UP, ease: [0.3, 0, 0.2, 1] };
+    s.a(mover, { x: [0, hx] }, rest);
+    s.a(mover, { scale: [PK.cs, 144 / CW] }, rest);
+    s.a(mover, { rotate: [90, 0] }, { type: 'spring', visualDuration: 0.42, bounce: 0, delay: FLY * UP - 0.03 });
+    s.a(edge, { x: ['2.02%', '0%'], y: ['0%', '3.2%'] }, { duration: 0.3, delay: FLY * UP, ease: 'easeInOut' });
+    if (!ready && !tail) s.at(200, makeRoom);
+    // The pocket has done its job once the card is clear of it.
+    s.at(FLY * UP * 1000 + 40, () => s.a(pocket, { y: away }, { duration: 0.42, ease: DROP }));
+    s.at(FLY * UP * 1000 + 190, () => s.a(net.island, { opacity: 1 }, { duration: 0.25 }));
+    s.at(FLY * 1000 - 80, () => {
+      s.a(shadow, { opacity: 1 }, { duration: 0.3 });
+      s.a(net.fresh, { opacity: 1 }, { duration: 0.2 });
+    });
+    s.at(FLY * 1000 + 250, offerNote);
+  };
+  const offerNote = () => {
+    s.a(pill, { opacity: [0, 1], y: [10, 0] }, { type: 'spring', visualDuration: 0.3, bounce: 0 });
+    s.at(4000, () => s.a(pill, { opacity: 0 }, { duration: 0.25 }));
+  };
+  const dropAway = () => {
+    s.a(pocket, { y: away }, { duration: 0.42, ease: DROP });
+    s.a(mover, { y: inside + away }, { duration: 0.42, ease: DROP });
+  };
+
+  const HOLD = 560, TAIL = 50;
+  if (way === 'stay' || way === 'ready' || tail) {
+    // B: the pocket never leaves. Network comes forward behind it, then the card comes out.
+    net.island.style.opacity = 0;
+    // B·3: the cards set off just before Network can be seen, so only the end of the move shows.
+    if (tail) s.at(tuck + 200 - TAIL, makeRoom);
+    s.at(tuck + 200, toNetwork);
+    s.at(tuck + HOLD + 90, flyHome);
+  } else if (way === 'return') {
+    // A: down off the page, Network opens, the pocket comes back up, the card comes out.
+    s.at(tuck + HOLD, dropAway);
+    s.at(tuck + HOLD + 300, toNetwork);
+    const again = tuck + HOLD + 300 + 520;
+    s.at(again, () => {
+      s.a(net.island, { opacity: 0 }, { duration: 0.15 });
+      s.a(pocket, { y: [rise, 0] }, { type: 'spring', visualDuration: 0.42, bounce: 0.16 });
+      s.a(mover, { y: [inside + rise, inside] }, { type: 'spring', visualDuration: 0.42, bounce: 0.16 });
+    });
+    s.at(again + 560, flyHome);
+  } else if (way === 'shift') {
+    // C·2: down off the page; Network opens as it was, and as it arrives the cards move on a
+    // place and the new card is placed in the opening.
+    const open = tuck + HOLD + 300;
+    s.at(tuck + HOLD, dropAway);
+    s.at(open, toNetwork);
+    s.at(open + 300, makeRoom);
+    s.at(open + 300 + 200, () => {
+      s.a(net.fresh, { opacity: [0, 1] }, { duration: 0.2, ease: 'easeOut' });
+      s.a(net.fresh, { scale: [0.94, 1] }, { duration: 0.34, ease: [0.2, 0.8, 0.2, 1] });
+    });
+    s.at(open + 300 + 200 + 500, offerNote);
+  } else if (way === 'settle') {
+    // C·3: down off the page. The cards set off just before Network can be seen, so it opens
+    // with them settling around the open place, and the new card is placed there.
+    const open = tuck + HOLD + 300;
+    s.at(tuck + HOLD, dropAway);
+    s.at(open - 180, makeRoom);   // set off unseen: Network shows only the last few points of it
+    s.at(open, toNetwork);
+    s.at(open + 300, () => {
+      s.a(net.fresh, { opacity: [0, 1] }, { duration: 0.2, ease: 'easeOut' });
+      s.a(net.fresh, { scale: [0.94, 1] }, { duration: 0.34, ease: [0.2, 0.8, 0.2, 1] });
+    });
+    s.at(open + 300 + 500, offerNote);
+  } else {
+    // C: down off the page, and Network opens with the card already in its place.
+    s.at(tuck + HOLD, dropAway);
+    s.at(tuck + HOLD + 300, toNetwork);
+    s.at(tuck + HOLD + 300 + 300, () => {
+      s.a(net.fresh, { opacity: [0, 1] }, { duration: 0.2, ease: 'easeOut' });
+      s.a(net.fresh, { scale: [0.94, 1] }, { duration: 0.34, ease: [0.2, 0.8, 0.2, 1] });
+    });
+    s.at(tuck + HOLD + 300 + 300 + 500, offerNote);
+  }
+  return s.stop;
+}
+
+const OPTIONS = [
+  { way: 'return', title: 'A · Your sequence · the pocket leaves and comes back',
+    note: 'As you described it. The pocket drops off the card page with the card in it, Network opens, the pocket comes back up, and the card comes out and glides to the front of the grid while the other cards move on a place. Clearest about cause and effect, and the longest: the pocket makes four moves (up, down, up, down), and for about half a second there is no card on screen. About 3.9 s from the card lifting to the card landing.' },
+  { way: 'stay', title: 'B · The pocket stays · the page changes behind it',
+    note: 'Your sequence with the middle taken out. The pocket holds the card and does not move; the card page gives way to Network behind it, with the same come-forward as the tab swap. Then the card comes up out of the pocket, turns flat and glides to the front of the grid as the cards make room, and the pocket drops once the card is clear. The thing holding the card is the one thing that never leaves, so you never lose sight of it. The busy part: all eight cards change places, crossing each other, while the card is in the air. About 2.6 s.' },
+  { way: 'ready', pick: true, title: 'B·2 · The pocket stays · a place is waiting',
+    note: 'B with one thing fewer moving. Network arrives with the first place already open, so the eight cards do not all change places while the card is in the air. Only two things move: the card, and then the pocket leaving. The open place tells you where the card is going before it sets off. About 2.6 s.' },
+  { way: 'tail', title: 'B·3 · The pocket stays · the grid is just settling',
+    note: 'Was in the app until C·3 replaced it. B·2 as you asked for it: you see only the end of the grid making room. The cards set off a moment before Network can be seen, so as it comes forward behind the pocket they are already most of the way and you catch them settling into their new places, with the first place open. Nothing is added to the length: the settling happens inside the time Network takes to arrive. Then, as in B·2, the card comes up out of the pocket, turns flat and glides to the open place, and the pocket drops. About 2.6 s.' },
+  { way: 'placed', title: 'C · The pocket drops · the card is already there',
+    note: 'The quietest. The pocket drops away with the card, Network opens with the room already made, and the new card is placed at the front a beat later (it fades up and grows the last 6%, as every placed card in the app does). Nothing flies. The cost: you are told the card is in Network but never see it get there, and with nine cards that look alike it is easy to miss which one is new. About 2.5 s.' },
+  { way: 'settle', chosen: true, built: true, title: 'C·3 · The pocket drops · the grid is just settling',
+    note: 'In the app (Router.makeRoom / land / arrive, Arrival). C with the one thing it was missing. The pocket drops away with the card, and Network opens with its cards just settling into their new places around an open first place: you see only the end of the grid making room. The new card is then placed in the opening (it fades up and grows the last 6%). Nothing flies, the pocket keeps what it took, and the settling tells you which card is new. In the app the cards set off 0.18 s before Network can be seen, so they are within a few points of their places when it appears. About 2.5 s.' },
+  { way: 'shift', title: 'C·2 · The pocket drops · the cards make room',
+    note: 'Your first choice, and in the app until B·3 replaced it. C as you asked for it. The pocket drops away with the card and Network opens as it was, eight cards. As it arrives the cards move on a place (the grid\'s own 0.4 s spring), and the new card is placed in the opening 0.2 s later: it fades up and grows the last 6%. The shift is what tells you which card is new. About 2.7 s.' },
+];
+const only = new URLSearchParams(location.search).get('only');
+OPTIONS.filter(o => !only || o.way === only).forEach((o) => {
+  const t = K.tile(grid, { status: o.built ? 'final' : 'proto', title: o.title, note: o.note, run: (ph) => run(ph, o.way) });
+  if (o.chosen) t.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick" style="background:#111;color:#fff">You chose this</span>`);
+  if (o.pick) t.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick">My pick</span>`);
+});
+</script></body></html>

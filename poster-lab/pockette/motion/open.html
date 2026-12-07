@@ -1,0 +1,258 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pockette · opening a card · motion options</title>
+<script>
+// ?clock: a test clock for checking stills. Time only moves when __advance(ms) is called, so a
+// frame can be inspected even when the tab is in the background. Not used in normal viewing.
+if (new URLSearchParams(location.search).has('clock')) {
+  delete Element.prototype.animate;                    // Motion falls back to its own frame driver
+  let now = 0, id = 0, raf = [], timers = [];
+  performance.now = () => now;
+  window.requestAnimationFrame = (fn) => { raf.push({ id: ++id, fn }); return id; };
+  window.cancelAnimationFrame = (i) => { raf = raf.filter(r => r.id !== i); };
+  window.setTimeout = (fn, ms = 0) => { timers.push({ id: ++id, at: now + ms, fn }); return id; };
+  window.clearTimeout = (i) => { timers = timers.filter(t => t.id !== i); };
+  const tick = () => new Promise(r => queueMicrotask(r));   // Motion caches "now" until a microtask runs
+  window.__advance = async (ms) => {
+    const end = now + ms;
+    while (now < end - 1e-6) {
+      now = Math.min(end, now + 1000 / 60);
+      await tick();
+      for (;;) { timers.sort((a, b) => a.at - b.at); const t = timers[0]; if (!t || t.at > now) break; timers.shift(); t.fn(); await tick(); }
+      const q = raf; raf = []; q.forEach(r => r.fn(now));
+      await tick();
+    }
+    return now;
+  };
+}
+</script>
+<script src="vendor/motion.js"></script>
+<script src="kit.js"></script>
+<style>
+  .layer{position:absolute;inset:0}
+  .head{position:absolute;left:0;right:0;top:60px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  .count{font:400 13px Onest;color:#6B6B6B}
+  .round{position:absolute;top:60px;width:48px;height:48px;border-radius:24px;z-index:12}
+  .round svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+  .island{position:absolute;left:92.5px;top:786px;width:217px;height:56px;border-radius:28px;z-index:6}
+  .island span{position:absolute;top:0;width:104px;height:56px;display:flex;align-items:center;justify-content:center;font:500 15px Onest;color:#6B6B6B}
+  .t20{position:absolute;left:0;right:0;text-align:center;font:600 20px Onest;letter-spacing:-.01em}
+  .sub{position:absolute;left:0;right:0;text-align:center;font:400 15px Onest;color:#6B6B6B}
+  .lab{position:absolute;width:144px;text-align:center;font:500 15px Onest}
+  .bio{position:absolute;width:144px;text-align:center;font:400 13px Onest;color:#6B6B6B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .search{position:absolute;left:16px;top:133px;width:370px;height:45px;border-radius:23px;background:#EFEFEF;display:flex;align-items:center;gap:9px;padding:0 16px;font:400 16px Onest;color:#6B6B6B}
+  .fadeb{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(rgba(250,250,250,0),#FAFAFA 62%);z-index:5;pointer-events:none}
+  .home .card{cursor:pointer}
+  .tile h2{min-height:30px}.tile p{min-height:132px}
+  .pick{display:inline-block;font:600 10px Onest;letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:10px;margin:0 0 8px 6px;background:#EBD477;color:#111}
+</style></head><body>
+<h1>Opening a card · the card grows into its page</h1>
+<p class="lede">Tapping a card to open its page was the one place in the app where a card wasn't one object: the page slid in from the side with a second, bigger copy of it. I tried iOS's own zoom in the app and took it out, because going back showed two copies of the card at once. These are hand-built instead, on the real screens at iPhone 17 size. B is the one you chose, and it is in the app now. Each tile opens a card, holds, and goes back. Tap any card to open it yourself, and the back button to return; a tap in the middle of the move turns it round from where it is.</p>
+<div class="grid" id="grid"></div>
+<script>
+const M = window.Motion;
+const grid = document.getElementById('grid');
+const G = K.GRAY;
+const Q = new URLSearchParams(location.search);
+
+const IMPORT = `<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#111" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 6H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-1.5"/><path d="M11 2.5v10.5M7.6 9.8 11 13.2l3.4-3.4"/></svg>`;
+const SCAN = `<svg width="22" height="22" viewBox="0 0 30 30" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V6a3 3 0 0 1 3-3h3M21 3h3a3 3 0 0 1 3 3v3M27 21v3a3 3 0 0 1-3 3h-3M9 27H6a3 3 0 0 1-3-3v-3"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/><rect x="16.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="16.5" width="4.5" height="4.5" rx="1"/><path d="M17 17h.01M20.5 17h.01M17 20.5h.01M20.5 20.5h.01"/></svg>`;
+const DOTS = `<svg width="20" height="6" viewBox="0 0 20 6" fill="#111"><circle cx="3" cy="3" r="2"/><circle cx="10" cy="3" r="2"/><circle cx="17" cy="3" r="2"/></svg>`;
+const BACK = `<svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>`;
+const LENS = `<svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="${G}" stroke-width="1.7" stroke-linecap="round"><circle cx="7.2" cy="7.2" r="5"/><path d="m11 11 4 4"/></svg>`;
+const PEN = `<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="${G}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="margin-left:8px;vertical-align:1px"><path d="M9.6 2.2 11.8 4.4 5 11.2l-2.8.6.6-2.8z"/></svg>`;
+const ISLAND = (onNet) => `<div class="island glass"><i style="position:absolute;left:${onNet ? 108 : 5}px;top:5px;width:104px;height:46px;border-radius:23px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)"></i>
+  <span style="left:5px;${onNet ? '' : 'color:#111'}">My Cards</span><span style="left:108px;${onNet ? 'color:#111' : ''}">Network</span></div>`;
+
+const MINE = [
+  { art: 'C8', tint: '#BFD8B4' }, { art: 'C9', tint: '#EDB8C8', name: 'Prints' },
+  { art: 'C10', tint: '#C9A8CF', name: 'Film Club' }, { art: 'C11', tint: '#DCDCE2', name: 'Weddings' },
+];
+const MID = '201px 437px';          // the middle of the screen
+const P = K.PAGE_CARD;              // the card on its page: 296 pt wide, at 53, 275
+const H = (w) => w * 177 / 280;     // a card's height
+
+function put(parent, c, w, x, y) {
+  const el = K.card(c, w); el.style.left = x + 'px'; el.style.top = y + 'px'; parent.appendChild(el);
+  return { el, c, w, x, y };
+}
+
+/** A tab's page. `cards` are the ones a tap opens. */
+function myCards(phone) {
+  const L = K.add(phone, `<div class="layer home"></div>`);
+  K.add(L, `<div class="head"><div class="caps">My Cards</div></div>`);
+  const hero = put(L, MINE[0], 280, 61, 146);
+  K.add(L, `<div class="t20" style="top:382px">Ines's Portfolio - Photographer${PEN}</div>`);
+  K.add(L, `<div class="sub" style="top:413px">35mm, always</div>`);
+  K.add(L, `<div class="caps" style="position:absolute;left:0;right:0;top:476px;text-align:center;color:${G};font-weight:500">Other cards</div>`);
+  put(L, MINE[1], 144, 44, 521).el.style.cursor = 'default'; put(L, MINE[2], 144, 213, 521).el.style.cursor = 'default';
+  K.add(L, `<div class="lab" style="left:44px;top:646px">Prints</div>`);
+  K.add(L, `<div class="lab" style="left:213px;top:646px">Film Club</div>`);
+  put(L, MINE[3], 144, 44, 698).el.style.cursor = 'default';
+  K.add(L, `<div class="fadeb"></div>`);
+  K.add(L, ISLAND(false));
+  return { root: L, cards: [hero], icon: IMPORT, demo: [0] };
+}
+function network(phone) {
+  const L = K.add(phone, `<div class="layer home"></div>`);
+  K.add(L, `<div class="head"><div class="caps">Network</div><div class="count">8 cards</div></div>`);
+  K.add(L, `<div class="search">${LENS}Search names or places</div>`);
+  const cards = [];
+  for (let r = 0; r < 4; r++) {
+    const y = 210 + r * 191;
+    for (let c = 0; c < 2; c++) {
+      const p = K.CARDS[r * 2 + c], x = c ? 213 : 44;
+      cards.push(put(L, p, 144, x, y));
+      K.add(L, `<div class="lab" style="left:${x}px;top:${y + 126}px">${p.name}</div>`);
+      K.add(L, `<div class="bio" style="left:${x}px;top:${y + 146}px">${p.bio}</div>`);
+    }
+  }
+  K.add(L, `<div class="fadeb"></div>`);
+  K.add(L, ISLAND(true));
+  return { root: L, cards, icon: SCAN, demo: [3, 0, 4] };
+}
+
+// ── the scene ─────────────────────────────────────────────────────────────
+// `way`: push (the app today), travel (A), recede (B), placed (C), reduced (a plain crossfade).
+function scene(phone, way, from, k) {
+  const home = from === 'mine' ? myCards(phone) : network(phone);
+  home.root.style.transformOrigin = MID;
+  // The page: a layer for whatever belongs to it. Only the push gives it a background and moves it.
+  const page = K.add(phone, `<div class="layer" style="z-index:8;pointer-events:none"></div>`);
+  const hints = K.pageHints(page);
+  // The bar buttons stay where they are, as iOS 26 bars do: the corner's icon changes in place
+  // and the back button fades in.
+  const corner = K.add(phone, `<div class="round glass" style="left:338px">${home.icon}${DOTS}</div>`);
+  const [iHome, iDots] = corner.querySelectorAll('svg'); iDots.style.opacity = 0;
+  const back = K.add(phone, `<div class="round glass" style="left:16px;opacity:0;cursor:pointer">${BACK}</div>`);
+  if (way === 'push') {
+    page.style.background = K.PAGE; page.style.boxShadow = '-12px 0 40px rgba(0,0,0,.06)';
+    page.style.transform = 'translateX(402px)';
+  } else hints.forEach(e => { e.style.opacity = 0; });
+
+  let on = null;        // the grid card that is open
+  let hero = null;      // the card on its way, or on its page
+  let leaving = null;   // the grid card it is flying home to
+  let token = 0, timers = [], auto = true;
+  const later = (s, fn) => { const mine = token; timers.push(setTimeout(() => { if (mine === token) fn(); }, s * 1000)); };
+  const spring = (d) => ({ type: 'spring', visualDuration: d * k, bounce: 0 });
+  // Where a grid card is, seen from the page card's own place and size.
+  const at = (g) => ({ s: g.w / P.w, dx: g.x + g.w / 2 - (P.x + P.w / 2), dy: g.y + H(g.w) / 2 - (P.y + H(P.w) / 2) });
+
+  function finish() {   // a move that was still running is completed at once
+    token++; timers.forEach(clearTimeout); timers = [];
+    if (!on && hero) { hero.remove(); hero = null; home.cards.forEach(g => { g.el.style.visibility = ''; }); }
+  }
+  function bar(open) {
+    M.animate(iHome, { opacity: open ? 0 : 1 }, { duration: .15 * k, ease: 'easeOut' });
+    M.animate(iDots, { opacity: open ? 1 : 0 }, { duration: .15 * k, ease: 'easeOut' });
+    M.animate(back, { opacity: open ? 1 : 0 }, open ? { duration: .2 * k, delay: .16 * k, ease: 'easeOut' } : { duration: .12 * k, ease: 'easeOut' });
+    back.style.pointerEvents = open ? 'auto' : 'none';
+  }
+
+  function open(i) {
+    if (on) return;
+    const g = home.cards[i], a = at(g);
+    // Tapped again on its way home: the same card turns round from where it is.
+    const turn = hero && leaving === g && (way === 'travel' || way === 'recede');
+    if (turn) { token++; timers.forEach(clearTimeout); timers = []; } else finish();
+    leaving = null;
+    on = g; bar(true);
+    if (way === 'push') {
+      // iOS's push: the page comes in from the right, the grid slides a third as far and dims.
+      hero = K.card(g.c, P.w); hero.style.left = P.x + 'px'; hero.style.top = P.y + 'px'; page.appendChild(hero);
+      M.animate(page, { x: [402, 0] }, spring(.5));
+      M.animate(home.root, { x: -120, opacity: .5 }, spring(.5));
+    } else if (way === 'placed' || way === 'reduced') {
+      // Nothing travels. The grid fades where it sits; the card is placed on its page.
+      hero = K.card(g.c, P.w); hero.style.left = P.x + 'px'; hero.style.top = P.y + 'px'; hero.style.opacity = 0; hero.style.zIndex = 9;
+      phone.appendChild(hero);
+      M.animate(home.root, { opacity: 0 }, { duration: .14 * k, ease: [.4, 0, 1, 1] });
+      M.animate(hero, { opacity: 1 }, { duration: .2 * k, delay: .1 * k, ease: 'easeOut' });
+      if (way === 'placed') M.animate(hero, { scale: [.94, 1] }, { duration: .34 * k, delay: .1 * k, ease: [.2, .8, .2, 1] });
+      hints.forEach(e => M.animate(e, { opacity: 1 }, { duration: .2 * k, delay: .18 * k, ease: 'easeOut' }));
+    } else {
+      // One card. It is drawn at its page size and held small over the grid card it replaces,
+      // so the art stays sharp all the way up and there is never a second copy.
+      if (turn) {
+        M.animate(hero, { x: 0, y: 0, scale: 1 }, spring(.5));
+        M.animate(hero.querySelector('.shadow'), { filter: 'blur(8px)' }, { duration: .4 * k, ease: 'easeOut' });
+      } else {
+        hero = K.card(g.c, P.w); hero.style.left = P.x + 'px'; hero.style.top = P.y + 'px'; hero.style.zIndex = 9;
+        hero.style.transform = `translateX(${a.dx}px) translateY(${a.dy}px) scale(${a.s})`;
+        const sh = hero.querySelector('.shadow'); sh.style.filter = `blur(${8 / a.s}px)`;
+        phone.appendChild(hero); g.el.style.visibility = 'hidden';
+        M.animate(hero, { x: [a.dx, 0], y: [a.dy, 0], scale: [a.s, 1] }, spring(.5));
+        M.animate(sh, { filter: [`blur(${8 / a.s}px)`, 'blur(8px)'] }, { duration: .4 * k, ease: 'easeOut' });
+      }
+      // Everything else leaves in place: a plain fade (A), or the tab swap's step back (B).
+      M.animate(home.root, way === 'recede' ? { opacity: 0, scale: .98 } : { opacity: 0 }, { duration: (way === 'recede' ? .18 : .16) * k, ease: [.4, 0, 1, 1] });
+      hints.forEach(e => M.animate(e, { opacity: 1 }, { duration: .22 * k, delay: .24 * k, ease: 'easeOut' }));
+    }
+  }
+
+  function close() {
+    if (!on) return;
+    token++; timers.forEach(clearTimeout); timers = [];
+    const g = on, a = at(g); on = null; bar(false);
+    if (way === 'push') {
+      M.animate(page, { x: 402 }, spring(.5));
+      M.animate(home.root, { x: 0, opacity: 1 }, spring(.5));
+      later(.8 * k, () => { if (hero) { hero.remove(); hero = null; } });
+    } else if (way === 'placed' || way === 'reduced') {
+      hints.forEach(e => M.animate(e, { opacity: 0 }, { duration: .12 * k, ease: 'easeOut' }));
+      M.animate(hero, { opacity: 0 }, { duration: .14 * k, ease: [.4, 0, 1, 1] });
+      M.animate(home.root, { opacity: 1 }, { duration: .24 * k, delay: .08 * k, ease: [0, 0, .2, 1] });
+      later(.4 * k, () => { if (hero) { hero.remove(); hero = null; } });
+    } else {
+      hints.forEach(e => M.animate(e, { opacity: 0 }, { duration: .12 * k, ease: 'easeOut' }));
+      // Home on the same kind of spring, from wherever it is and at the speed it has.
+      M.animate(hero, { x: a.dx, y: a.dy, scale: a.s }, spring(.45));
+      M.animate(hero.querySelector('.shadow'), { filter: `blur(${8 / a.s}px)` }, { duration: .4 * k, ease: 'easeOut' });
+      // The grid is back before the card lands, so the card comes home to its row, not to an empty page.
+      M.animate(home.root, { opacity: 1 }, { duration: .28 * k, delay: .02 * k, ease: [0, 0, .2, 1] });
+      if (way === 'recede') M.animate(home.root, { scale: 1 }, spring(.45));
+      // Landed: the grid's own card takes over from it, in the same place at the same size.
+      leaving = g;
+      later(.9 * k, () => { g.el.style.visibility = ''; leaving = null; if (hero) { hero.remove(); hero = null; } });
+    }
+  }
+
+  // Taps: any card that opens, and the back button. A tap stops the demo loop.
+  home.cards.forEach((g, i) => { g.el.onclick = () => { auto = false; open(i); }; });
+  back.onclick = () => { auto = false; close(); };
+
+  // The demo: open, hold, back, hold, the next card.
+  let n = 0, loop = null;
+  const hold = k > 1 ? 1.5 : 1;
+  const step = () => {
+    if (!auto) return;
+    if (on) { close(); loop = setTimeout(step, (1.5 * k + .6) * 1000); }
+    else { open(home.demo[n++ % home.demo.length]); loop = setTimeout(step, (.6 * k + 1.5 * hold) * 1000); }
+  };
+  loop = setTimeout(step, 1100);
+  phone.__open = open; phone.__close = close;
+  return () => { auto = false; clearTimeout(loop); token++; timers.forEach(clearTimeout); };
+}
+
+function option({ title, note, way, pick, status = 'proto' }) {
+  if (Q.get('only') && Q.get('only') !== way) return;
+  const t = K.tile(grid, {
+    status, title, note,
+    extra: [
+      { label: 'From My Cards', opts: { from: 'mine' } },
+      { label: 'Slow ×4', opts: { k: 4 } },
+    ],
+    run: (phone, { from = 'net', k = 1 } = {}) => scene(phone, K.reduce ? 'reduced' : way, from, k),
+  });
+  if (pick) t.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick">${pick}</span>`);
+}
+
+option({ way: 'push', title: 'Before · The page slides in',
+  note: 'What the app did until B was built. iOS\'s own push: the card page comes in from the right and the grid slides off to the left. The card you tapped stays behind in the grid, and a second, bigger one arrives with the page. It works, and it is sideways.' });
+option({ way: 'travel', title: 'A · The card travels',
+  note: 'The card you tap is the card on the page. It glides from its place in the grid to its place on the page and grows as it goes, on one spring with no overshoot, 0.5 s. Everything else fades where it sits. Going back, it glides home and the grid fades in round it.' });
+option({ way: 'recede', pick: 'Chosen', status: 'final', title: 'B · The card comes forward',
+  note: 'In the app now. A, with the depth of the tab swap you chose: as the grid fades it steps back 2%, the same step the old tab takes. So the card reads as coming toward you, not sliding across a flat page. Going back, the grid comes forward again as the card lands. Nothing else is different from A.' });
+option({ way: 'placed', title: 'C · Placed, no travel',
+  note: 'Nothing crosses the screen. The grid fades, and the card is placed on its page the way the intro\'s cards are: it fades up and grows the last 6%. The quietest of the three, and close to what Reduce Motion gets whichever you choose. The cost: the small card and the big one are still two things.' });
+</script></body></html>

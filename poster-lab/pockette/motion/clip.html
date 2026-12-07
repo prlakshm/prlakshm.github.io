@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pockette · App Clip · how the card arrives</title>
+<script src="vendor/motion.js"></script>
+<script src="kit.js"></script>
+<style>
+  .tile h2{min-height:30px}.tile p{min-height:120px}
+  .pick{display:inline-block;font:600 10px Onest;letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:10px;margin:0 0 8px 6px;background:#EBD477;color:#111}
+  .phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+</style></head><body>
+<h1>App Clip · how the card arrives</h1>
+<p class="lede">The App Clip is what someone without Pockette sees when they scan your code: one card, their first look at it. All four tiles are recordings of the real App Clip on the iPhone 17 simulator, not drawings, starting from the moment the page first shows. A is what it does today. B is the page arriving the way everything else in the app now does. C and D are what you asked for after those two: the front is there at once, and then the card shows, by itself and once, that it turns. C lets you see the back as well; D only hints. <b>You chose A: the spin stays.</b> It is what shows a stranger that the card turns, and what it offers, before they are asked to drag. B, C and D were passed over; they are still in the Clip behind a test switch (<code>-arrive placed</code>, <code>turn</code>, <code>nudge</code>) and change nothing unless it is set.</p>
+<div class="grid" id="grid"></div>
+<script>
+const grid = document.getElementById('grid');
+function film(src) {
+  return (ph) => {
+    ph.innerHTML = '';
+    const v = document.createElement('video');
+    v.src = src; v.muted = true; v.playsInline = true; v.preload = 'auto';
+    ph.appendChild(v);
+    // Hold the last frame a beat, then play again by itself.
+    let timer = 0;
+    v.onended = () => { timer = setTimeout(() => { v.currentTime = 0; v.play(); }, 1400); };
+    v.play();
+    return () => { clearTimeout(timer); v.onended = null; v.pause(); };
+  };
+}
+const a = K.tile(grid, { status: 'final', title: 'A · Spins in',
+  note: 'In the App Clip now. The card arrives turned away (150° round) and spins to its front over 1.1 s; the links below wait until it has landed. It shows straight away that the card is an object you can turn, which is the Clip\'s one trick. It is also the last entrance spin left: the app dropped its own for the pocket save, and you cut the spin from the intro.',
+  run: film('clip/spin.mp4') });
+K.tile(grid, { status: 'proto', title: 'B · Placed',
+  note: 'The quiet version. The card is on its front from the start and is placed: it fades up and grows the last 6% (0.34 s), the same way a new card arrives in My Cards and Network. Nothing turns. "Drag to spin" under it is then the only thing saying the card can be turned.',
+  run: film('clip/quiet.mp4') });
+const c = K.tile(grid, { status: 'proto', title: 'C · Placed, then turns once',
+  note: 'Front first, then the offer. The card is placed on its front as in B, rests for a third of a second, and then makes one calm full turn: slow off the mark, the back goes by in the middle, a long soft landing on the front again (1.15 s). You have seen both faces within two seconds of arriving and seen exactly what a drag does. The links work from the start; a finger on the card before it turns cancels the turn.',
+  run: film('clip/turn.mp4') });
+c.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick">Was my pick</span>`);
+a.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick" style="background:#111;color:#fff">You chose this</span>`);
+K.tile(grid, { status: 'proto', title: 'D · Placed, then a nudge',
+  note: 'The smallest version of the same idea. Placed on its front, a rest, then the card turns part of the way and comes back (about 0.8 s in all). It shows the card is loose and can be turned, but the back is not seen: you would still have to drag to find out there is one.',
+  run: film('clip/nudge.mp4') });
+</script></body></html>

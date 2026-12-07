@@ -1,0 +1,361 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pockette · saved into the pocket · Pearl linen</title>
+<script src="vendor/motion.js"></script>
+<script src="kit.js"></script>
+<style>
+  .ui{position:absolute;z-index:10}
+  .circle{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center}
+  .pill{height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:8px;font:500 16px Onest;color:#111}
+  .toast{left:50%;top:60px;height:44px;border-radius:22px;padding:0 18px 0 12px;display:flex;align-items:center;gap:10px;font:500 15px Onest;z-index:40;white-space:nowrap}
+  .tile h2{min-height:30px}.tile p{min-height:112px}
+  .pick{display:inline-block;font:600 10px Onest;letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:10px;margin:0 0 8px 6px;background:#EBD477;color:#111}
+  .shelf{display:flex;flex-wrap:wrap;gap:20px;margin:0 0 44px;padding:28px 28px 22px;border-radius:32px;background:#FAFAFA;box-shadow:0 0 0 1px rgba(0,0,0,.05);max-width:max-content}
+  .sw{position:relative;width:250px;height:556px}
+  .zoom{position:absolute;left:0;top:398px;width:250px;height:158px;border-radius:18px;overflow:hidden;background:#FAFAFA;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+  .zoom>div{position:absolute;left:0;top:0;width:125px;height:79px;transform:scale(2);transform-origin:0 0}
+  .chosen{background:#111;color:#fff}
+  .sw b{position:absolute;left:0;right:0;top:352px;text-align:center;font:600 12px Onest;letter-spacing:.2em;text-transform:uppercase}
+  .sw span{position:absolute;left:0;right:0;top:372px;text-align:center;font:400 12px Onest;color:#6B6B6B}
+</style></head><body>
+<h1>Saved into the pocket · Pearl linen, chosen</h1>
+<p class="lede">The pocket you chose: Pearl linen, exactly as it was. The card turns upright as it lifts, goes in short edge first and shrinks all the way down until it fits, with its top edge left showing. The swatch has a close-up of its top corner at twice the size; the tile under it plays the full save. The other options (Pearl glass, the richer textures, sewn in, lifted) are off the sheet but kept in the file. It is in the app now: it plays by itself on someone's card page right after a scan saves their card. Then the pocket drops away with the card and Network comes forward with its cards just settling around an open first place, where the card is placed (see the Saved to Network sheet, C·3). The app has no Save button and shows no toast, so the tile's button and toast are only here.</p>
+<div class="shelf" id="shelf"></div>
+<div class="grid" id="grid"></div>
+<script>
+const { animate } = Motion;
+const grid = document.getElementById('grid'), shelf = document.getElementById('shelf');
+const add = K.add;
+
+// ── helpers (as in play.html) ─────────────────────────────────────────────
+function scene() {
+  const timers = [], anims = [];
+  return {
+    at(ms, fn) { timers.push(setTimeout(fn, ms)); },
+    a(...args) { const c = animate(...args); anims.push(c); return c; },
+    stop() { timers.forEach(clearTimeout); anims.forEach(c => { try { c.stop(); } catch (e) {} }); },
+  };
+}
+const CHEVRON = `<svg width="22" height="22" viewBox="0 0 22 22"><path d="M13.5 4.5 7 11l6.5 6.5" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const DOTS = `<svg width="22" height="22" viewBox="0 0 22 22"><g fill="#111"><circle cx="4.5" cy="11" r="1.9"/><circle cx="11" cy="11" r="1.9"/><circle cx="17.5" cy="11" r="1.9"/></g></svg>`;
+const CHECK = `<svg width="18" height="18" viewBox="0 0 18 18"><path d="M3.5 9.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function wrapMover(card) {
+  const m = document.createElement('div'); m.className = 'ui';
+  m.style.cssText = `left:${card.style.left};top:${card.style.top};width:${card.style.width};height:${card.style.height};z-index:${card.style.zIndex}`;
+  card.parentNode.insertBefore(m, card); m.appendChild(card); card.style.left = '0px'; card.style.top = '0px';
+  return m;
+}
+function placeCard(ph, c, w, left, top, z = 12) {
+  const el = K.card(c, w); el.style.left = left + 'px'; el.style.top = top + 'px'; el.style.zIndex = z; ph.appendChild(el); return el;
+}
+const PC = K.PAGE_CARD, CW = PC.w, CH = CW * 177 / 280, CX = PC.x, CY = PC.y;
+
+// ── pocket shapes ─────────────────────────────────────────────────────────
+// A closed path through `pts`, each corner rounded by its own radius (0 = sharp).
+function roundPath(pts) {
+  const n = pts.length; let d = '';
+  for (let i = 0; i < n; i++) {
+    const [x, y, r = 0] = pts[i], [px, py] = pts[(i + n - 1) % n], [nx, ny] = pts[(i + 1) % n];
+    if (!r) { d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)} `; continue; }
+    const a = Math.hypot(px - x, py - y), b = Math.hypot(nx - x, ny - y), k = Math.min(r, a / 2, b / 2);
+    const sx = x + (px - x) / a * k, sy = y + (py - y) / a * k, ex = x + (nx - x) / b * k, ey = y + (ny - y) / b * k;
+    d += `${i ? 'L' : 'M'}${sx.toFixed(1)} ${sy.toFixed(1)} Q${x.toFixed(1)} ${y.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)} `;
+  }
+  return d + 'Z';
+}
+/** The pocket's outline, `i` px inside its edge (for the stitch rows). */
+function pocketPath(w, h, shape, i = 0) {
+  const x0 = i, x1 = w - i, y0 = i, y1 = h - i, cx = w / 2;
+  if (shape === 'point') {
+    const tip = w * .27;                                        // how far the point drops below the sides
+    return roundPath([[x0, y0], [x1, y0], [x1, h - tip - i * .55, 26 - i * .6], [cx, y1 - i * .35, 20 - i * .5], [x0, h - tip - i * .55, 26 - i * .6]]);
+  }
+  const r = shape === 'round' ? Math.min(w * .44, 104) - i : 30 - i * .7;
+  return `M${x0} ${y0} L${x1} ${y0} L${x1} ${y1 - r} A${r} ${r} 0 0 1 ${x1 - r} ${y1} L${x0 + r} ${y1} A${r} ${r} 0 0 1 ${x0} ${y1 - r} Z`;
+}
+
+// ── fabrics ───────────────────────────────────────────────────────────────
+// Each returns SVG <defs> and the layers that fill the pocket, drawn inside its clip.
+const noise = (id, seed, f = .8) => `<filter id="${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="2" seed="${seed}"/>
+  <feColorMatrix values=".3 0 0 0 .72  .3 0 0 0 .72  .3 0 0 0 .72  0 0 0 0 1"/></filter>`;
+const grain = (id, w, h, op) => `<rect width="${w}" height="${h}" filter="url(#${id})" opacity="${op}" style="mix-blend-mode:multiply"/>`;
+const volume = (id) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1B2A4A" stop-opacity=".10"/></linearGradient>`;
+// Long, uneven threads: noise stretched one way, turned into a color whose alpha follows the noise.
+const threads = (id, fx, fy, seed, rgb, ch) => `<filter id="${id}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="${fx} ${fy}" numOctaves="3" seed="${seed}"/>
+  <feColorMatrix values="0 0 0 0 ${rgb[0]}  0 0 0 0 ${rgb[1]}  0 0 0 0 ${rgb[2]}  ${[0, 1, 2].map(i => i === ch ? 2.2 : 0).join(' ')} 0 -1.0"/></filter>`;
+// A plain weave, over and under, 3 pt to the thread pair (the first linen's 4 pt grid reads as mesh).
+const WEAVE = (id) => `<pattern id="${id}" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="1.5" height="1.5" fill="#fff" fill-opacity=".55"/><rect x="1.5" y="1.5" width="1.5" height="1.5" fill="#fff" fill-opacity=".55"/>
+  <rect x="1.5" width="1.5" height="1.5" fill="#56627A" fill-opacity=".09"/><rect y="1.5" width="1.5" height="1.5" fill="#56627A" fill-opacity=".09"/></pattern>`;
+const rich = (id, w, h, path, hem) => ({
+  defs: `<filter id="${id}e" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="7"/></filter>
+    <linearGradient id="${id}hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2A4A" stop-opacity=".17"/><stop offset="1" stop-color="#1B2A4A" stop-opacity="0"/></linearGradient>
+    <radialGradient id="${id}pl" cx=".42" cy=".42" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></radialGradient>`,
+  over: `<rect width="${w}" height="${h}" fill="url(#${id}pl)"/><path d="${path}" fill="none" stroke="#1B2A4A" stroke-opacity=".14" stroke-width="16" filter="url(#${id}e)"/><rect y="${hem + 1}" width="${w}" height="9" fill="url(#${id}hs)"/>`,
+});
+const LINEN_TRIM = { stitch: '#111', stitchW: 1.4, stitchOp: .66, stitchSink: true, rows: [11], hem: 24, rim: 'rgba(255,255,255,.95)', lining: 'linear-gradient(180deg,#D9DDE4,#E4E7EC)', emblem: true };
+const FABRIC = {
+  linen: (id, w, h) => ({
+    defs: `<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F5F7"/><stop offset="1" stop-color="#E6E9EE"/></linearGradient>
+      <pattern id="${id}p" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.1" fill="#5A6680" fill-opacity=".11"/><rect width="1.1" height="4" fill="#fff" fill-opacity=".6"/><rect x="2" width="1" height="4" fill="#5A6680" fill-opacity=".07"/></pattern>${noise(id + 'n', 9, .9)}${volume(id + 'v')}`,
+    body: `<rect width="${w}" height="${h}" fill="url(#${id}b)"/><rect width="${w}" height="${h}" fill="url(#${id}p)"/>${grain(id + 'n', w, h, .4)}<rect width="${w}" height="${h}" fill="url(#${id}v)"/>`,
+    stitch: '#111', stitchW: 1.3, stitchOp: .62, rows: [11], hem: 24, rim: 'rgba(255,255,255,.95)', lining: 'linear-gradient(180deg,#D9DDE4,#E4E7EC)', emblem: true,
+  }),
+  // The three richer linens. What they share is in `rich`: cloth that pillows a little between
+  // its seams (a soft shadow just inside the edge, a soft light in the middle), a hem that is
+  // visibly folded over (a shadow under its fold), and a stitch that sits down in the cloth.
+  slub: (id, w, h, path) => {
+    const r = rich(id, w, h, path, 24);
+    return {
+      defs: `<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F6F8"/><stop offset="1" stop-color="#E9ECF0"/></linearGradient>${WEAVE(id + 'p')}
+        ${threads(id + 'h', .011, .62, 3, [.30, .36, .47], 0)}${threads(id + 'v', .7, .012, 11, [.30, .36, .47], 1)}${threads(id + 'l', .016, .5, 21, [1, 1, 1], 2)}${r.defs}`,
+      body: `<rect width="${w}" height="${h}" fill="url(#${id}b)"/><rect width="${w}" height="${h}" fill="url(#${id}p)"/>
+        <rect width="${w}" height="${h}" filter="url(#${id}h)" opacity=".17"/><rect width="${w}" height="${h}" filter="url(#${id}v)" opacity=".11"/><rect width="${w}" height="${h}" filter="url(#${id}l)" opacity=".6"/>`,
+      over: r.over, ...LINEN_TRIM,
+    };
+  },
+  raised: (id, w, h, path) => {
+    const r = rich(id, w, h, path, 24);
+    return {
+      // The threads are a height map (long noise one way, long noise the other), lit from the upper
+      // left, so each thread has a light side and a shaded side.
+      defs: `<filter id="${id}r" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".014 .78" numOctaves="2" seed="5" result="a"/><feTurbulence type="fractalNoise" baseFrequency=".78 .014" numOctaves="2" seed="8" result="b"/>
+          <feComposite in="a" in2="b" operator="arithmetic" k2=".5" k3=".5"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0"/>
+          <feDiffuseLighting surfaceScale=".8" diffuseConstant="1.17" lighting-color="#F6F7F9"><feDistantLight azimuth="235" elevation="58"/></feDiffuseLighting></filter>${WEAVE(id + 'p')}${r.defs}`,
+      body: `<rect width="${w}" height="${h}" fill="#EEF0F3"/><rect width="${w}" height="${h}" filter="url(#${id}r)" opacity=".8"/><rect width="${w}" height="${h}" fill="url(#${id}p)" opacity=".6"/>`,
+      over: r.over, ...LINEN_TRIM,
+    };
+  },
+  herring: (id, w, h, path) => {
+    const r = rich(id, w, h, path, 24);
+    const zig = (dy) => `M0 ${4 + dy} L8 ${dy} M0 ${10 + dy} L8 ${6 + dy} M0 ${-2 + dy} L8 ${-6 + dy} M8 ${dy} L16 ${4 + dy} M8 ${6 + dy} L16 ${10 + dy} M8 ${-6 + dy} L16 ${-2 + dy}`;
+    return {
+      defs: `<linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F6F8"/><stop offset="1" stop-color="#E8EBEF"/></linearGradient>
+        <pattern id="${id}p" width="16" height="6" patternUnits="userSpaceOnUse"><path d="${zig(1.1)}" stroke="#fff" stroke-opacity=".8" stroke-width="1.1" fill="none"/><path d="${zig(0)}" stroke="#56627A" stroke-opacity=".15" stroke-width="1" fill="none"/>
+          <rect x="7.6" width=".8" height="6" fill="#56627A" fill-opacity=".07"/><rect x="15.6" width=".8" height="6" fill="#56627A" fill-opacity=".07"/></pattern>
+        ${threads(id + 'h', .02, .5, 7, [.30, .36, .47], 0)}${r.defs}`,
+      body: `<rect width="${w}" height="${h}" fill="url(#${id}b)"/><rect width="${w}" height="${h}" fill="url(#${id}p)"/><rect width="${w}" height="${h}" filter="url(#${id}h)" opacity=".16"/>`,
+      over: r.over, ...LINEN_TRIM,
+    };
+  },
+};
+
+let pid = 0;
+/** Draws a pocket into `parent` with its mouth at (px, py). Returns its parts. The card goes
+ *  between `back` (z 7) and `front` (z 9). */
+function drawPocket(parent, spec, px, py) {
+  const { w, h, shape, fabric } = spec, id = 'pk' + (++pid), path = pocketPath(w, h, shape);
+  const parts = {};
+  const mount = spec.mount;
+  if (mount === 'sewn') {
+    // Sewn onto the page: no drop shadow, because nothing is above the page. The page itself
+    // dips to the seam instead. Light comes from the top, so the slope above the pocket is in
+    // shade, the slope below it catches light, and the seam is a dark crease all the way round.
+    const m = 34;
+    parts.shadow = add(parent, `<div class="ui" style="z-index:6;left:${px - m}px;top:${py - m}px;width:${w + m * 2}px;height:${h + m * 2}px"><svg width="${w + m * 2}" height="${h + m * 2}" viewBox="${-m} ${-m} ${w + m * 2} ${h + m * 2}" style="display:block">
+      <defs><filter id="${id}d1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter><filter id="${id}d2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter><filter id="${id}d3" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.1"/></filter></defs>
+      <path d="${path}" fill="#1B2A4A" fill-opacity=".09" stroke="#1B2A4A" stroke-opacity=".10" stroke-width="12" filter="url(#${id}d1)" transform="translate(0 -4)"/>
+      <path d="${path}" fill="none" stroke="#fff" stroke-width="7" filter="url(#${id}d2)" transform="translate(0 5)"/>
+      <path d="${path}" fill="none" stroke="#1B2A4A" stroke-opacity=".22" stroke-width="2.4" filter="url(#${id}d3)"/></svg></div>`);
+  } else if (mount === 'lifted') {
+    // Lifted off the page: a wide soft shadow far below it (how high it is) and a tight dark one
+    // right under its edge (that it is a solid thing), both falling straight down.
+    parts.shadow = add(parent, `<div class="ui" style="z-index:6;left:${px}px;top:${py}px;width:${w}px;height:${h}px">
+      <div style="position:absolute;inset:0;transform:translateY(34px) scale(.93);filter:blur(26px)"><div style="width:100%;height:100%;clip-path:path('${path}');background:rgba(27,42,74,.30)"></div></div>
+      <div style="position:absolute;inset:0;transform:translateY(9px);filter:blur(5px)"><div style="width:100%;height:100%;clip-path:path('${path}');background:rgba(27,42,74,.24)"></div></div></div>`);
+  } else
+  parts.shadow = add(parent, `<div class="ui" style="z-index:6;left:${px}px;top:${py + 14}px;width:${w}px;height:${h}px;filter:blur(14px)"><div style="width:100%;height:100%;clip-path:path('${path}');background:rgba(30,40,70,.18)"></div></div>`);
+  const dash = (wd) => `${(wd * 4).toFixed(1)} ${(wd * 3).toFixed(1)}`;
+  if (fabric === 'glass' || fabric === 'vinyl') {
+    const clear = fabric === 'vinyl';
+    if (!clear) parts.back = add(parent, `<div class="ui" style="z-index:7;left:${px + 8}px;top:${py - 12}px;width:${w - 16}px;height:70px;border-radius:16px 16px 6px 6px;
+      background:linear-gradient(180deg,#E6EAF0,#D9DEE6);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -10px 14px rgba(60,70,90,.12)"></div>`);
+    const blur = clear ? 'blur(.4px) saturate(1.05)' : 'blur(9px) saturate(1.15)';
+    const fill = clear ? 'linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.07) 38%,rgba(255,255,255,.05) 62%,rgba(255,255,255,.2))'
+      : 'linear-gradient(165deg,rgba(255,255,255,.93),rgba(240,243,250,.74) 40%,rgba(228,236,248,.8) 75%,rgba(236,246,244,.9))';
+    parts.front = add(parent, `<div class="ui" style="z-index:9;left:${px}px;top:${py}px;width:${w}px;height:${h}px;clip-path:path('${path}');
+      backdrop-filter:${blur};-webkit-backdrop-filter:${blur};background:${fill}"></div>`);
+    const stitch = pocketPath(w, h, shape, 12.6);
+    parts.stitch = add(parent, `<div class="ui" style="z-index:10;left:${px}px;top:${py}px;width:${w}px;height:${h}px"><svg width="${w}" height="${h}" style="overflow:visible">${clear ? `
+      <defs><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset=".12" stop-color="#fff" stop-opacity="0"/><stop offset=".26" stop-color="#fff" stop-opacity=".5"/><stop offset=".36" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="${id}c"><path d="${path}"/></clipPath></defs>
+      <g clip-path="url(#${id}c)"><rect width="${w}" height="${h}" fill="url(#${id}g)"/><rect width="${w}" height="26" fill="#F2F3F5" fill-opacity=".96"/><rect y="26" width="${w}" height="1.2" fill="#5A6E8C" fill-opacity=".18"/></g>
+      <path d="${path}" fill="none" stroke="rgba(255,255,255,.98)" stroke-width="2"/>
+      <path d="${pocketPath(w, h, shape, 7)}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1"/>
+      <path d="${pocketPath(w, h, shape, 1.2)}" fill="none" stroke="rgba(60,80,120,.12)" stroke-width="1"/>
+      <circle cx="${w / 2}" cy="13" r="7.5" fill="#fff"/><circle cx="${w / 2}" cy="13" r="5.2" fill="#EBD477"/><circle cx="${w / 2 - 1.4}" cy="11.6" r="1.6" fill="#fff" fill-opacity=".7"/>` : `
+      <path d="${path}" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="1.5"/>
+      <path d="M2 1 L${w - 2} 1" stroke="#fff" stroke-width="2"/>
+      <path d="M2 3.2 L${w - 2} 3.2" stroke="rgba(90,110,140,.22)" stroke-width="1.4"/>
+      <path d="${stitch}" fill="none" stroke="#7EB5E0" stroke-width="1.6" stroke-dasharray="6 4.5" stroke-linecap="round" opacity=".9"/>
+      <path d="M12.6 22 L${w - 12.6} 22" stroke="#7EB5E0" stroke-width="1.4" stroke-dasharray="6 4.5" stroke-linecap="round" opacity=".65"/>`}</svg></div>`);
+  } else {
+    const f = FABRIC[fabric](id, w, h, path);
+    if (mount === 'sewn') {
+      // no back panel: the page is the back. Only the dark gap where the mouth stands off it.
+      parts.back = add(parent, `<div class="ui" style="z-index:7;left:${px + 5}px;top:${py - 5}px;width:${w - 10}px;height:16px;border-radius:8px;filter:blur(2.2px);
+        background:linear-gradient(180deg,rgba(27,42,74,0),rgba(27,42,74,.34))"></div>`);
+    } else if (mount === 'lifted') {
+      // the back panel, with its own thickness, darker the deeper you look into the pocket
+      parts.back = add(parent, `<div class="ui" style="z-index:7;left:${px + 6}px;top:${py - 14}px;width:${w - 12}px;height:80px;border-radius:18px 18px 6px 6px;
+        background:linear-gradient(180deg,#E3E6EC,#C4CAD5 62%,#AEB6C4);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.45),0 4px 0 #C3C9D3"></div>`);
+    } else
+    parts.back = add(parent, `<div class="ui" style="z-index:7;left:${px + 8}px;top:${py - 12}px;width:${w - 16}px;height:70px;border-radius:16px 16px 6px 6px;
+      background:${f.lining};box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -12px 16px rgba(20,30,60,.2)"></div>`);
+    // a sunk stitch: the same dashes in white, 1 pt lower, as the light catching the dimple under each one
+    const sink = (d) => f.stitchSink ? `<path d="${d}" transform="translate(0 1.1)" fill="none" stroke="#fff" stroke-width="${f.stitchW}" stroke-dasharray="${dash(f.stitchW)}" stroke-linecap="round" opacity=".95"/>` : '';
+    const rows = f.rows.map(i => { const d = pocketPath(w, h, shape, i); return `${sink(d)}<path d="${d}" fill="none" stroke="${f.stitch}" stroke-width="${f.stitchW}" stroke-dasharray="${dash(f.stitchW)}" stroke-linecap="round" opacity="${f.stitchOp || 1}"/>`; }).join('');
+    const hem = f.hem ? `<rect width="${w}" height="${f.hem}" fill="#fff" fill-opacity=".1"/><rect y="${f.hem}" width="${w}" height="1.4" fill="#1B2A4A" fill-opacity=".14"/>${f.hemStitch === false ? '' : `
+      ${sink(`M${f.rows[0]} ${f.hem - 5} L${w - f.rows[0]} ${f.hem - 5}`)}<path d="M${f.rows[0]} ${f.hem - 5} L${w - f.rows[0]} ${f.hem - 5}" stroke="${f.stitch}" stroke-width="${f.stitchW}" stroke-dasharray="${dash(f.stitchW)}" stroke-linecap="round" opacity="${(f.stitchOp || 1) * .85}"/>`}` : '';
+    const rivet = (x) => `<circle cx="${x}" cy="11" r="5" fill="#EBD477"/><circle cx="${x}" cy="11" r="5" fill="none" stroke="#B59A3A" stroke-opacity=".5"/><circle cx="${x - 1.3}" cy="9.6" r="1.5" fill="#fff" fill-opacity=".75"/>`;
+    parts.front = add(parent, `<div class="ui" style="z-index:9;left:${px}px;top:${py}px;width:${w}px;height:${h}px"><svg width="${w}" height="${h}" style="overflow:visible;display:block">
+      <defs>${f.defs}${mount ? rich(id + 'm', w, h, path, f.hem).defs : ''}<clipPath id="${id}c"><path d="${path}"/></clipPath></defs>
+      ${mount === 'lifted' ? `<path d="${path}" transform="translate(0 5)" fill="#C3C9D3"/><path d="${path}" transform="translate(0 5)" fill="none" stroke="#9FA8B8" stroke-opacity=".5" stroke-width="1"/>` : ''}
+      <g clip-path="url(#${id}c)">${f.body}${f.over || (mount ? rich(id + 'm', w, h, path, f.hem).over : '')}${hem}</g>${rows}
+      <path d="${path}" fill="none" stroke="${f.rim}" stroke-width="1.2"/>
+      <path d="M1 .8 L${w - 1} .8" stroke="#fff" stroke-opacity=".8" stroke-width="1.6"/>
+      ${f.rivets ? rivet(11) + rivet(w - 11) : ''}</svg>
+      ${f.emblem ? `<div style="position:absolute;left:${w / 2 - 17}px;top:${h - 78}px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.9))">${K.flower(34)}</div>` : ''}</div>`);
+  }
+  return parts;
+}
+
+// ── the two ───────────────────────────────────────────────────────────────
+// cs: the card's scale in the pocket. peek: how much of the upright card shows above the mouth
+// (pt); null = it goes right in.
+const POCKETS = [
+  { key: 'B', name: 'Pearl linen', w: 224, h: 252, shape: 'square', cs: .7, peek: 26, fabric: 'linen', chosen: true,
+    note: 'Chosen. Pearl linen at 224 × 252: a square shirt pocket with soft corners, a single fine Ink stitch and a small stitched forget-me-not. The card turns upright, shrinks all the way down into it, and its top edge stays showing. In the app now, with these timings.' },
+];
+/* Shelved on 2026-12-06 (she chose B as it was: not the richer textures, not sewn in or lifted, not glass). Kept so they can come back:
+  { key: 'B·1', name: 'Sewn into the page', w: 224, h: 252, shape: 'square', cs: .7, peek: 26, fabric: 'linen', mount: 'sewn', pick: true,
+    note: 'Your first idea: the background dents. The pocket is stitched onto the page, so it has no drop shadow at all. The page dips to the seam instead: shaded above the pocket, lit below it, with a dark crease all the way round, and a dark gap where the mouth stands off the page. The cloth pillows a little between its seams. Because it is part of the page it does not slide in: it appears in place and leaves in place, and the card goes between it and the page.' },
+  { key: 'B·2', name: 'Lifted off the page', w: 224, h: 252, shape: 'square', cs: .7, peek: 26, fabric: 'linen', mount: 'lifted',
+    note: 'Your second idea: lifted off more. The pocket is a real object above the page: a wide soft shadow far below it says how high it is, a tight dark one under its edge says it is solid, and it has thickness along its bottom edge, the same way the cards do. The back panel gets darker the deeper you look in. It still rises from the bottom and drops away, as before.' },
+  { key: 'B', name: 'Pearl linen · as it was', w: 224, h: 252, shape: 'square', cs: .7, peek: 26, fabric: 'linen', chosen: true,
+    note: 'The linen you chose, unchanged, as the baseline: a flat 4 pt grid over Pearl with a little grain. It says "cloth" but the grid is even and has no depth, which is why it can read as mesh or graph paper.' },
+  { key: 'B1', name: 'Slub linen', w: 224, h: 252, shape: 'square', cs: .7, peek: 26, fabric: 'slub', pick: true,
+    note: 'What real linen looks like: a fine over-and-under weave, with long uneven threads running across and down it, some darker, some lighter. The unevenness is the premium part; no two threads match. Also new, and shared with B2 and B3: the cloth pillows a little between its seams, the hem has a fold shadow, and the stitch sits down into the cloth.' },
+  { key: 'B2', name: 'Raised weave', w: 224, h: 252, shape: 'square', cs: .7, peek: 26, fabric: 'raised',
+    note: 'The same uneven threads, but lit from the upper left so each one has a light side and a shaded side. The most tactile of the three: it looks like you could feel it. It is also the heaviest, a canvas more than a shirt linen.' },
+  { key: 'B3', name: 'Herringbone', w: 224, h: 252, shape: 'square', cs: .7, peek: 26, fabric: 'herring',
+    note: 'A herringbone weave, the zigzag of a good jacket. The most tailored of the three and the most pattern: it reads from further away than the others, so it competes a little more with the card.' },
+  { key: 'A', name: 'Pearl glass', w: 236, h: 268, shape: 'point', fabric: 'glass', cs: .7, peek: null,
+    note: 'Not chosen; kept here only for comparison. Frosted pearl glass, Petal Blue stitch, pointed bottom. The card disappears behind the frost.' },
+*/
+// Upright: the card's long side runs down the pocket.
+const cardW = (p) => CH * p.cs, cardLen = (p) => CW * p.cs;
+/** Where the upright card's center rests, below the mouth. */
+function restDepth(p) {
+  if (p.peek != null) return cardLen(p) / 2 - p.peek;
+  // a pointed pocket narrows to its tip: the card stops where the pocket is as wide as it is
+  const floor = p.shape === 'point' ? p.h - p.w * .27 * (cardW(p) / p.w) - 12 : p.h - 14;
+  return floor - cardLen(p) / 2;
+}
+// Turned a quarter turn, the card's thickness has to move from its long side to its short one,
+// or the standing card would look thick down its left side.
+const EDGE_UP = 'translateX(2.02%)';
+
+// The shelf: the linens at rest, card in, each with a close-up.
+POCKETS.filter(p => p.fabric !== 'glass').forEach((p) => {
+  const sw = add(shelf, `<div class="sw"><b>${p.key} · ${p.name}</b><span>${p.w} × ${p.h}</span></div>`);
+  const px = (250 - p.w) / 2, py = 336 - p.h;
+  drawPocket(sw, p, px, py);
+  const cw = CW * p.cs, c = K.card(K.CARDS[1], cw, { shadow: false });
+  Object.assign(c.style, { left: (125 - cw / 2) + 'px', top: (py + restDepth(p) - CH * p.cs / 2) + 'px', zIndex: 8, transform: 'rotate(90deg)' });
+  c.querySelector('.edge').style.transform = EDGE_UP;
+  sw.appendChild(c);
+  // close-up, 2×: the pocket's top left corner, with the hem, the stitch and the weave
+  const z = add(sw, `<div class="zoom"><div></div></div>`).firstElementChild;
+  drawPocket(z, p, 20, 26);
+});
+
+POCKETS.forEach((p) => {
+  const t = K.tile(grid, {
+    status: p.chosen ? 'final' : 'proto',
+    title: `${p.key} · ${p.name} · ${p.w} × ${p.h}`,
+    note: p.note,
+    extra: [{ label: 'Reduce motion', opts: { reduce: true } }],
+    run(ph, opts = {}) {
+      const s = scene();
+      add(ph, `<div class="ui circle glass">${CHEVRON}</div>`, { left: '16px', top: '62px' });
+      add(ph, `<div class="ui circle glass">${DOTS}</div>`, { right: '16px', top: '62px' });
+      const c = K.CARDS[1];
+      const card = placeCard(ph, c, CW, CX, CY, 8);
+      const hints = K.pageHints(ph); hints.forEach(n => n.style.zIndex = 5);
+      const btn = add(ph, `<div class="ui pill pillglass" style="left:96px;top:568px;width:210px">Save to Network</div>`);
+      const px = (402 - p.w) / 2, py = 874 - 44 - p.h;
+      const parts = drawPocket(ph, p, px, py), pocket = Object.values(parts);
+      pocket.forEach(n => { n.style.opacity = 0; n.style.transformOrigin = '50% 100%'; });
+      const toast = add(ph, `<div class="ui toast glass">${K.flower(22)}Saved to Network</div>`);
+      toast.style.opacity = 0;
+      s.a(toast, { x: '-50%' }, { duration: 0 });
+      const done = () => { btn.innerHTML = `<span style="color:#6B6B6B;display:flex;gap:6px;align-items:center">${CHECK}In your Network</span>`; };
+
+      if (opts.reduce) {
+        s.at(1000, () => {
+          s.a(btn, { opacity: [1, 0.5, 1] }, { duration: 0.3 }); done();
+          s.a(toast, { opacity: [0, 1] }, { duration: 0.25 });
+          s.at(1900, () => s.a(toast, { opacity: 0 }, { duration: 0.25 }));
+        });
+        return s.stop;
+      }
+      const mover = wrapMover(card), edge = card.querySelector('.edge');
+      const T = 1000, rise = 874 - py + 30, away = p.h + 90, sewn = p.mount === 'sewn';
+      s.at(T, () => {
+        s.a(btn, { scale: [1, 0.95, 1] }, { duration: 0.22 });
+        s.a(btn, { opacity: 0 }, { duration: 0.2, delay: 0.16 });
+        s.a(hints, { opacity: 0 }, { duration: 0.15 });   // the page's furniture steps back while the pocket is up
+        s.a(card.querySelector('.shadow'), { opacity: 0 }, { duration: 0.2 });
+        s.a(mover, { y: -8, scale: 1.02 }, { type: 'spring', visualDuration: 0.18, bounce: 0 });
+        // solid from the first frame it is on screen: cloth doesn't fade in
+        if (sewn) {
+          // part of the page: it does not travel. The cloth comes up, then the page dips around it.
+          s.a([parts.front, parts.back], { opacity: [0, 1] }, { duration: 0.24, delay: 0.08, ease: 'easeOut' });
+          s.a(parts.shadow, { opacity: [0, 1] }, { duration: 0.36, delay: 0.14, ease: 'easeOut' });
+        } else {
+          s.a(pocket, { opacity: 1 }, { duration: 0.01, delay: 0.08 });
+          s.a(pocket, { y: [rise, 0] }, { type: 'spring', visualDuration: 0.42, bounce: 0.16, delay: 0.08 });
+        }
+      });
+      // turn upright over the mouth; rest a beat with the short edge just in; then straight down.
+      // The card shrinks the whole way down, not before: 88% over the mouth, 80% on the lip,
+      // p.cs at rest. No tip, no tilt: the only turn is the quarter turn to upright.
+      const go = T + 220, dur = 0.84;
+      const S1 = .88, S2 = .8;
+      const cy0 = CY + CH / 2, half = (k) => CW * k / 2;
+      const above = py - half(S1) - 12 - cy0, lip = py - half(S2) + 30 - cy0, inside = py + restDepth(p) - cy0;
+      s.at(go, () => {
+        s.a(mover, { y: [-8, above, lip, inside], scale: [1.02, S1, S2, p.cs] },
+          { duration: dur, times: [0, 0.46, 0.64, 1], ease: ['easeInOut', [0.4, 0, 0.6, 1], [0.5, 0, 0.3, 1]] });
+        s.a(mover, { rotate: [0, 90] }, { type: 'spring', visualDuration: dur * 0.44, bounce: 0.12 });
+        s.a(edge, { x: ['0%', '2.02%'], y: ['3.2%', '0%'] }, { duration: dur * 0.4, ease: 'easeInOut' });
+      });
+      const tuck = go + dur * 1000;
+      s.at(tuck - 60, () => {
+        // the cloth gives as the card lands; a sewn pocket only bulges, its seam cannot move
+        if (sewn) { parts.front.style.transformOrigin = '50% 50%'; s.a(parts.front, { scale: [1, 1.014, 1] }, { duration: 0.4, ease: 'easeOut' }); }
+        else s.a(pocket, { scaleY: [1, 0.972, 1.006, 1], scaleX: [1, 1.02, 0.997, 1] }, { duration: 0.42, ease: 'easeOut' });
+        s.a(toast, { opacity: [0, 1], y: [-46, 0] }, { type: 'spring', visualDuration: 0.36, bounce: 0.2 });
+      });
+      const hold = 560;
+      s.at(tuck + hold, () => {
+        const ease = [0.55, 0, 0.9, 0.45];
+        if (sewn) { s.a(pocket, { opacity: 0 }, { duration: 0.3, ease: 'easeIn' }); s.a(mover, { opacity: 0 }, { duration: 0.24, ease: 'easeIn' }); }
+        else { s.a(pocket, { y: away }, { duration: 0.42, ease }); s.a(mover, { y: inside + away }, { duration: 0.42, ease }); }
+      });
+      // their card page settles back, now saved
+      s.at(tuck + hold + 460, () => {
+        s.a(mover, { y: 0, rotate: 0 }, { duration: 0 });
+        s.a(edge, { x: '0%', y: '3.2%' }, { duration: 0 });
+        s.a(mover, { opacity: [0, 1], scale: [0.96, 1] }, { type: 'spring', visualDuration: 0.3, bounce: 0 });
+        s.a(card.querySelector('.shadow'), { opacity: 1 }, { duration: 0.3 });
+        done(); s.a(btn, { opacity: [0, 1], scale: 1 }, { duration: 0.25 });
+        s.a(hints, { opacity: 1 }, { duration: 0.25 });
+      });
+      s.at(tuck + hold + 1500, () => s.a(toast, { opacity: 0, y: -30 }, { duration: 0.25 }));
+      return s.stop;
+    },
+  });
+  if (p.pick) t.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick">My pick</span>`);
+  if (p.chosen) t.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick chosen">You chose this</span>`);
+});
+</script></body></html>

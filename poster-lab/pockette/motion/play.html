@@ -44,6 +44,7 @@ if (new URLSearchParams(location.search).has('clock')) {
   .fade{left:0;right:0;top:700px;height:174px;z-index:20;background:linear-gradient(rgba(250,250,250,0),#F0F0F0 85%,#E6E6E6);pointer-events:none}
   .toast{left:50%;top:60px;height:44px;border-radius:22px;padding:0 18px 0 12px;display:flex;align-items:center;gap:10px;font:500 15px Onest;z-index:40;white-space:nowrap}
   .sheet{left:36px;width:330px;border-radius:32px;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.06);z-index:30;text-align:center}
+  .pick{display:inline-block;font:600 10px Onest;letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:10px;margin:0 0 8px 6px;background:#111;color:#fff}
 </style></head><body>
 <h1>Play · snap, deal, pocket, load</h1>
 <p class="lede">Four physical moments for the app, drawn at iPhone 17 size with the app's real card art and the app's real layout (card pages, Network grid, the final pill). <b>Final · in the app</b> tiles use the same numbers as the Swift code. <b>Prototype</b> tiles are still open and wait for your edits. Each one is a threshold moment (gone, arrived, kept, working), so it can be a little expressive; everything around it stays calm. Every tile has a Reduce Motion version.</p>
@@ -256,14 +257,15 @@ K.tile(grid, {
 // ── 2 · cards dealt in ────────────────────────────────────────────────────
 const deckOffset = (i) => {
   const p = slot(i), cx = p.left + SLOT_W / 2, cy = p.top + SLOT_H / 2;
-  return { x: 201 - cx + (i - 3.5) * 2.2, y: 690 - cy - i * 1.6, rotate: -9 + i * 2.5 };
+  // Fanned to the right: the top card leans right, and each one under it sits a little
+  // further left and more upright, the way a hand of cards opens.
+  return { x: 201 - cx - (i - 3.5) * 2.2, y: 690 - cy - i * 1.6, rotate: 9 - i * 2.5 };
 };
 K.tile(grid, {
   status: 'proto',
   title: '2 · Cards dealt in',
-  note: 'Network opens on a held deck; each card is dealt along a slight arc into its place and lands with a soft spring, 60 ms apart, then its name fades up. "Pinch to stack" gathers the grid into a deck and spreads it again. Haptic: light tick per card, soft on the last.',
+  note: 'Network opens on a held deck, fanned to the right; each card is dealt along a slight arc into its place and lands with a soft spring, 60 ms apart, then its name fades up. Haptic: light tick per card, soft on the last. (Pinch to stack is gone: the deal never needed it.)',
   extra: [
-    { label: 'Pinch to stack', onClick: (ph) => ph.__toggle && ph.__toggle() },
     { label: 'Reduce motion', opts: { reduce: true } },
   ],
   run(ph, opts = {}) {
@@ -274,7 +276,6 @@ K.tile(grid, {
     if (opts.reduce) {
       cards.forEach(c => c.style.opacity = 0);
       s.at(300, () => { s.a(cards, { opacity: 1 }, { duration: 0.3 }); s.a(labels, { opacity: 1 }, { duration: 0.3, delay: 0.1 }); });
-      ph.__toggle = null;
       return s.stop;
     }
     // the deck: first-dealt card on top
@@ -293,53 +294,59 @@ K.tile(grid, {
       s.a(labels[i], { opacity: [0, 1], y: [4, 0] }, { duration: 0.28, delay: delay + 0.36 });
     });
     s.at(1300, () => cards.forEach(c => c.style.zIndex = 12));
-    let stacked = false;
-    ph.__toggle = () => {
-      stacked = !stacked;
-      cards.forEach((c, i) => {
-        const p = slot(i), cx = p.left + SLOT_W / 2, cy = p.top + SLOT_H / 2;
-        const j = stacked ? i : 7 - i;
-        c.style.zIndex = stacked ? 40 - i : 12;
-        const target = stacked ? { x: 201 - cx + (i - 3.5) * 0.8, y: 420 - cy - i * 2, rotate: [-3, 2, -1.5, 3, -2.5, 1, -1, 2.5][i] } : { x: 0, y: 0, rotate: 0 };
-        s.a(c, target, { type: 'spring', stiffness: 260, damping: 24, delay: j * 0.025 });
-        s.a(labels[i], { opacity: stacked ? 0 : 1 }, { duration: 0.2, delay: stacked ? 0 : 0.25 + j * 0.025 });
-      });
-    };
     return s.stop;
   },
 });
 
 // ── 3 · saved into the pocket ─────────────────────────────────────────────
-const PK = { w: 236, h: 188 };
-const POCKET_PATH = 'M0 0 L236 0 L236 118 Q236 143.3 214.1 151.7 L129.8 182 Q118 186.3 106.2 182 L21.9 151.7 Q0 143.3 0 118 Z';
-const STITCH_PATH = 'M12.6 13.5 L223.3 13.5 L223.3 115.9 Q223.3 134 207.3 139.9 L125.6 169.4 Q118 172.4 110.4 169.4 L28.7 139.9 Q12.6 134 12.6 115.9 Z';
-K.tile(grid, {
-  status: 'proto',
+// Pearl linen, the pocket chosen on 2026-12-06 (pocket.html has it on its own, with a close-up).
+// 224 × 252, square with soft corners, one fine Ink stitch, a small stitched forget-me-not.
+// cs: the card's scale at rest in the pocket. peek: how much of the upright card shows above the mouth.
+const PK = { w: 224, h: 252, cs: .7, peek: 26 };
+/** The pocket's outline, `i` px inside its edge (for the stitch row). */
+function pocketPath(w, h, i = 0) {
+  const x0 = i, x1 = w - i, y0 = i, y1 = h - i, r = 30 - i * .7;
+  return `M${x0} ${y0} L${x1} ${y0} L${x1} ${y1 - r} A${r} ${r} 0 0 1 ${x1 - r} ${y1} L${x0 + r} ${y1} A${r} ${r} 0 0 1 ${x0} ${y1 - r} Z`;
+}
+let pkId = 0;
+/** Draws the linen pocket with its mouth at (px, py). The card goes between `back` (z 7) and `front` (z 9). */
+function drawPocket(parent, px, py) {
+  const { w, h } = PK, id = 'pk' + (++pkId), path = pocketPath(w, h), row = pocketPath(w, h, 11);
+  const HEM = 24, SW = 1.3, dash = `${(SW * 4).toFixed(1)} ${(SW * 3).toFixed(1)}`;
+  const shadow = add(parent, `<div class="ui" style="z-index:6;left:${px}px;top:${py + 14}px;width:${w}px;height:${h}px;filter:blur(14px)"><div style="width:100%;height:100%;clip-path:path('${path}');background:rgba(30,40,70,.18)"></div></div>`);
+  // the lining: the back of the pocket, whose top shows above the mouth
+  const back = add(parent, `<div class="ui" style="z-index:7;left:${px + 8}px;top:${py - 12}px;width:${w - 16}px;height:70px;border-radius:16px 16px 6px 6px;
+    background:linear-gradient(180deg,#D9DDE4,#E4E7EC);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -12px 16px rgba(20,30,60,.2)"></div>`);
+  const front = add(parent, `<div class="ui" style="z-index:9;left:${px}px;top:${py}px;width:${w}px;height:${h}px"><svg width="${w}" height="${h}" style="overflow:visible;display:block">
+    <defs><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F5F7"/><stop offset="1" stop-color="#E6E9EE"/></linearGradient>
+      <pattern id="${id}p" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="1.1" fill="#5A6680" fill-opacity=".11"/><rect width="1.1" height="4" fill="#fff" fill-opacity=".6"/><rect x="2" width="1" height="4" fill="#5A6680" fill-opacity=".07"/></pattern>
+      <filter id="${id}n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="9"/><feColorMatrix values=".3 0 0 0 .72  .3 0 0 0 .72  .3 0 0 0 .72  0 0 0 0 1"/></filter>
+      <linearGradient id="${id}v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1B2A4A" stop-opacity=".10"/></linearGradient>
+      <clipPath id="${id}c"><path d="${path}"/></clipPath></defs>
+    <g clip-path="url(#${id}c)"><rect width="${w}" height="${h}" fill="url(#${id}b)"/><rect width="${w}" height="${h}" fill="url(#${id}p)"/>
+      <rect width="${w}" height="${h}" filter="url(#${id}n)" opacity=".4" style="mix-blend-mode:multiply"/><rect width="${w}" height="${h}" fill="url(#${id}v)"/>
+      <rect width="${w}" height="${HEM}" fill="#fff" fill-opacity=".1"/><rect y="${HEM}" width="${w}" height="1.4" fill="#1B2A4A" fill-opacity=".14"/>
+      <path d="M11 ${HEM - 5} L${w - 11} ${HEM - 5}" stroke="#111" stroke-width="${SW}" stroke-dasharray="${dash}" stroke-linecap="round" opacity="${(.62 * .85).toFixed(3)}"/></g>
+    <path d="${row}" fill="none" stroke="#111" stroke-width="${SW}" stroke-dasharray="${dash}" stroke-linecap="round" opacity=".62"/>
+    <path d="${path}" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="1.2"/>
+    <path d="M1 .8 L${w - 1} .8" stroke="#fff" stroke-opacity=".8" stroke-width="1.6"/></svg>
+    <div style="position:absolute;left:${w / 2 - 17}px;top:${h - 78}px;filter:drop-shadow(0 1px 0 rgba(255,255,255,.9))">${K.flower(34)}</div></div>`);
+  return { shadow, back, front };
+}
+const pocketTile = K.tile(grid, {
+  status: 'final',
   title: '3 · Saved into the pocket',
-  note: 'Saving someone\'s card: a pearl pocket rises, the card shrinks, tips forward and slides down into it behind the glass, the pocket gives a soft squash, and "Saved to Network" drops in. Haptic: soft impact as the card is tucked in, success after. ~1.2 s.',
+  note: 'Saving someone\'s card, the way you chose it: a Pearl linen pocket rises from the bottom, the card turns upright as it lifts, goes in short edge first and shrinks all the way down until it fits, with its top edge left showing. The cloth gives a little as it lands and "Saved to Network" drops in. Haptic: soft impact as the card is tucked in, success after. About 1.1 s to tucked. In the app now, on the card page right after a scan saves a card, without the toast or an added haptic (the scan gives the success tap). It ends in Network: the pocket drops away with the card, Network comes forward with its cards just settling around an open first place, the card is placed there, then a "Saved · Add how we met" pill fades up in place (Saved to Network sheet, C·3).',
   extra: [{ label: 'Reduce motion', opts: { reduce: true } }],
   run(ph, opts = {}) {
     const s = scene();
     cardPageChrome(ph);
     const c = K.CARDS[1];
     const card = placeCard(ph, c, CW, CX, CY, 8);
-    K.pageHints(ph).forEach(n => n.style.zIndex = 5);
+    const hints = K.pageHints(ph); hints.forEach(n => n.style.zIndex = 5);
     const btn = add(ph, `<div class="ui pill pillglass" style="left:96px;top:568px;width:210px">Save to Network</div>`);
-    const px = (402 - PK.w) / 2, py = 628;
-    const pShadow = add(ph, `<div class="ui" style="z-index:6;left:${px}px;top:${py + 14}px;width:${PK.w}px;height:${PK.h}px;filter:blur(14px)"><div style="width:100%;height:100%;clip-path:path('${POCKET_PATH}');background:rgba(30,40,70,.18)"></div></div>`);
-    // the garment behind the pocket: a pearl panel whose top shows above the pocket mouth
-    const pBack = add(ph, `<div class="ui" style="z-index:7;left:${px + 8}px;top:${py - 12}px;width:${PK.w - 16}px;height:70px;border-radius:16px 16px 6px 6px;
-      background:linear-gradient(180deg,#E6EAF0,#D9DEE6);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -10px 14px rgba(60,70,90,.12)"></div>`);
-    const pFront = add(ph, `<div class="ui" style="z-index:9;left:${px}px;top:${py}px;width:${PK.w}px;height:${PK.h}px;clip-path:path('${POCKET_PATH}');
-      backdrop-filter:blur(9px) saturate(1.15);-webkit-backdrop-filter:blur(9px) saturate(1.15);
-      background:linear-gradient(165deg,rgba(255,255,255,.93),rgba(240,243,250,.74) 40%,rgba(228,236,248,.8) 75%,rgba(236,246,244,.9))"></div>`);
-    const pStitch = add(ph, `<div class="ui" style="z-index:10;left:${px}px;top:${py}px;width:${PK.w}px;height:${PK.h}px"><svg width="${PK.w}" height="${PK.h}" style="overflow:visible">
-      <path d="${POCKET_PATH}" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="1.5"/>
-      <path d="M2 1 L234 1" stroke="#fff" stroke-width="2"/>
-      <path d="M2 3.2 L234 3.2" stroke="rgba(90,110,140,.22)" stroke-width="1.4"/>
-      <path d="${STITCH_PATH}" fill="none" stroke="#7EB5E0" stroke-width="1.6" stroke-dasharray="6 4.5" stroke-linecap="round" opacity=".9"/>
-      <path d="M12.6 22 L223.3 22" stroke="#7EB5E0" stroke-width="1.4" stroke-dasharray="6 4.5" stroke-linecap="round" opacity=".65"/></svg></div>`);
-    const pocket = [pShadow, pBack, pFront, pStitch];
+    const px = (402 - PK.w) / 2, py = 874 - 44 - PK.h;
+    const parts = drawPocket(ph, px, py), pocket = Object.values(parts);
     pocket.forEach(p => { p.style.opacity = 0; p.style.transformOrigin = '50% 100%'; });
     const toast = add(ph, `<div class="ui toast glass">${K.flower(22)}Saved to Network</div>`);
     toast.style.opacity = 0;
@@ -354,47 +361,58 @@ K.tile(grid, {
       });
       return s.stop;
     }
-    const mover = wrapMover(card);
-    s.a(card, { transformPerspective: 520 }, { duration: 0 });
-    const T = 1000;
+    const mover = wrapMover(card), edge = card.querySelector('.edge');
+    const T = 1000, rise = 874 - py + 30, away = PK.h + 90;
     s.at(T, () => {
       s.a(btn, { scale: [1, 0.95, 1] }, { duration: 0.22 });
       s.a(btn, { opacity: 0 }, { duration: 0.2, delay: 0.16 });
+      s.a(hints, { opacity: 0 }, { duration: 0.15 });   // the page's furniture steps back while the pocket is up
       s.a(card.querySelector('.shadow'), { opacity: 0 }, { duration: 0.2 });
       s.a(mover, { y: -8, scale: 1.02 }, { type: 'spring', visualDuration: 0.18, bounce: 0 });
-      s.a(pocket, { opacity: [0, 1], y: [220, 0] }, { type: 'spring', visualDuration: 0.42, bounce: 0.16, delay: 0.08 });
+      // solid from the first frame it is on screen: cloth doesn't fade in
+      s.a(pocket, { opacity: 1 }, { duration: 0.01, delay: 0.08 });
+      s.a(pocket, { y: [rise, 0] }, { type: 'spring', visualDuration: 0.42, bounce: 0.16, delay: 0.08 });
     });
-    // shrink, tip forward, drop to the pocket mouth, peek, then tuck in
-    const go = T + 220, dur = 0.72;
-    const cy0 = CY + 93.5, mouth = py;
-    const peek = mouth + 34 - cy0, inside = mouth + 84 - cy0;           // card center positions
+    // Turn upright over the mouth; rest a beat with the short edge just in; then straight down.
+    // The card shrinks the whole way down, not before: 88% over the mouth, 80% on the lip,
+    // PK.cs at rest. No tip, no tilt: the only turn is the quarter turn to upright.
+    const go = T + 220, dur = 0.84;
+    const S1 = .88, S2 = .8;
+    const cy0 = CY + CH / 2, half = (k) => CW * k / 2;
+    const restDepth = CW * PK.cs / 2 - PK.peek;          // the upright card's center, below the mouth
+    const above = py - half(S1) - 12 - cy0, lip = py - half(S2) + 30 - cy0, inside = py + restDepth - cy0;
     s.at(go, () => {
-      s.a(mover, { y: [-8, mouth - 70 - cy0, peek, inside], scale: [1.02, 0.66, 0.62, 0.6], rotate: [0, -2.5, -1, 0] },
-        { duration: dur, times: [0, 0.46, 0.72, 1], ease: ['easeInOut', [0.4, 0, 0.6, 1], [0.6, 0, 0.9, 0.6]] });
-      s.a(card, { rotateX: [0, 24, 18, 12] }, { duration: dur, times: [0, 0.46, 0.72, 1] });
+      s.a(mover, { y: [-8, above, lip, inside], scale: [1.02, S1, S2, PK.cs] },
+        { duration: dur, times: [0, 0.46, 0.64, 1], ease: ['easeInOut', [0.4, 0, 0.6, 1], [0.5, 0, 0.3, 1]] });
+      s.a(mover, { rotate: [0, 90] }, { type: 'spring', visualDuration: dur * 0.44, bounce: 0.12 });
+      // turned a quarter turn, the card's thickness moves from its long side to its short one
+      s.a(edge, { x: ['0%', '2.02%'], y: ['3.2%', '0%'] }, { duration: dur * 0.4, ease: 'easeInOut' });
     });
     const tuck = go + dur * 1000;
-    s.at(tuck - 40, () => {
-      s.a([pFront, pStitch, pShadow, pBack], { scaleY: [1, 0.95, 1.012, 1], scaleX: [1, 1.03, 0.996, 1] }, { duration: 0.42, ease: 'easeOut' });
+    s.at(tuck - 60, () => {
+      s.a(pocket, { scaleY: [1, 0.972, 1.006, 1], scaleX: [1, 1.02, 0.997, 1] }, { duration: 0.42, ease: 'easeOut' });
       s.a(toast, { opacity: [0, 1], y: [-46, 0] }, { type: 'spring', visualDuration: 0.36, bounce: 0.2 });
     });
-    s.at(tuck + 420, () => {
+    const hold = 560;
+    s.at(tuck + hold, () => {
       const ease = [0.55, 0, 0.9, 0.45];
-      s.a(pocket, { y: 280 }, { duration: 0.42, ease });
-      s.a(mover, { y: inside + 280 }, { duration: 0.42, ease });
+      s.a(pocket, { y: away }, { duration: 0.42, ease });
+      s.a(mover, { y: inside + away }, { duration: 0.42, ease });
     });
     // their card page settles back, now saved
-    s.at(tuck + 880, () => {
+    s.at(tuck + hold + 460, () => {
       s.a(mover, { y: 0, rotate: 0 }, { duration: 0 });
-      s.a(card, { rotateX: 0 }, { duration: 0 });
+      s.a(edge, { x: '0%', y: '3.2%' }, { duration: 0 });
       s.a(mover, { opacity: [0, 1], scale: [0.96, 1] }, { type: 'spring', visualDuration: 0.3, bounce: 0 });
       s.a(card.querySelector('.shadow'), { opacity: 1 }, { duration: 0.3 });
       done(); s.a(btn, { opacity: [0, 1], scale: 1 }, { duration: 0.25 });
+      s.a(hints, { opacity: 1 }, { duration: 0.25 });
     });
-    s.at(tuck + 1900, () => s.a(toast, { opacity: 0, y: -30 }, { duration: 0.25 }));
+    s.at(tuck + hold + 1500, () => s.a(toast, { opacity: 0, y: -30 }, { duration: 0.25 }));
     return s.stop;
   },
 });
+pocketTile.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick">You chose this</span>`);
 
 // ── 4 · flower loader ─────────────────────────────────────────────────────
 // A flower whose petals can be filled one by one: gray base, gradient fill clipped from the eye
@@ -422,7 +440,7 @@ function loaderFlower(size, { pollen = true, base = '#E4E7EB' } = {}) {
 K.tile(grid, {
   status: 'proto',
   title: '4 · Flower loader',
-  note: 'The five card petals as the progress mark. Top: the status pill while something is busy, petals filling in and emptying in turn (1.1 s a cycle). Center: exporting a video, each 20% fills one petal from the eye outward; the eye pops at 100%. Haptic: none while loading; success when ready.',
+  note: 'The five card petals as the progress mark. Top: the status pill while something is busy, petals filling in and emptying in turn (1.1 s a cycle). Center: exporting a video, each 20% fills one petal from the eye outward. The yellow eye is filled the whole time; it gives one small pop at 100%. Haptic: none while loading; success when ready.',
   extra: [{ label: 'Reduce motion', opts: { reduce: true } }],
   run(ph, opts = {}) {
     const s = scene();
@@ -444,7 +462,7 @@ K.tile(grid, {
       <div class="status" style="position:static;height:auto;display:flex;justify-content:center;align-items:center;gap:6px;font:500 15px Onest;padding:0;color:#111"></div>
       <div class="sub bio" style="font-size:13px;margin-top:4px">Keep Pockette open</div>
       <div class="share pill pillglass" style="width:200px;margin:18px auto 0;opacity:0">Share video</div></div>`);
-    const big = loaderFlower(132, { pollen: false });
+    const big = loaderFlower(132);
     sheet.querySelector('.fl').appendChild(big.wrap);
     const status = sheet.querySelector('.status'), sub = sheet.querySelector('.sub'), share = sheet.querySelector('.share');
     status.textContent = 'Rendering 0%';
@@ -456,7 +474,7 @@ K.tile(grid, {
         const p = Math.min(1, (t - t0) / 3000);
         for (let i = 0; i < 5; i++) big.setFill(i, Math.min(1, Math.max(0, (p - i * 0.2) / 0.2)));
         status.textContent = `Rendering ${Math.round(p * 100)}%`;
-        if (p >= 1) { big.pollen.setAttribute('fill', K.POLLEN); status.innerHTML = `${CHECK}Video ready`; sub.style.opacity = 0; share.style.opacity = 1; return false; }
+        if (p >= 1) { status.innerHTML = `${CHECK}Video ready`; sub.style.opacity = 0; share.style.opacity = 1; return false; }
       });
       return s.stop;
     }
@@ -474,7 +492,6 @@ K.tile(grid, {
     // (b) determinate: each 20% fills one petal from the eye outward
     const runExport = () => {
       for (let i = 0; i < 5; i++) big.setFill(i, 0);
-      big.pollen.setAttribute('fill', '#D7DBE0');
       status.textContent = 'Rendering 0%'; sub.style.opacity = 1; share.style.opacity = 0;
       const t0 = performance.now() + 500, D = 3000, popped = [false, false, false, false, false];
       s.raf((t) => {
@@ -487,8 +504,7 @@ K.tile(grid, {
         }
         status.textContent = `Rendering ${Math.round(e * 100)}%`;
         if (p >= 1) {
-          big.pollen.setAttribute('fill', K.POLLEN);
-          s.a(big.eye, { scale: [0.55, 1] }, { type: 'spring', visualDuration: 0.35, bounce: 0.45 });
+          s.a(big.eye, { scale: [1, 1.14, 1] }, { type: 'spring', visualDuration: 0.3, bounce: 0.4 });
           status.innerHTML = `${CHECK}Video ready`;
           s.a(sub, { opacity: 0 }, { duration: 0.2 });
           s.a(share, { opacity: [0, 1], y: [6, 0] }, { duration: 0.3, delay: 0.15 });

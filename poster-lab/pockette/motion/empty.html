@@ -1,0 +1,111 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Pockette · empty slot · glass and icon options</title>
+<script src="vendor/motion.js"></script>
+<script src="kit.js"></script>
+<style>
+  .layer{position:absolute;inset:0}
+  .copy{position:absolute;left:56px;right:56px;text-align:center}
+  .h24{font-weight:600;font-size:24px;letter-spacing:-.01em;line-height:30px}
+  .body15{font-size:15px;line-height:22px;color:#6B6B6B;margin-top:13px}
+  .pill{position:absolute;left:50%;transform:translateX(-50%);height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;
+    font:500 16px Onest;color:#111;user-select:none}
+  .island{position:absolute;left:50%;bottom:54px;width:217px;height:56px;margin-left:-108.5px;border-radius:28px}
+  .island span{position:absolute;top:0;width:104px;height:56px;display:flex;align-items:center;justify-content:center;font:500 15px Onest;color:#6B6B6B}
+  .label{position:absolute;left:0;right:0;text-align:center}
+  .slot{position:absolute;left:61px;top:148px;width:280px;height:177px}
+  .slot .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .disc{width:56px;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.94);
+    box-shadow:0 8px 22px rgba(40,60,100,.12),0 1px 3px rgba(0,0,0,.06),inset 0 0 0 1px rgba(255,255,255,.9)}
+  /* The pill's glass at about half its gray: at card size the full gray reads as a slab. */
+  .slotgray{background:rgba(0,0,0,.034)}.slotgray::before{background:rgba(0,0,0,.05)}
+  /* The same pane without its white rim, for the versions edged with a drawn line instead. */
+  .norim::after{box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.035),inset -5px -6px 7px -3px rgba(255,255,255,.42),inset 0 4px 5px -3px rgba(0,0,0,.02)}
+  .chosen{background:#111;color:#fff}
+  .tile h2{min-height:30px}.tile p{min-height:96px}
+  .pick{display:inline-block;font:600 10px Onest;letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:10px;margin:0 0 8px 6px;background:#EBD477;color:#111}
+</style></head><body>
+<h1>Empty slot · neutral frosted glass, icon options</h1>
+<p class="lede">The empty My Cards and Network screens with the dashed slot swapped for a card-shaped pane of neutral frosted glass: no flowers behind it and no blue or holo tint, only white, gray and the page. The icon stays in the center. Two things vary: which of the app's two glasses the pane is made of (the white frost of the tab island, or the gray frost of the pill), and how strongly the icon is drawn. Option 5 is no glass at all. Every tile switches tab by itself every 3 s; the slot is a button in all of them. You chose 3, gray frost; 3a to 3c at the end are that option with a drawn line round it in place of the white rim. 3a is the one in the app now.</p>
+<div class="grid" id="grid"></div>
+<script>
+const M = window.Motion;
+const grid = document.getElementById('grid');
+const S = [61, 148, 280, 177], R = 21;
+
+// The two icons, drawn at any weight and color. Plus: My Cards. Scan frame: Network.
+const plus = (size, color, w) => `<svg width="${size}" height="${size}" viewBox="0 0 26 26"><path d="M13 3v20M3 13h20" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/></svg>`;
+const scan = (size, color, w) => `<svg width="${size}" height="${size}" viewBox="0 0 30 30" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V6a3 3 0 0 1 3-3h3M21 3h3a3 3 0 0 1 3 3v3M27 21v3a3 3 0 0 1-3 3h-3M9 27H6a3 3 0 0 1-3-3v-3"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/><rect x="16.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="16.5" width="4.5" height="4.5" rx="1"/><path d="M17 17h.01M20.5 17h.01M17 20.5h.01M20.5 20.5h.01"/></svg>`;
+
+/** One empty page. `o`: glass ('white' | 'gray' | null), icon {color, w, size, disc}. */
+function page(phone, which, o) {
+  const mine = which === 0;
+  const L = K.add(phone, `<div class="layer"></div>`);
+  K.add(L, `<div class="caps label" style="top:80px">${mine ? 'My Cards' : 'Network'}</div>`);
+  const slot = K.add(L, `<div class="slot"></div>`);
+  if (o.glass === 'white') {
+    // The tab island's glass: white frost, a soft float shadow, a lit top edge.
+    K.add(slot, `<div class="glass" style="position:absolute;inset:0;border-radius:${R}px"></div>`);
+  } else if (o.glass === 'gray') {
+    // The final pill's glass (Figma 264:382): a gray frost with its shadow pooled inside it and a white rim.
+    K.add(slot, `<div class="pillglass slotgray${o.line ? ' norim' : ''}" style="position:absolute;inset:0;border-radius:${R}px"></div>`);
+    // the edge as a drawn line instead of the white rim: dashes (the built slot's 7 on, 6 off) or round dots
+    if (o.line) K.add(slot, `<svg width="280" height="177" style="position:absolute;inset:0"><rect x=".75" y=".75" width="278.5" height="175.5" rx="${R - .75}" fill="none" stroke="${o.line.color}" stroke-width="${o.line.w}"
+      stroke-linecap="round" stroke-dasharray="${o.line.dash}"/></svg>`);
+  } else {
+    K.add(slot, `<svg width="280" height="177" style="position:absolute;inset:0"><rect x=".75" y=".75" width="278.5" height="175.5" rx="15.25" fill="none" stroke="#CFCFCF" stroke-width="1.5" stroke-dasharray="7 6"/></svg>`);
+  }
+  const ic = o.icon, svg = (mine ? plus : scan)(mine ? ic.size : ic.size + 4, ic.color, ic.w);
+  K.add(slot, `<div class="mid">${ic.disc ? `<div class="disc">${svg}</div>` : svg}</div>`);
+  K.add(L, `<div class="copy" style="top:378px"><div class="h24">${mine ? 'Import your first card' : 'Scan your first card'}</div><div class="body15">${mine ? 'Import a card you designed. It lives here, ready to share in a tap.' : 'Scan someone\'s Pockette code. Their card lives here, with how you met.'}</div></div>`);
+  K.add(L, `<div class="pill pillglass" style="top:499px;width:190px">${mine ? 'Import a card' : 'Scan a code'}</div>`);
+  return L;
+}
+
+function option({ title, note, o, pick, chosen }) {
+  const t = K.tile(grid, {
+    status: chosen ? 'final' : 'proto', title, note,
+    extra: [{ label: 'Switch tab', onClick: (ph) => ph.__tab && ph.__tab() }],
+    run(phone) {
+      const mine = page(phone, 0, o), net = page(phone, 1, o);
+      net.style.opacity = 0;
+      const isl = K.add(phone, `<div class="island glass"><i style="position:absolute;left:5px;top:5px;width:104px;height:46px;border-radius:23px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)"></i>
+        <span style="left:5px;color:#111">My Cards</span><span style="left:108px">Network</span></div>`);
+      const seg = isl.querySelector('i'), [a, b] = isl.querySelectorAll('span');
+      let onNet = false;
+      const tab = () => {
+        onNet = !onNet;
+        M.animate(seg, { x: onNet ? 103 : 0 }, { type: 'spring', duration: .3, bounce: 0 });
+        M.animate(mine, { opacity: onNet ? 0 : 1 }, { duration: .15, ease: 'easeOut' });
+        M.animate(net, { opacity: onNet ? 1 : 0 }, { duration: .15, ease: 'easeOut' });
+        a.style.color = onNet ? '#6B6B6B' : '#111'; b.style.color = onNet ? '#111' : '#6B6B6B';
+      };
+      phone.__tab = tab;
+      const id = setInterval(tab, 3000);
+      return () => clearInterval(id);
+    },
+  });
+  if (pick) t.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick">My pick</span>`);
+  if (chosen) t.phone.parentNode.querySelector('.chip').insertAdjacentHTML('afterend', `<span class="pick chosen">You chose this</span>`);
+}
+
+option({ title: '1 · White frost · the icon as built', note: 'The pane in the tab island\'s glass, and the icon exactly as it is now: a gray hairline (1.5 pt). This is the baseline. The pane is calm, but the icon is the faintest thing on the screen.',
+  o: { glass: 'white', icon: { color: '#6B6B6B', w: 1.5, size: 26 } } });
+option({ title: '2 · White frost · ink icon', note: 'Same pane. The icon goes from gray to ink and from 1.5 to 2 pt, 30 pt across. Clear at a glance. On a near-white page the white pane is held only by its shadow, so it reads as a pale card more than as glass.',
+  o: { glass: 'white', icon: { color: '#111', w: 2, size: 30 } } });
+option({ title: '3 · Gray frost · ink icon', note: 'The pane in the same glass as the pill under it, at about half its gray so a pane this size stays light: a faint gray frost, its shadow pooled inside, a white rim. On this page the gray is what makes it read as frosted glass, and the ink icon has the most contrast it can get without a new shape. The slot and the pill become one material.',
+  o: { glass: 'gray', icon: { color: '#111', w: 2, size: 30 } } });
+option({ title: '4 · Gray frost · icon on a white disc', note: 'The icon sits on a 56 pt white disc, the same disc as the import and back buttons. The most apparent icon of the set, and it says "tap here" before the words do. The cost: a second button shape on a screen that already has the pill.',
+  o: { glass: 'gray', icon: { color: '#111', w: 2, size: 24, disc: true } } });
+option({ title: '5 · No glass · the slot as built, stronger icon', note: 'The fallback you named. The dashed slot stays; only the icon changes, to ink at 2 pt. The quietest option and the closest to what is in the app today.',
+  o: { glass: null, icon: { color: '#111', w: 2, size: 28 } } });
+
+// ── Gray frost with a drawn edge (2026-12-06): she chose 3 and asked to see it with a dotted
+// line round it in place of the white rim, which is hard to see on a near-white page.
+const INK_ICON = { color: '#111', w: 2, size: 30 };
+option({ title: '3a · Gray frost · dashed edge', chosen: true, note: 'Option 3 with the white rim taken off and the dashed line from the slot you have now put round it: 1.5 pt, 7 on and 6 off, in a mid gray. The edge is now easy to see, and the dashes still say "nothing here yet, put one in". Closest to the app as built. In the app now, on both empty screens.',
+  o: { glass: 'gray', icon: INK_ICON, line: { color: '#B4B4B4', w: 1.5, dash: '7 6' } } });
+option({ title: '3b · Gray frost · dotted edge', note: 'The same, with round dots in place of dashes: 2 pt dots, 6 pt apart. Softer and a little more playful than dashes, closer to a stitch. It is a new line style for the app, where the dashes are one you already have.',
+  o: { glass: 'gray', icon: INK_ICON, line: { color: '#A6A6A6', w: 2, dash: '0.1 6' } } });
+option({ title: '3c · Gray frost · dashed edge, darker', note: '3a with the dashes one step darker, in the gray of the secondary text. The clearest edge of the three. Here to show how far the line can go before it starts to compete with the icon.',
+  o: { glass: 'gray', icon: INK_ICON, line: { color: '#8C8C8C', w: 1.5, dash: '7 6' } } });
+</script></body></html>
