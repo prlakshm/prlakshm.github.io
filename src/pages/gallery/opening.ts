@@ -24,9 +24,10 @@ export function openingCam(
   // a little further out than a tight fit, for air: ~7% on a phone.
   // desktop, from her framing (2026-11-03): the canvas takes 88% of the
   // window's height, or 79% of its width when the window is the narrower
-  // fit, and sits a touch right of centre (its middle at 52.9% across)
+  // fit, and sits a hair right of centre (its middle at 51% across; it was
+  // 52.9% until the product concepts moved to the top right, 2026-12-13)
   const z = Math.min(Z_MAX, Math.max(Z_MIN, phone ? Math.min(zw, zh) * 0.927 : Math.min((w * 0.791) / b.w, (h * 0.881) / b.h)));
-  const x = w * (phone ? 0.53 : 0.529) - (b.w * z) / 2 - b.x * z; // a touch right of centre reads as centred, on both
+  const x = w * (phone ? 0.53 : 0.51) - (b.w * z) / 2 - b.x * z; // a touch right of centre reads as centred, on both
   const y = phone
     ? navBottom + (h - navBottom - b.h * z) * 0.28 - b.y * z // under the nav, a touch above centre
     : navBottom + (h - navBottom - b.h * z) / 2 - b.y * z - h * 0.015; // centred under the nav, then lifted 1.5%

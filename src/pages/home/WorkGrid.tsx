@@ -77,18 +77,6 @@ const CASE_STUDIES: Work[] = [
     badge: "read",
     posterAlt: "Mixr poster: MIXR DJ App set over glass tiles of heat-map colour.",
   },
-  {
-    id: "pinnables",
-    title: "Sending annotations from browser to coding agents",
-    tag: "Pinnables · Devtool · 2026",
-    href: "https://github.com/prlakshm/pinnables",
-    external: true,
-    cta: "IN PROGRESS · VIEW TOOL",
-    tint: ["#89c7f7", "#2451d4"],
-    loopBg: "#ffffff",
-    badge: "read",
-    posterAlt: "Pinnables poster: PINNABLES spelled in a dot-matrix of pins.",
-  },
 ];
 
 /* Archived, not shown on Home. Kept for the archived case studies link to
@@ -100,7 +88,8 @@ export const SURPRISE_RAIL_ARCHIVE = {
   posterAlt: "Surprise Rail poster: a chrome HBO Max logo.",
 } as const;
 
-const CONCEPTS: Work[] = [
+/* Archived, not shown on Home. The pages still live at /figma/ and /codex/. */
+export const CONCEPTS_ARCHIVE: Work[] = [
   {
     id: "figma-sound",
     title: "Sound as a new design system material",
@@ -125,7 +114,46 @@ const CONCEPTS: Work[] = [
   },
 ];
 
-/* The third poster of the concepts row: the way into Everything. */
+const CREATIVE_TOOLS: Work[] = [
+  {
+    id: "pinnables",
+    title: "Sending annotations from browser to coding agents",
+    tag: "Pinnables · Devtool · 2026",
+    href: "https://github.com/prlakshm/pinnables",
+    external: true,
+    cta: "VIEW ON GITHUB",
+    tint: ["#89c7f7", "#2451d4"],
+    loopBg: "#ffffff",
+    badge: "read",
+    posterAlt: "Pinnables poster: PINNABLES spelled in a dot-matrix of pins.",
+  },
+  {
+    id: "origami-motion",
+    title: "Folding frames into origami shapes",
+    tag: "Origami Motion · figma plugin · 2026",
+    href: "https://www.figma.com/community/generative-plugin/1706893807269277972/origami-motion",
+    external: true,
+    cta: "VIEW ON FIGMA",
+    tint: ["#fbbec9", "#45d4cf"],
+    loopBg: "#f0f0f4",
+    badge: "read",
+    posterAlt: "Origami Motion poster: five teal paper cranes hanging on cords around a pink house that reads ORIGAMI MOTION, with FIGMA PLUGIN below.",
+  },
+  {
+    id: "textile",
+    title: "Turning layers into cross stitch or quilt patterns",
+    tag: "Textile · figma shader · 2026",
+    href: "https://www.figma.com/community/shader/1682063939239566739/textile",
+    external: true,
+    cta: "VIEW ON FIGMA",
+    tint: ["#e6e2cc", "#b9b594"],
+    loopBg: "#efede2",
+    badge: "read",
+    posterAlt: "Textile poster: black cross-stitch flowers on cream beside the word Textile repeated sideways in red.",
+  },
+];
+
+/* The third poster of the creative tools row: the way into Everything. */
 const EVERYTHING_ITEM: RailItem = {
   id: "everything",
   title: "Everything else I make",
@@ -435,7 +463,7 @@ export default function WorkGrid() {
         <PosterGallery
           groups={[
             { index: "01", title: "Case studies", items: CASE_STUDIES },
-            { index: "02", title: "Products reimagined", items: CONCEPTS },
+            { index: "02", title: "Creative tools", items: CREATIVE_TOOLS },
           ]}
         />
       </section>
@@ -453,9 +481,9 @@ export default function WorkGrid() {
         />
         <PosterRail
           index="02"
-          title="Products reimagined"
+          title="Creative tools"
           sub="Interfaces I love, redesigned and built as concepts."
-          items={[...CONCEPTS, EVERYTHING_ITEM]}
+          items={[...CREATIVE_TOOLS, EVERYTHING_ITEM]}
         />
       </section>
     );
@@ -474,10 +502,10 @@ export default function WorkGrid() {
         ))}
         <SectionHead
           index="02"
-          title="Products reimagined"
+          title="Creative tools"
           sub="Interfaces I love, redesigned and built as concepts."
         />
-        {CONCEPTS.map((w) => (
+        {CREATIVE_TOOLS.map((w) => (
           <WorkCard key={`${w.id}-${variant}`} work={w} variant={variant} />
         ))}
         <EverythingCard />

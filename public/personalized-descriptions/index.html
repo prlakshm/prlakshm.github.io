@@ -630,7 +630,7 @@ figcaption.cap-wide{max-width:calc(var(--measure) + 12px)}
 .links .sep{color:var(--rule)}
 /* Not dead with the links gone: 2ch is narrower than the digits' natural advance,
    so dropping it lets every section name slide right by ~0.8px. */
-.side .n{display:inline-block;width:2ch}
+.side .n{display:inline-block;min-width:2ch;white-space:nowrap}
 /* The pair sits under the meta rows, on one line, immediately above the working
    prototype — the two artifacts the reader is about to be shown. Same row as the
    conclusion box uses, so the page opens and closes on the identical gesture.
@@ -781,8 +781,8 @@ body{overflow-wrap:break-word}
 <header class="rv">
   <p class="lab">Case study</p>
   <h1>Designing AI agents for HBO Max</h1>
-  <p class="lede" style="margin-top:20px">I designed and built the first generation of agents that write personalized content descriptions based on a user&rsquo;s watch history.<br/>
-    In early testing, 54% of test users said the descriptions helped them decide whether to watch.</p>
+  <p class="lede" style="margin-top:20px">I designed and built the first generation of agents that write personalized content descriptions based on viewers&rsquo; watch history.<br/>
+    I then steered the team from writing for every viewer to writing for 17 audience segments, cutting projected API costs by millions.</p>
   <div class="meta">
     <div><span>Role</span><span>AI Product Design Intern</span></div>
     <div><span>Timeline</span><span>8 weeks</span></div>

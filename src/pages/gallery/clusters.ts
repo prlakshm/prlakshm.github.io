@@ -2,7 +2,7 @@
    it, every piece "dropped" on the canvas (a little turned, a little
    overlapping), never gridded. Related projects sit next to each other going
    round the ring:
-     Surprise Rail · Mixr · Pinnables          (the case studies)
+     HBO Max · Mixr · Pinnables · Origami · Textile  (the home page posters)
      Codex · Figma Sound · Cursor              (products reimagined + campaigns)
      Disney deck templates                     (slides, next to Cursor)
      Seashell · Petal                          (print series, same Figma file)
@@ -44,13 +44,19 @@ const SPECS: Spec[] = [
     img("sr-poster", "Surprise Rail Poster", W + "surprise-rail-poster.webp", 400),
     img("mixr-poster", "Mixr Poster · 1", W + "mixr-poster.webp", 400),
     img("pin-poster", "Pinnables Poster", W + "pinnables-poster.webp", 400),
+    img("origami-poster", "Origami Motion Poster · 1", W + "origami-motion-poster.webp", 400),
+    img("textile-poster", "Textile Poster · 1", W + "textile-poster.webp", 400),
+    img("mixr-plain", "Mixr Poster · 2", I + "mixr-no-dj-app.webp", 400, P, { under: "mixr-poster" }),
+    img("origami-black", "Origami Motion Poster · 2", I + "origami-motion-black.webp", 400, P, { under: "origami-poster" }),
+    img("textile-sprays", "Textile Poster · 2", I + "textile-four-sprays.webp", 400, P, { under: "textile-poster" }),
+  ] },
+  { id: "concepts", title: "Product concepts", cols: 3, items: [
     img("fs-poster", "Figma Sound Poster", W + "figma-sound-poster.webp", 400),
     img("codex-poster", "Codex Poster · 1", W + "codex-bookmarks-poster.webp", 400),
-    img("mixr-plain", "Mixr Poster · 2", I + "mixr-no-dj-app.webp", 400, P, { under: "mixr-poster" }),
-    img("codex-flag", "Codex Poster · 2", I + "codex-flag.webp", 400, P, { fan: "codex-poster" }),
-    img("codex-peekaboo", "Codex Poster · 3", I + "codex-peekaboo.webp", 400, P, { fan: "codex-poster" }),
-    img("codex-tabs", "Codex Poster · 4", I + "codex-tabs.webp", 400, P, { fan: "codex-poster" }),
-    img("codex-app-icon", "Codex Poster · 5", I + "codex-app-icon.webp", 400, P, { fan: "codex-poster" }),
+    img("codex-flag", "Codex Poster · 2", I + "codex-flag.webp", 400),
+    img("codex-peekaboo", "Codex Poster · 3", I + "codex-peekaboo.webp", 400),
+    img("codex-tabs", "Codex Poster · 4", I + "codex-tabs.webp", 400),
+    img("codex-app-icon", "Codex Poster · 5", I + "codex-app-icon.webp", 400),
   ] },
   { id: "figma-sound", title: "Figma Sound", items: [
     { id: "fs-film", title: "Figma Sound Film", kind: "video", src: "/branding/assets/film/figma-sound-film.mp4", poster: "/branding/assets/film/figma-sound-film-poster.jpg", small: V + "small/figma-sound-film.mp4", w: 640, aspect: S },
@@ -275,7 +281,7 @@ export function pieceBounds(list: Piece[]) {
    composition below: every cluster at 56%, the bagel at full size, hung on
    the bagel's centre line. */
 const GROUP_OF = (id: string) =>
-  /^(sr-|mixr-|pin-|fs-poster|codex-)/.test(id) ? "case"
+  /^(sr-|mixr-|pin-|origami-|textile-|fs-poster|codex-)/.test(id) ? "case"
   : /^(gsc-|sq-)/.test(id) ? "gsc"
   : /^fs-/.test(id) ? "fs"
   : /^tx-/.test(id) ? "tx"
