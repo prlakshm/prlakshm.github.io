@@ -147,7 +147,15 @@
 
       .contact-credit a {
         color: inherit;
+        position: relative;
         text-decoration: none;
+      }
+
+      /* A 15px line of type is too small to tap: the target grows, the type stays. */
+      .contact-credit a::after {
+        content: "";
+        inset: -15px -8px;
+        position: absolute;
       }
 
       .contact-credit a:focus-visible {
