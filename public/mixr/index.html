@@ -70,6 +70,11 @@
 :where(.shell,.shell *){box-sizing:border-box}
 code{font-family:var(--fm);font-size:var(--fs-body)}
 html{scroll-behavior:smooth}
+/* The root clips too. Then body's own overflow-x:clip stays on body instead of
+   passing up to the window, so the paper wash is cut at the page edge and a
+   phone has no extra width to zoom out to or pan into. clip, with hidden as
+   the fallback, leaves nothing a scroll container, so sticky still works. */
+html{overflow-x:hidden;overflow-x:clip}
 body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--fd);line-height:1.62;position:relative;
   overflow-x:clip}
 /* The nav is deliberately NOT in here. This rule lifted content above the
@@ -181,6 +186,7 @@ section{margin-top:clamp(16px,calc(9vw - 48px),84px);
   line-height:1;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
 .stats span{font-family:var(--fm);font-size:var(--fs-body);line-height:1.5;color:var(--body);max-width:20ch}
 .findings + .stack{margin-top:26px}
+.dec + .findings{margin-top:20px}
 @media (max-width:560px){.stats{flex-direction:column;align-items:flex-start;gap:10px}.stats-arrow b{display:inline-block;transform:rotate(90deg)}}
 /* Before and After: the clip toolbar, rebuilt from ClipEditingUI.swift at 1.2x
    its point sizes (toolbarScale 11/9.8). Glass #050810 at 90%, a 0.5pt white
@@ -223,10 +229,11 @@ section{margin-top:clamp(16px,calc(9vw - 48px),84px);
 .meta div{padding-right:0}
 .meta span:last-child{white-space:nowrap}
 main > header{container-type:inline-size}
-/* When the four can't fit with at least ~32px between them, go two by two. */
+/* When the four can't fit with at least ~32px between them, go two by two.
+   800 = the four values at their widest (704px) plus three 32px gaps. */
 /* Short of room for the 88% cap: use the full width, still one row. */
 @container (max-width:690px){.meta{max-width:none}}
-@container (max-width:610px){.meta{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch;column-gap:24px;max-width:none}.meta span:last-child{white-space:normal}}
+@container (max-width:800px){.meta{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch;column-gap:24px;max-width:none}.meta span:last-child{white-space:normal}}
 .meta span:first-child{font-family:var(--fm);font-size:var(--fs-micro);letter-spacing:.15em;
   text-transform:uppercase;color:var(--soft)}
 .meta span:last-child{font-family:var(--fm);font-size:var(--fs-body);color:var(--body);line-height:1.6}
@@ -758,6 +765,22 @@ section p:not(.links) a:focus-visible,.icons i a:focus-visible{
    a figure. White, matching .demo-title — the grey is for captions that sit
    under a still, and reads as secondary next to a live control. */
 .demo .sub--live{color:#fff}
+/* Folder tabs — same construction as the Design System tokens: the selected
+   tab joins the surface below and covers its top edge. */
+.eb-fold{--surface-tab:#0A0A10;--ds-line:rgba(255,255,255,.34);--ds-line-dim:rgba(255,255,255,.15)}
+.eb-tabs{display:flex;gap:6px;position:relative;z-index:1}
+.eb-tabs button{appearance:none;cursor:pointer;position:relative;font-family:var(--fm);font-size:var(--fs-micro);
+  letter-spacing:.04em;text-transform:uppercase;color:#a6a6b0;background:var(--surface-tab);
+  border:1px solid var(--ds-line-dim);border-bottom:1px solid var(--ds-line);border-radius:11px 11px 0 0;
+  padding:10px 16px 10px;transition:border-color .2s ease,color .2s ease}
+.eb-tabs button:hover{border-color:rgba(255,255,255,.32)}
+.eb-tabs button[aria-selected="true"]{color:#fff;border-color:var(--ds-line);z-index:3;border-bottom:0;padding-bottom:11px}
+.eb-tabs button:focus-visible{outline:2px solid #f2f0ec;outline-offset:2px}
+.eb-body{position:relative;z-index:0;margin-top:-1px;padding:32px 16px;border:1px solid var(--ds-line);
+  border-radius:0 12px 12px 12px;background:var(--surface-tab)}
+.eb-stage{display:grid}
+.eb-stage > img,.eb-stage > video{grid-area:1/1;width:100%;transition:opacity .25s ease}
+.eb-stage > [aria-hidden="true"]{opacity:0;pointer-events:none}
 
 /* ---- recreated: the beats segmented control ---- */
 /* DurationOption.label(isSelected:) returns "1 Beat" / "4 Beats" when chosen and
@@ -1738,7 +1761,7 @@ body{overflow-wrap:break-word}
     <a href="#decisions"><span class="n">04</span>Visuals</a>
     <a href="#changed"><span class="n">05</span>Coding Agents</a>
     <a href="#results"><span class="n">06</span>Testing</a>
-    <a href="#impact"><span class="n">07</span>Launch</a>
+    <a href="#impact"><span class="n">07</span>Outcome</a>
   </nav>
   <div class="prog" id="prog">
     <span>READ</span>
@@ -1753,13 +1776,13 @@ body{overflow-wrap:break-word}
 <header class="rv">
   <p class="lab">Case study</p>
   <h1>Building Mixr, a DJ app</h1>
-  <p class="lede" style="margin-top:20px">DJ software can be intimidating. Mixr makes remixing easy by using familiar patterns from video editing apps. <br/>
-    Building the app was an experiment in designing by building: to see if I could close the design and engineering gap by designing as I go.</p>
+  <p class="lede" style="margin-top:20px">DJ software can be intimidating. Mixr makes remixing easy by using familiar patterns from video editing apps.<br/>
+    I measured success with one question: are beginners happy with the remix they made? After testing with 6 beginners and iterating, satisfied testers went from 3/6 to 6/6.</p>
   <div class="meta">
     <div><span>Role</span><span>Solo designer &amp; engineer</span></div>
     <div><span>Timeline</span><span>32 days</span></div>
     <div><span>Built with</span><span>SwiftUI, Claude Code,<br>Cursor</span></div>
-    <div><span>Status</span><span>Shipped</span></div>
+    <div><span>Status</span><span>Live on App Store</span></div>
   </div>
   <p class="links links--head">
     <a href="https://apps.apple.com/us/app/mixr-dj-app/id6803221941" target="_blank" rel="noreferrer"><i class="ico">🔗</i><span class="lbl">App Store<span class="nav-rule" aria-hidden="true"></span></span></a>
@@ -1788,84 +1811,117 @@ body{overflow-wrap:break-word}
     <h2>DJing shouldn&rsquo;t require you being a DJ.</h2></div>
 
   <div class="stack rv d1">
-    <p>I wanted to learn to DJ, but I never learned music theory, played an instrument, or remixed a song. I <em>did</em> know how to code, and I had coding agents to help. I figured I wasn&rsquo;t the only one who loved music but found DJ software intimidating, so I started building an app for people like me.</p>
+    <h3>My constraints: one person, one month, new to DJing and to Swift.</h3>
+    <p>I wanted to learn to DJ, but I never learned music theory, played an instrument, or remixed a song. I <em>did</em> know how to code.</p>
+    <p>I figured I wasn&rsquo;t the only music lover intimidated by DJ software, so I started building an app for people like me. With coding agents, I knew I could build it.</p>
   </div>
 
   <div class="flag rv d2">
-    <h3>The Question I Was Really Asking</h3>
-    <p>Can coding agents help me design and build software for something I know nothing about?</p>
+    <h3>The Question I Was Asking</h3>
+    <p>Can beginners use a DJ app to make a remix they&rsquo;re happy with?</p>
   </div>
 </section>
 
 <!-- 02 -->
 <section id="insight">
   <div class="sechead rv"><p class="lab">02 &mdash; Ideation</p>
-    <h2>Choosing the right references.</h2></div>
+    <h2>Beginners know video editors better than DJ software, so I started there.</h2></div>
 
   <div class="stack rv d2">
-    <h3>More people have used video editors than DJ software.</h3>
-    <p>I wanted to give beginners a familiar place to start. The reference was video editors like CapCut, Final Cut Pro, Premiere Pro, and GarageBand.</p>
-    <p>These products share a familiar interaction model: import media, arrange clips on a timeline, edit them directly, preview, and undo.</p>
+    <h3>Borrowing patterns people already know.</h3>
+    <p>I looked at video editors like CapCut, Final Cut Pro, and Premiere Pro. Plus GarageBand for music. They all work the same way: import media, arrange clips on a timeline, edit them directly, preview, and undo.</p>
   </div>
 
   <figure class="lin rv d2" aria-label="Three references and what each one contributed">
     <div>
       <h4>CapCut</h4>
       <span class="gave">Set the benchmark</span>
-      <p>&ldquo;As simple as CapCut&rdquo; was in the first prompt. It gave me actions like split, duplicate, and delete that I needed to incorporate into timeline editing.</p>
+      <p>&ldquo;As simple as CapCut&rdquo; was in my first prompt. It showed me the actions timeline editing needs, like split, duplicate, and delete.</p>
     </div>
     <div>
       <h4>Premiere Pro</h4>
       <span class="gave">Shaped the intuition</span>
-      <p>With a background in video editing, this was the editor I knew best. Drag-and-drop and the SFX (sound effects) library were all inspired by Premiere Pro.</p>
+      <p>I have a background in video editing, and this is the editor I know best. It inspired drag-and-drop and, later, the sound effects menu.</p>
     </div>
     <div>
       <h4>GarageBand</h4>
       <span class="gave">Gave the unit</span>
-      <p>Taught me to use the music&rsquo;s unit rather than the clock&rsquo;s. Transitions are measured in beats rather than seconds so timing aligns with tempo.</p>
+      <p>It taught me to measure in beats, not seconds. Transitions are set in beats, so their timing matches the song&rsquo;s tempo.</p>
     </div>
   </figure>
 
 
   <div class="dec rv d1">
-    <h3>Asking AI for a starting point.</h3>
-    <p>I started by asking ChatGPT for mocks. I find it has the best image generation capabilities and doesn&rsquo;t return UI that looks AI-generated.</p>
+    <h3>AI gave me a starting point. I decided what to keep.</h3>
+    <p>I started by asking ChatGPT for mocks, then decided what worked and what didn&rsquo;t.</p>
   </div>
 
   <figure class="rv d2">
     <img src="art/origin-mock.webp" alt="The first ChatGPT mock of Mixr: a dark editor with a song list down the left, five colored waveform lanes on a timeline, solo and mute buttons down the right, an Effects panel along the bottom holding Reverb, Echo, Bass Boost, Pitch Up, Flanger and Chorus, and a purple AI Suggestions button floating in the bottom right corner." loading="lazy">
-    <figcaption>Day 1. Everything below is a downstream of this image.</figcaption>
+    <figcaption>Day 1. The ChatGPT mock I started from.</figcaption>
   </figure>
 
   <div class="stack rv d2">
-    <p>I knew what I wanted to change. &ldquo;AI Suggestions&rdquo; was a floating button and belonged in the effects tray. It should also be called &ldquo;Auto&rdquo; like iPhone photo editing. I had no idea what the &ldquo;Mixr&rdquo; button on the top would do, so it had to go.</p>
-    <p>But the layout was right, and I never looked back. Controls on the sides, timeline in the middle, effects along the bottom. It felt intuitive because it resembled video editing software, not a DJ&rsquo;s.</p>
+    <p><strong>What I kept:</strong> the layout. Controls on the sides, timeline in the middle, effects along the bottom. It felt intuitive because it looked like a video editor, not DJ software.</p>
+    <p><strong>What I changed:</strong> &ldquo;AI Suggestions&rdquo; was a floating button. I moved it into the effects panel and renamed it &ldquo;Auto&rdquo; to match the iPhone Photos app, where Auto sits alongside other edits. I had no idea what the &ldquo;Mixer&rdquo; button at the top was for, so I cut it.</p>
   </div>
 
   <div class="demo rv d2">
-    <p class="sub">The interface, today&rsquo;s build</p>
-    <figure class="device">
-      <video preload="none" data-src="art/build-now.mp4?v=20261119" poster="art/build-now-poster.jpg?v=20261119" autoplay muted loop playsinline
-             aria-label="The Mixr editor in landscape with six songs loaded: STAY, Heat Waves, good 4 u, Cut To The Feeling and more, each in its own colored waveform lane, with solo, mute and volume down the right and the Effects drawer along the bottom."></video>
+    <div class="rowlab">
+      <span class="demo-title">Editor Layout</span>
+    </div>
+    <div class="eb-fold">
+    <div class="eb-tabs" role="tablist" aria-label="Editor layout">
+      <button type="button" role="tab" id="eb-t1" aria-selected="true" aria-controls="eb-p1">Before: AI Suggestions</button>
+      <button type="button" role="tab" id="eb-t2" aria-selected="false" aria-controls="eb-p2" tabindex="-1">After: The final app</button>
+    </div>
+    <div class="eb-body">
+    <figure class="device eb-stage">
+      <img id="eb-p1" role="tabpanel" aria-labelledby="eb-t1" src="art/auto-floating.webp" alt="An early build of Mixr: a floating purple AI Suggestions button covers part of the Bass Boost and Pitch Up effects, and a shortened Mixer button sits at the top." loading="lazy">
+      <video id="eb-p2" role="tabpanel" aria-labelledby="eb-t2" aria-hidden="true" preload="none" data-src="art/build-now.mp4?v=20261119" poster="art/build-now-poster.jpg?v=20261119" autoplay muted loop playsinline
+             aria-label="The Mixr editor in landscape with six songs loaded: STAY, Heat Waves, good 4 u, Cut To The Feeling and more, each in its own colored waveform lane, with solo, mute and volume down the right and the effects panel along the bottom."></video>
     </figure>
-    <p class="foot">Recorded on simulator device. Each waveform gets its own color from the brand palette.</p>
+    </div>
+    </div>
+    <script>
+    (function(){
+      var tabs=[].slice.call(document.querySelectorAll('.eb-tabs [role="tab"]'));
+      function pick(t,focus){
+        tabs.forEach(function(b){
+          var on=b===t, panel=document.getElementById(b.getAttribute('aria-controls'));
+          b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1;
+          if(on) panel.removeAttribute('aria-hidden'); else panel.setAttribute('aria-hidden','true');
+        });
+        var f=document.getElementById('eb-foot'); f.textContent=f.dataset[t.id==='eb-t1'?'before':'after'];
+        if(focus) t.focus();
+      }
+      tabs.forEach(function(b,k){
+        b.addEventListener('click',function(){pick(b)});
+        b.addEventListener('keydown',function(e){
+          if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();pick(tabs[(k+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length],true)}
+        });
+      });
+    })();
+    </script>
+    <p class="foot" id="eb-foot" data-before="Early build based on the ChatGPT mock." data-after="Recorded final app on simulator device.">Early build based on the ChatGPT mock.</p>
   </div>
 </section>
 
 <!-- 03 -->
 <section id="behavior">
   <div class="sechead rv"><p class="lab">03 &mdash; Interaction</p>
-    <h2>Making it feel familiar.</h2></div>
+    <h2>Clips drag, split, and snap like a video editor.</h2></div>
 
   <div class="stack rv d1">
     <h3>Trying not to get sued.</h3>
-    <p>I considered copyright before designing anything. Mixr can&rsquo;t stream from a library like Spotify, so the whole thing is built around import and export. You bring your own songs in and save your remix out.</p>
+    <p>I considered copyright before designing anything. Mixr can&rsquo;t stream from a library like Spotify, so the whole thing is built around import and export. You bring your own songs in and export your remix.</p>
  </div>
 
   <div class="dec rv d2">
     <h3>Clip editing takes effort to feel effortless.</h3>
     <p>Deciding how drag-and-drop behaves took two days and was the hardest design work in the project.</p>
-    <p>I took inspiration from Premiere Pro (thank you, competitive research). When a clip is dropped in the middle, it splits the existing clip and gets sandwiched inside. When it&rsquo;s dropped within 10px of the start or end, it snaps to the edge.</p>
+    <p>One option was to add the clip before or after the existing one and shift everything over. But if you dropped it into the middle of a 3-minute clip, it would always jump to one end. That didn&rsquo;t feel right.</p>
+    <p>So I asked myself: <strong>if someone drops a clip here, what is their intention?</strong> They want it exactly there. A clip dropped in the middle of another splits it and gets sandwiched inside, like in Premiere Pro (thank you, competitive research). If it&rsquo;s dropped within 10px of an edge, they were probably trying to line it up, so it snaps to the edge.</p>
   </div>
 
   <div class="demo rv d2">
@@ -1877,7 +1933,7 @@ body{overflow-wrap:break-word}
       <video preload="none" data-src="art/clip-menu.mp4?v=20261119b" poster="art/clip-menu-poster.jpg?v=20261119b" autoplay muted loop playsinline
              aria-label="A Levitating clip on the Mixr timeline: selected, showing the Split, Speed, Duplicate, Volume and Delete actions, then split in two, one piece turned down with its own volume slider, then duplicated."></video>
     </figure>
-    <p class="foot">Recorded on simulator device.</p>
+    <p class="foot">Recorded final app on simulator device. Volume was added after testing.</p>
   </div>
 
   <div class="demo rv d2">
@@ -1909,9 +1965,76 @@ body{overflow-wrap:break-word}
 <!-- 04 -->
 <section id="decisions">
   <div class="sechead rv"><p class="lab">04 &mdash; Visuals</p>
-    <h2>Subtle nuances elevated the design.</h2></div>
+    <h2>Color shows which controls go together.</h2></div>
 
   <div class="stack rv d1">
+    <h3>Colors carry across components.</h3>
+    <p>One color per track. The same color follows across the waveform, volume slider, transition settings, and segmented control. This helps users understand the components go together.</p>
+  </div>
+
+  <div class="demo rv d2">
+    <div class="rowlab">
+      <span class="demo-title">Design System</span>
+      <span class="hint">PICK A TOKEN &middot; OR TAB AND PRESS ENTER</span>
+    </div>
+
+    <div class="dsys" id="ds" style="--c:#FF5FA2;--peak:#FF7FB8">
+      <div class="dsys-swatches">
+        <div class="dsys-sw" style="--s:#7231DD">
+          <i></i><b><span class="rep">#</span>7231DD</b><em>Logo<span class="rep"> color</span></em>
+        </div>
+        <button type="button" role="tab" class="dsys-sw dsys-sw--tab" aria-selected="true"
+                data-c="#FF5FA2" data-peak="#FF7FB8" style="--s:#FF5FA2">
+          <i></i><b><span class="rep">#</span>FF5FA2</b><em><span class="rep">Track </span>#1</em>
+        </button>
+        <button type="button" role="tab" class="dsys-sw dsys-sw--tab" aria-selected="false"
+                data-c="#9873EB" data-peak="#C084FC" style="--s:#9873EB">
+          <i></i><b><span class="rep">#</span>9873EB</b><em><span class="rep">Track </span>#2</em>
+        </button>
+        <button type="button" role="tab" class="dsys-sw dsys-sw--tab" aria-selected="false"
+                data-c="#EF4444" data-peak="#F87171" style="--s:#EF4444">
+          <i></i><b><span class="rep">#</span>EF4444</b><em><span class="rep">Track </span>#3</em>
+        </button>
+        <button type="button" role="tab" class="dsys-sw dsys-sw--tab" aria-selected="false"
+                data-c="#EAB308" data-peak="#FACC15" style="--s:#EAB308">
+          <i></i><b><span class="rep">#</span>EAB308</b><em><span class="rep">Track </span>#4</em>
+        </button>
+        <button type="button" role="tab" class="dsys-sw dsys-sw--tab" aria-selected="false"
+                data-c="#0EA5E9" data-peak="#38BDF8" style="--s:#0EA5E9">
+          <i></i><b><span class="rep">#</span>0EA5E9</b><em><span class="rep">Track </span>#5</em>
+        </button>
+        <div class="dsys-sw" style="--s:#C9B9F4">
+          <i></i><b><span class="rep">#</span>C9B9F4</b><em>SFX<span class="rep"> color</span></em>
+        </div>
+      </div>
+
+      <div class="dsys-body">
+        <div class="dsys-wave">
+          <span class="wave" id="ds-wave"></span>
+        </div>
+        <div class="dsys-side">
+          <div class="seg" id="seg" role="tablist" aria-label="Transition duration in beats">
+            <i class="seg-pill" aria-hidden="true"></i>
+            <button type="button" role="tab" aria-selected="false" data-n="1">1</button>
+            <button type="button" role="tab" aria-selected="false" data-n="2">2</button>
+            <button type="button" role="tab" aria-selected="true" data-n="4">4</button>
+            <button type="button" role="tab" aria-selected="false" data-n="8">8</button>
+          </div>
+          <div class="vol" id="vol">
+            <div class="vol-track" id="vol-track" role="slider" tabindex="0"
+                 aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72">
+              <i class="vol-fill"></i><i class="vol-thumb"></i>
+            </div>
+          </div>
+        </div>
+        <p class="dsys-legend">Waveform, Transition duration control, Volume slider</p>
+      </div>
+    </div>
+
+    <p class="foot"><b>Tip:</b> Create a design system before anything else. Tokenize colors to reference them easily throughout building.</p>
+  </div>
+
+  <div class="stack dec rv d1">
     <h3>Tiny imperfections make the glass feel alive.</h3>
     <p>I varied bubble placement in the effects cards and let glow reflections spill onto neighboring cards. These subtle differences let the glass breathe and feel alive.</p>
    
@@ -2001,7 +2124,7 @@ body{overflow-wrap:break-word}
         <span class="ec-marble" aria-hidden="true"></span>
       </button>
     </div>
-    <p class="foot">Rebuilt in CSS from <code>EffectCard.swift</code>. Auto has stronger colors to recommend it as a starting point.</p>
+    <p class="foot">Rebuilt in CSS from <code>EffectCard.swift</code>.<br><b>Tip:</b> Use color as a nudge. Auto has stronger colors to recommend it as a starting point.</p>
   </div>
 
   <div class="stack dec rv d1">
@@ -2015,7 +2138,7 @@ body{overflow-wrap:break-word}
       <video preload="none" data-src="art/effect-tray.mp4?v=20261119" poster="art/effect-tray-poster.jpg?v=20261119" autoplay muted loop playsinline
              aria-label="Clip-level effects in Mixr: a Levitating clip is selected, Reverb is raised to 70 with its Small Room, Hall and Ambient presets, then Echo, then the tray scrolls and Flanger is raised. Each card shows its level in a ring."></video>
     </figure>
-    <p class="foot">Recorded on simulator device.</p>
+    <p class="foot">Recorded final app on simulator device.</p>
   </div>
 
   <div class="demo rv d2">
@@ -2098,81 +2221,19 @@ body{overflow-wrap:break-word}
     </div>
   </div>
 
-  <div class="stack dec rv d1">
-    <h3>Colors carry across components.</h3>
-    <p>One color per track. The same color follows across the waveform, volume slider, transition settings, and segmented control. This helps users understand the components go together.</p>
-  </div>
-
-  <div class="demo rv d2">
-    <div class="rowlab">
-      <span class="demo-title">Design System</span>
-      <span class="hint">PICK A TOKEN &middot; OR TAB AND PRESS ENTER</span>
-    </div>
-
-    <div class="dsys" id="ds" style="--c:#FF5FA2;--peak:#FF7FB8">
-      <div class="dsys-swatches">
-        <div class="dsys-sw" style="--s:#7231DD">
-          <i></i><b><span class="rep">#</span>7231DD</b><em>Logo<span class="rep"> color</span></em>
-        </div>
-        <button type="button" role="tab" class="dsys-sw dsys-sw--tab" aria-selected="true"
-                data-c="#FF5FA2" data-peak="#FF7FB8" style="--s:#FF5FA2">
-          <i></i><b><span class="rep">#</span>FF5FA2</b><em><span class="rep">Track </span>#1</em>
-        </button>
-        <button type="button" role="tab" class="dsys-sw dsys-sw--tab" aria-selected="false"
-                data-c="#9873EB" data-peak="#C084FC" style="--s:#9873EB">
-          <i></i><b><span class="rep">#</span>9873EB</b><em><span class="rep">Track </span>#2</em>
-        </button>
-        <button type="button" role="tab" class="dsys-sw dsys-sw--tab" aria-selected="false"
-                data-c="#EF4444" data-peak="#F87171" style="--s:#EF4444">
-          <i></i><b><span class="rep">#</span>EF4444</b><em><span class="rep">Track </span>#3</em>
-        </button>
-        <button type="button" role="tab" class="dsys-sw dsys-sw--tab" aria-selected="false"
-                data-c="#EAB308" data-peak="#FACC15" style="--s:#EAB308">
-          <i></i><b><span class="rep">#</span>EAB308</b><em><span class="rep">Track </span>#4</em>
-        </button>
-        <button type="button" role="tab" class="dsys-sw dsys-sw--tab" aria-selected="false"
-                data-c="#0EA5E9" data-peak="#38BDF8" style="--s:#0EA5E9">
-          <i></i><b><span class="rep">#</span>0EA5E9</b><em><span class="rep">Track </span>#5</em>
-        </button>
-        <div class="dsys-sw" style="--s:#C9B9F4">
-          <i></i><b><span class="rep">#</span>C9B9F4</b><em>SFX<span class="rep"> color</span></em>
-        </div>
-      </div>
-
-      <div class="dsys-body">
-        <div class="dsys-wave">
-          <span class="wave" id="ds-wave"></span>
-        </div>
-        <div class="dsys-side">
-          <div class="seg" id="seg" role="tablist" aria-label="Transition duration in beats">
-            <i class="seg-pill" aria-hidden="true"></i>
-            <button type="button" role="tab" aria-selected="false" data-n="1">1</button>
-            <button type="button" role="tab" aria-selected="false" data-n="2">2</button>
-            <button type="button" role="tab" aria-selected="true" data-n="4">4</button>
-            <button type="button" role="tab" aria-selected="false" data-n="8">8</button>
-          </div>
-          <div class="vol" id="vol">
-            <div class="vol-track" id="vol-track" role="slider" tabindex="0"
-                 aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72">
-              <i class="vol-fill"></i><i class="vol-thumb"></i>
-            </div>
-          </div>
-        </div>
-        <p class="dsys-legend">Waveform, Transition duration control, Volume slider</p>
-      </div>
-    </div>
-
-    <p class="foot"><b>Tip:</b> Create a design system before anything else. Tokenize colors to reference them easily throughout building.</p>
-  </div>
 
 </section>
 
 <!-- 05 -->
 <section id="changed">
   <div class="sechead rv"><p class="lab">05 &mdash; Coding Agents</p>
-    <h2>How I worked with coding agents.</h2></div>
+    <h2>How I built the first version alone in one month.</h2></div>
 
-  <div class="dec dec--lead rv d1">
+  <div class="stack rv d1">
+    <p>Building Mixr was an experiment in designing by building. Could coding agents help me close the gap between design and engineering, for something I knew nothing about?</p>
+  </div>
+
+  <div class="dec rv d1">
     <h3>I used Plan Mode religiously.</h3>
     <p>For big tasks, I used Plan Mode. No code changes until I reviewed and approved the plan. I used this heavily for my last two phases: responsive layout and accessibility testing. Auditing stopped agents from undoing previous work and changing components I already finalized.</p>
   </div>
@@ -2180,13 +2241,13 @@ body{overflow-wrap:break-word}
   <div class="devices rv d2">
     <figure>
       <div class="device">
-        <img src="art/responsive-ipad.webp" alt="Mixr on iPad: six colored waveform lanes across the timeline, the track list down the left with artwork and BPM, solo, mute and volume down the right, and the Effects drawer along the bottom." loading="lazy">
+        <img src="art/responsive-ipad.webp" alt="Mixr on iPad: six colored waveform lanes across the timeline, the track list down the left with artwork and BPM, solo, mute and volume down the right, and the effects panel along the bottom." loading="lazy">
       </div>
       <figcaption>iPad</figcaption>
     </figure>
     <figure>
       <div class="device device--mac">
-        <img src="art/responsive-mac.webp" alt="Mixr on Mac: the same six lanes in a narrower window, with the track list, controls column and Effects drawer all still in place." loading="lazy">
+        <img src="art/responsive-mac.webp" alt="Mixr on Mac: the same six lanes in a narrower window, with the track list, controls column and effects panel all still in place." loading="lazy">
       </div>
       <figcaption>Mac laptop</figcaption>
     </figure>
@@ -2194,38 +2255,46 @@ body{overflow-wrap:break-word}
 
   <div class="dec rv d1">
     <h3>One focus per agent.</h3>
-    <p>I started a new chat for each major component like effects cards, drag-and-drop, SFX, etc. Each agent had less to remember. It stayed focused and learned that component’s behavior in depth.</p>
+    <p>I started a new chat for each major component like effects cards, drag-and-drop, transitions, etc. Each agent had less to remember. It stayed focused and learned that component’s behavior in depth.</p>
   </div>
 
   <div class="dec rv d1">
     <h3>Skills and lint rules.</h3>
     <p>An agent is a jack of all trades, master of none. Unless you use skills. Skills train agents to become experts at certain tasks. I used skills for SwiftUI and motion. I created a custom skill for Auto remixing so my agent has a DJ brain.</p>
-    <p>Lint rules are gates the agent must always pass. Everytime I corrected an agent or intervened its output, I turned it into a lint rule so it never made the same mistake again.</p>
+    <p>Lint rules are gates the agent must always pass. Every time I corrected an agent or intervened in its output, I turned it into a lint rule so it never made the same mistake again.</p>
   </div>
 </section>
 
 <!-- 06 -->
 <section id="results">
   <div class="sechead rv"><p class="lab">06 &mdash; Testing</p>
-    <h2>Every beta tester was satisfied by the final round.</h2></div>
+    <h2>Half weren&rsquo;t happy with their remix, so I asked why.</h2></div>
 
-  <figure class="findings rv d1">
-    <ul class="stats">
-      <li><b>3/6</b><span>testers<br>satisfied</span></li>
-      <li class="stats-arrow" aria-hidden="true"><b>&rarr;</b></li>
-      <li><b>6/6</b><span>testers<br>satisfied</span></li>
-    </ul>
-  </figure>
-
-  <div class="stack rv d2">
-    <p>I ran a beta test with six beginners: friends, family, and volunteers from X. In the first round, only 3 of 6 were satisfied with their remix. Based on feedback, I made three changes. I expanded the sound effects library 4x, added clip-level volume in the clip toolbar, and recalibrated the effects so even low levels were noticeable.</p>
-    <p>In the final round, all 6 were satisfied.</p>
-    <p>I learned to test for satisfaction, not just completion. Finding where testers got stuck showed whether they could finish a remix, but I also cared whether they were happy with it. So I asked which features they wanted and built them.</p>
+  <div class="stack rv d1">
+    <p>I ran a beta test with 6 beginners: friends, family, and volunteers from X. I asked each of them to make a remix, then asked if it was to their liking. Only 3/6 said yes, so I asked the other 3 what made their remix miss the mark. Their answers led to 3 changes.</p>
   </div>
+
+  <figure class="lin rv d2" aria-label="Three problems from testing and the change each one led to">
+    <div>
+      <h4>A dedicated sound effects library</h4>
+      <span class="gave">Testers said</span>
+      <p>They wanted a built-in sound effects library to add funk to their remixes. I gave sound effects their own &ldquo;SFX&rdquo; menu, with risers, sweeps, and crashes.</p>
+    </div>
+    <div>
+      <h4>Volume for every clip</h4>
+      <span class="gave">Testers said</span>
+      <p>When two songs overlapped, they competed at full volume. Testers wanted one song to lead while the other played background. I gave each clip its own volume slider.</p>
+    </div>
+    <div>
+      <h4>Effects audible at any level</h4>
+      <span class="gave">I noticed</span>
+      <p>Everyone turned the effect sliders up super high, because low settings were barely noticeable. I recalibrated them so even low levels can be heard.</p>
+    </div>
+  </figure>
 
   <div class="demo rv d2">
     <div class="rowlab">
-      <span class="demo-title">Beta Testing</span>
+      <span class="demo-title">Clip Toolbar</span>
     </div>
     <div class="tb-demo">
       <div class="tb-col">
@@ -2249,16 +2318,32 @@ body{overflow-wrap:break-word}
       <video preload="none" data-src="art/sfx-menu.mp4?v=20261119" poster="art/sfx-menu-poster.jpg?v=20261119" autoplay muted loop playsinline
              aria-label="The Mixr sound effects menu: a grid of effects like Riser, Sweep Up and Snare Build, swiped to a second page, then Bass Drop tapped and added to the timeline as its own Sound Effects track."></video>
     </figure>
-    <p class="foot">Recorded on simulator device.</p>
+    <p class="foot">Recorded final app on simulator device.</p>
+  </div>
+
+  <div class="dec rv d1">
+    <h3>The same 6 people tried again. All 6 were satisfied.</h3>
+  </div>
+
+  <figure class="findings rv d1">
+    <ul class="stats">
+      <li><b>3/6</b><span>testers<br>satisfied</span></li>
+      <li class="stats-arrow" aria-hidden="true"><b>&rarr;</b></li>
+      <li><b>6/6</b><span>testers<br>satisfied</span></li>
+    </ul>
+  </figure>
+
+  <div class="stack rv d2">
+    <p>I learned to test for satisfaction, not just completion. Seeing whether testers could finish a remix told me if the app worked. Asking if they were happy with it told me if it was good.</p>
   </div>
 </section>
 
 <!-- 07 -->
 <section id="impact">
-  <div class="sechead rv"><p class="lab">07 &mdash; Launch</p>
-    <h2>Shipped to App Store.</h2></div>
+  <div class="sechead rv"><p class="lab">07 &mdash; Outcome</p>
+    <h2>All 6 testers satisfied, and live on the App Store.</h2></div>
   <div class="stack rv d2">
-    <p>Mixr is now live on the App Store! You can check it out <a href="https://apps.apple.com/us/app/mixr-dj-app/id6803221941" target="_blank" rel="noreferrer">here</a>. Try it and tell me what you think!</p>
+    <p>Satisfied testers went from 3/6 to 6/6 after my improvements, and Mixr is live on the App Store! You can check it out <a href="https://apps.apple.com/us/app/mixr-dj-app/id6803221941" target="_blank" rel="noreferrer">here</a>. Try it and tell me what you think!</p>
   </div>
 
   <div class="ship-head ship-head--after">
@@ -2269,7 +2354,7 @@ body{overflow-wrap:break-word}
   </div>
 
   <div class="flag rv d2">
-    <p>The intimidating part of learning a new skill is the interface scaring you away. That's what designers are for! Building Mixr taught me anyone can build an app. So get on a coding agent and make something that excites you!</p>
+    <p>The intimidating part of learning a new skill is the interface scaring you away. That's what designers are for! Building Mixr taught me design matters most when coding agents make engineering more accessible. So get on a coding agent and make something that excites you!</p>
     <p class="links">
       <a href="https://www.figma.com/design/cwC7rfRS2OmyFcQqZWXyfE/Mixr-Notes?node-id=0-1" target="_blank" rel="noreferrer"><i class="ico">🔗</i><span class="lbl">Figma Notes<span class="nav-rule" aria-hidden="true"></span></span></a>
       <span class="sep" aria-hidden="true">|</span>
@@ -2277,7 +2362,7 @@ body{overflow-wrap:break-word}
         <button type="button" class="ff" id="ff" aria-expanded="false" aria-controls="ff-tip">
           <i class="ico">🎉</i><span class="lbl">Fun Fact<span class="nav-rule" aria-hidden="true"></span></span>
         </button>
-        <span class="ff-tip wt-tip" id="ff-tip" role="tooltip">This is also my first time coding in Swift! Coding agents are just <em>that</em> cool.</span>
+        <span class="ff-tip wt-tip" id="ff-tip" role="tooltip">I added an easter egg where the app turns rainbow and goes into &ldquo;Party Mode&rdquo; when you tap the logo!</span>
       </span>
     </p>
   </div>
