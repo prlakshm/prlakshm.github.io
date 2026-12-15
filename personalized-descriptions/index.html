@@ -13,14 +13,14 @@
 <meta property="og:site_name" content="Pranavi Ram">
 <meta property="og:title" content="HBO Max Personalized Descriptions — Pranavi Ram">
 <meta property="og:description" content="Personalized descriptions for HBO Max. AI agents that write a reason to watch for each viewer. A case study by Pranavi Ram.">
-<meta property="og:image" content="https://pranaviram.com/social/portfolio-landing-v5.png">
+<meta property="og:image" content="https://pranaviram.com/social/portfolio-landing-v6.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Pranavi Ram’s portfolio landing page with three collected stars.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="HBO Max Personalized Descriptions — Pranavi Ram">
 <meta name="twitter:description" content="Personalized descriptions for HBO Max. AI agents that write a reason to watch for each viewer. A case study by Pranavi Ram.">
-<meta name="twitter:image" content="https://pranaviram.com/social/portfolio-landing-v5.png">
+<meta name="twitter:image" content="https://pranaviram.com/social/portfolio-landing-v6.png">
 <meta name="twitter:image:alt" content="Pranavi Ram’s portfolio landing page with three collected stars.">
 <link rel="icon" type="image/svg+xml" href="/icons/frame-favicon.svg?v=gold-frame-2">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/frame-favicon-32.png?v=gold-frame-2">
@@ -96,6 +96,11 @@
 /* browsers give <code> its own size; hold it on the scale */
 code{font-family:var(--fm);font-size:var(--fs-body)}
 html{scroll-behavior:smooth}
+/* The root clips too. Then body's own overflow-x:clip stays on body instead of
+   passing up to the window, so the paper wash is cut at the page edge and a
+   phone has no extra width to zoom out to or pan into. clip, with hidden as
+   the fallback, leaves nothing a scroll container, so sticky still works. */
+html{overflow-x:hidden;overflow-x:clip}
 /* The decorative ::before below uses negative insets (down to -67.2px) so its
    panel bleeds past its parent. On .wt-nav-inner that spills off the right of the
    page and adds a horizontal scrollbar. clip, not hidden: hidden would make body a
