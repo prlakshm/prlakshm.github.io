@@ -10,6 +10,16 @@
 
   <!-- Case studies (standalone pages) -->
   <url>
+    <loc>https://pranaviram.com/personalized-descriptions/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://pranaviram.com/figma/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://pranaviram.com/cursor/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
