@@ -271,7 +271,7 @@ function Home() {
 
               <div className="hero-col hero-col--prev">
                 <p className="line">Currently @ village values</p>
-                <p className="line">Prev. hbo max</p>
+                <p className="line">Prev. hbo max, Brown Univ.</p>
               </div>
 
               {/* Desktop: under copy. Stacked: below all text (copy → PREV → tiles). */}

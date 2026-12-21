@@ -677,6 +677,20 @@ figcaption.cap-wide{max-width:calc(var(--measure) + 12px)}
   .jump a.on::before{height:2px;width:70%}
   .prog{display:none}
 }
+/* Tablet (768-900px): the section list sits beside the heading. Push it to the
+   right and run its last item out to the nav's right edge, so "Outcome" ends
+   where the Resume arrow does. The nav's side padding is 3.2vw, the page
+   gutter 5vw: neither clamp bites in this range, so the gap is 1.8vw. */
+@media (min-width:768px) and (max-width:900px){
+  .side{justify-content:space-between;margin-right:calc(1.5px - 1.8vw);column-gap:48px}
+  .side .who{flex-shrink:0}
+  /* Even the air around the strip: 19px moves from below it (main's run-in)
+     to above it, so it sits midway between the nav and "Case study". */
+  .side{padding-top:41px}
+  main{padding-top:24px}
+  .side .jump{margin-left:auto}
+  .side .jump a:last-child{padding-right:0}
+}
 @media (max-width:767px){
   :root{--nav-height:62px}
   /* Phone: no section list. At 900px it becomes a horizontally scrolling strip,
@@ -771,7 +785,7 @@ body{overflow-wrap:break-word}
     <a href="#design"><span class="n">03</span>Design</a>
     <a href="#iteration"><span class="n">04</span>Iteration</a>
     <a href="#results"><span class="n">05</span>Testing</a>
-    <a href="#impact"><span class="n">06</span>Impact</a>
+    <a href="#outcome"><span class="n">06</span>Outcome</a>
   </nav>
   <div class="prog" id="prog">
     <span>READ</span>
@@ -786,8 +800,9 @@ body{overflow-wrap:break-word}
 <header class="rv">
   <p class="lab">Case study</p>
   <h1>Designing AI agents for HBO Max</h1>
-  <p class="lede" style="margin-top:20px">I designed and built the first generation of agents that write personalized content descriptions based on viewers&rsquo; watch history.<br/>
-    I then steered the team from writing for every viewer to writing for 17 audience segments, cutting projected API costs by millions.</p>
+  <p class="lede" style="margin-top:20px">I designed and built the first agents that write personalized content descriptions from viewers&rsquo; watch history.<br/>
+    54% of testers said the descriptions helped them decide whether to watch.<br/>
+    I steered the team from writing for every viewer to writing for 17 audience segments, cutting projected API costs by millions.</p>
   <div class="meta">
     <div><span>Role</span><span>AI Product Design Intern</span></div>
     <div><span>Timeline</span><span>8 weeks</span></div>
@@ -1008,7 +1023,7 @@ body{overflow-wrap:break-word}
     <video src="art/testing-tool.mp4" width="1440" height="900" autoplay muted loop playsinline aria-label="The testing tool: testers fill in their watch history, pick which description they prefer, and rate it."></video>
     <figcaption class="cap-wide">Testers fill in their watch history, pick which descriptions they prefer, and rate them.</figcaption>
   </figure>
-  <div class="sechead rv"><h3>Testers said descriptions helped them decide.</h3></div>
+  <div class="sechead rv"><h3>54% of testers said descriptions helped them decide.</h3></div>
   <figure class="findings rv d1">
     <ul class="stats stats--pair">
       <li><b>2</b><span>blind rounds with 16 viewers</span></li>
@@ -1027,8 +1042,8 @@ body{overflow-wrap:break-word}
   </ul>
 </section>
 
-<section id="impact">
-  <div class="sechead rv"><p class="lab">06 &mdash; Impact</p>
+<section id="outcome">
+  <div class="sechead rv"><p class="lab">06 &mdash; Outcome</p>
     <h2>Segmentation tested just as well and saved us millions in API costs.</h2></div>
   <div class="stack rv d1">
     <p>Blind tests showed that writing for 17 user segments did as well as personalizing for each user. With about 128 million HBO Max users, that meant 17 descriptions per title instead of 128 million, saving the company an estimated millions of dollars in API costs.</p>
@@ -1046,10 +1061,11 @@ body{overflow-wrap:break-word}
   </div>
   <div class="sechead rv"><h3>If I did it again today.</h3></div>
   <div class="stack rv d1">
-    <p>New AI models come out every few months, and each one reads prompts differently. I&rsquo;d now build an evaluation set first: a fixed list of inputs to run on the old and the new model. I&rsquo;d adjust the prompts where results drop and rerun until the new model matches or beats the old one. This would future-proof the system.</p>
+    <p>New AI models come out every few months, and each one reads prompts differently.</p>
+    <p>I&rsquo;d build an evaluation set first: a fixed list of inputs to run on the old and the new model. I&rsquo;d adjust the prompts where results drop and rerun until the new model matches or beats the old one. This would future-proof the system.</p>
   </div>
-  <div class="flag rv d2">
-    <p>My personalized descriptions helped 54% of test users decide whether to watch. I steered the team from 1:1 personalization to segmentation, which cut generation from &asymp;128M descriptions per title to 17, saving an estimated millions in API costs.</p>
+  <div class="flag rv d2"><h3>Reflection</h3>
+    <p>Writing for 17 segments instead of 128M viewers worked just as well. I learned to look for the smallest, lowest-cost version we can ship that still gets great results.</p>
     <p class="links" style="margin-top:14px">
       <a href="https://figmashort.link/EYCMRw" target="_blank" rel="noreferrer"><i class="ico">🔗</i><span class="lbl">Figma Slides<span class="nav-rule" aria-hidden="true"></span></span></a>
       <span class="sep" aria-hidden="true">|</span>
