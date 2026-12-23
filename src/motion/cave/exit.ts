@@ -1,5 +1,5 @@
 import {
-  CAVE_KEY, CLOCK, EASE, PAPER, buildHole, buildLid, fallFor, fallFrames, farCorner, holeRadius, isThin, makeShape, releaseAt,
+  CAVE_KEY, CLOCK, EASE, PAPER, buildCrack, buildHole, buildLid, fallFor, fallFrames, farCorner, holeRadius, isThin, makeShape, releaseAt,
   type CaveHandoff, type Pt,
   PACE, markRunning, mode, outAt, tilts, watchFrames,
 } from "./shape.js";
@@ -26,6 +26,20 @@ import { begin as beginTest } from "./test.js";
 
 type VT = { ready: Promise<void>; finished: Promise<void>; updateCallbackDone: Promise<void>; skipTransition(): void };
 type Piece = { el: HTMLElement | SVGElement; rect: DOMRect; text: boolean; was: { name: string; vis: string; display: string; op: string; opP: string } };
+
+/* How tall the window will be when Everything opens. A phone's toolbars tuck
+   away as a page is scrolled and are back on a page just opened, so the
+   bagel's hole is looked up for that height (the small viewport), not for
+   the taller one showing now. */
+function nextHeight(now: number) {
+  if (window.matchMedia("(pointer: fine)").matches) return now;
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
+  document.body.appendChild(probe);
+  const small = probe.offsetHeight;
+  probe.remove();
+  return small > now * 0.6 && small < now ? small : now;
+}
 
 const SKIP = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "LINK", "META", "HEAD", "BR", "WBR", "TITLE"]);
 const MEDIA = new Set(["IMG", "VIDEO", "CANVAS", "SVG", "PICTURE", "IFRAME", "OBJECT", "EMBED"]);
@@ -57,8 +71,16 @@ const inlineLevel = (el: Element) => getComputedStyle(el).display.startsWith("in
      - anything that paints its own box and is no bigger than half the window
        (a card with all it holds).
    A bigger painted box that is mostly on screen is taken too, as a plate
-   under its own pieces. Only what is on screen counts. */
-function collect(): Piece[] {
+   under its own pieces. Only what is on screen counts.
+   The floor is never a piece. A plate that fills the window, or any plate
+   lying over the hole, is the ground the hole breaks open in: lifted out, its
+   picture sat over the real hole and every crack, showing only a bite of it,
+   then shrank away with that bite as it fell, so the hole seemed to start
+   small and bare and be swapped for the real one. (The page's own wrapper
+   became such a plate once Home got short enough to be mostly on screen,
+   2026-12-23.) It stays where it is and washes out to the cool white.
+   `hole`: the hole's middle and its rim's reach, in window pixels. */
+function collect(hole?: { x: number; y: number; r: number }): Piece[] {
   const vw = window.innerWidth, vh = window.innerHeight, A = vw * vh;
   const out: Piece[] = [];
   const add = (el: Element, rect: DOMRect, text: boolean) => {
@@ -68,6 +90,9 @@ function collect(): Piece[] {
   const walk = (el: Element) => {
     const tag = el.tagName.toUpperCase();
     if (SKIP.has(tag) || el.classList.contains("cave-layer") || el.id === "gx-cave-test") return;
+    // the nav's frosted strip is not a thing: lifted out, it fell across the
+    // page as a pale sheet. It stays behind and washes out with the ground.
+    if (el.classList.contains("wt-nav-glass")) return;
     const cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.03) return;
     const kids = Array.from(el.children);
@@ -97,7 +122,8 @@ function collect(): Piece[] {
       const area = r.width * r.height;
       if (area <= A * 0.5) return add(el, r, false);
       const onScreen = (Math.min(r.right, vw) - Math.max(r.left, 0)) * (Math.min(r.bottom, vh) - Math.max(r.top, 0));
-      if (onScreen / area >= 0.6) add(el, r, false);
+      const overHole = !!hole && Math.hypot(Math.max(r.left - hole.x, 0, hole.x - r.right), Math.max(r.top - hole.y, 0, hole.y - r.bottom)) < hole.r;
+      if (!overHole && onScreen < A * 0.8 && onScreen / area >= 0.6) add(el, r, false);
     }
     kids.forEach(walk);
   };
@@ -205,7 +231,7 @@ export async function caveOut(url: string): Promise<void> {
   let hole = { x: w * 0.46, y: h * 0.53 };
   try {
     const target = await import("./target.js");
-    hole = target.holeAt(w, h, navBottom);
+    hole = target.holeAt(w, nextHeight(h), navBottom);
     fetchAhead(url, target.picturesInOrder());
   } catch {
     /* the rough middle will do: Everything slides the hole onto the bagel */
@@ -227,7 +253,7 @@ export async function caveOut(url: string): Promise<void> {
 
   styleOnce();
   // (a lighter load where the pictures are costlier: phones draw at 3x)
-  let pieces = collect();
+  let pieces = collect({ x: hx, y: hy, r: rimMax });
   if (mode() !== "deep" && pieces.length > 70) {
     const keep = new Set([...pieces].sort((a, b) => b.rect.width * b.rect.height - a.rect.width * a.rect.height).slice(0, 70));
     pieces = pieces.filter((p) => keep.has(p));
@@ -247,6 +273,28 @@ export async function caveOut(url: string): Promise<void> {
   at.style.cssText = `position:absolute;left:${hx.toFixed(1)}px;top:${hy.toFixed(1)}px;width:0;height:0`;
   const built = buildHole(shape);
   at.appendChild(built.svg);
+  /* The hole again, cracks and all, above the falling pieces and under the
+     shards. The cracks run across the page, whatever lies on it (under the
+     pieces, the ones beneath a poster were hidden until it fell, then simply
+     there, never seen snapping out of the rim), and the hole is never
+     covered: a piece goes out of sight at its edge. (With only the cracks up
+     here, a poster sliding in covered the spikes they start from, and they
+     hung over it, cut off from the hole.)
+     Each part is an element that never changes, and it is its picture that
+     is moved, as the shards are. (One element whose cracks grew inside it
+     stayed blank in WebKit: the picture was not redrawn.) The hole
+     underneath is drawn as well, exactly behind: it is what the next page is
+     handed. */
+  const topHole = buildHole(shape);
+  topHole.lines.remove();
+  topHole.svg.style.setProperty("view-transition-name", "cave-top");
+  at.appendChild(topHole.svg);
+  const topCracks = shape.cracks.map((c, k) => {
+    const made = buildCrack(c);
+    made.svg.style.setProperty("view-transition-name", `cave-crack-${k}`);
+    at.appendChild(made.svg);
+    return { ...made, at: c.at };
+  });
   const lids = shape.lids.map((lid, k) => {
     const el = buildLid(shape, lid);
     el.style.setProperty("view-transition-name", `cave-lid-${k}`);
@@ -254,9 +302,6 @@ export async function caveOut(url: string): Promise<void> {
     return el;
   });
   layer.append(ground, at);
-
-  // Everything's document, fetched while the page falls, so the cut is short
-  fetch(url, { priority: "low" } as RequestInit).catch(() => {});
 
   // nothing scrolls while the page is in pieces; a second press (or Escape)
   // means "just take me there": the rest is skipped
@@ -311,6 +356,8 @@ export async function caveOut(url: string): Promise<void> {
     endTest();
     judged();
     lids.forEach((l) => l.remove());
+    topHole.svg.remove();
+    topCracks.forEach((c) => c.svg.remove());
     const svg =
       `<div style="position:absolute;inset:0;background:${PAPER}"></div>` +
       `<div style="position:absolute;left:${hx.toFixed(1)}px;top:${hy.toFixed(1)}px;width:0;height:0">${built.svg.outerHTML}</div>`;
@@ -343,17 +390,11 @@ export async function caveOut(url: string): Promise<void> {
     const corners: Pt[] = [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom], [cx, cy]];
     const near = Math.hypot(Math.max(r.left - hx, 0, hx - r.right), Math.max(r.top - hy, 0, hy - r.bottom));
     // the page over the hole belongs to the shards: what lies wholly inside
-    // goes with them, and anything reaching over the hole is cut at the rim
+    // goes with them (anything reaching over the hole is under it: see the
+    // copy of the hole above the pieces)
     if (near < rimMax && corners.every((c) => inRim(c[0], c[1]))) {
       onPseudo(old, [{ opacity: 1 }, { opacity: 1, offset: 0.99 }, { opacity: 0 }], { duration: ms(CLOCK.crack) });
       return;
-    }
-    if (near < rimMax) {
-      const cut =
-        `M-200 -200H${(r.width + 200).toFixed(0)}V${(r.height + 200).toFixed(0)}H-200Z M` +
-        rim.map((q) => `${(q[0] - r.left).toFixed(1)} ${(q[1] - r.top).toFixed(1)}`).join("L") + "Z";
-      const clipPath = `path(evenodd, "${cut}")`;
-      onPseudo(old, [{ clipPath }, { clipPath }], { duration: 1, delay: ms(CLOCK.crack), fill: "forwards" });
     }
     // a piece lets go once the collapse has passed all of it (its farthest
     // corner); one that reaches over the hole has nothing under it and goes
@@ -425,6 +466,34 @@ export async function caveOut(url: string): Promise<void> {
         { offset: 1, opacity: 1, transform: "scale(1)" },
       ],
       { duration: ms(total), fill: "backwards" },
+    );
+  });
+  // the copy above the pieces does the same, picture by picture
+  onPseudo(
+    "::view-transition-new(cave-top)",
+    [
+      { offset: 0, opacity: 0, transform: "scale(1)" },
+      { offset: CLOCK.crack / T1, opacity: 0, transform: "scale(1)" },
+      { offset: CLOCK.crack / T1, opacity: 1, transform: "scale(1)" },
+      { offset: CLOCK.thump[0] / T1, opacity: 1, transform: "scale(1)" },
+      { offset: CLOCK.thump[0] / T1, opacity: 1, transform: "scale(1.04)" },
+      { offset: 0.999, opacity: 1, transform: "scale(1.04)" },
+      { offset: 1, opacity: 1, transform: "scale(1)" },
+    ],
+    { duration: ms(T1) },
+  );
+  topCracks.forEach((c, k) => {
+    const total = c.at + 0.15, o = (t: number) => t / total, jump = "steps(1, end)", transformOrigin = c.origin;
+    root.animate(
+      [
+        { offset: 0, opacity: 0, transform: "scale(0.01)", transformOrigin },
+        { offset: o(c.at), opacity: 0, transform: "scale(0.01)", transformOrigin },
+        { offset: o(c.at), opacity: 1, transform: "scale(0.01)", transformOrigin, easing: jump },
+        { offset: o(c.at + 0.05), opacity: 1, transform: "scale(0.4)", transformOrigin, easing: jump },
+        { offset: o(c.at + 0.1), opacity: 1, transform: "scale(0.74)", transformOrigin, easing: jump },
+        { offset: 1, opacity: 1, transform: "scale(1)", transformOrigin },
+      ],
+      { pseudoElement: `::view-transition-new(cave-crack-${k})`, duration: ms(total), fill: "both" },
     );
   });
   // what was not a piece (a page's own tint, a backing) washes to the cool

@@ -106,7 +106,10 @@ export function sprite(fig: HTMLElement, w: number, h: number, k: number, still?
   let src: CanvasImageSource | null = null, sw = 0, sh = 0;
   const img = fig.querySelector("img"), film = fig.querySelector("video");
   if (img && img.complete && img.naturalWidth) [src, sw, sh] = [img, img.naturalWidth, img.naturalHeight];
-  else if (film && film.readyState >= 2 && film.videoWidth) [src, sw, sh] = [film, film.videoWidth, film.videoHeight];
+  // (a film that has loaded but not played has often not painted a frame yet,
+  // and drawing it gives a blank: it flew as a white card. Its poster is that
+  // same first frame, so the film itself is used only once it is running.)
+  else if (film && film.readyState >= 2 && film.videoWidth && (film.currentTime > 0.05 || !still)) [src, sw, sh] = [film, film.videoWidth, film.videoHeight];
   else if (still && still.complete && still.naturalWidth) [src, sw, sh] = [still, still.naturalWidth, still.naturalHeight];
   // (picture false: the paper alone, for a picture that is there but not
   // decoded yet; drawing it now would stop the frame to decode it)
@@ -220,7 +223,7 @@ export function pocket(host: HTMLElement): Pocket | null {
      sprite is made once its picture is ready, a few each frame, nearest
      first; one whose picture is not ready when it is about to fly goes as
      its paper and is drawn again when it is. */
-  let queue: Flyer[] = [], frameNo = 0;
+  let queue: Flyer[] = [], frameNo = 0, before = 0;
   const make = (f: Flyer) => {
     const made = f.lazy?.();
     if (!made) return;
@@ -231,7 +234,11 @@ export function pocket(host: HTMLElement): Pocket | null {
   };
   const prepare = (t: number) => {
     frameNo++;
-    let spare = 3;
+    // three a frame at full speed; where frames come slower, as many more, so
+    // a slow device is not still filling cards in after they have landed
+    const now = performance.now(), gap = before ? now - before : 0;
+    before = now;
+    let spare = Math.min(12, Math.max(3, Math.round(gap / 5.5)));
     for (const f of queue) {
       if (!f.lazy) continue;
       const ready = f.ready ? f.ready() : true;

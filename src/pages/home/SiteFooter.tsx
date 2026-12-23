@@ -1,3 +1,4 @@
+import { earn, getFound } from "../../components/badges/badgeStore.js";
 import ContactIcons from "./ContactIcons.js";
 import PaintingFooter from "./pond/PaintingFooter.js";
 import "./chrome.css";
@@ -6,7 +7,10 @@ import "./chrome.css";
    painting. Home and About render it inside .wt; the static case studies mount
    it on their own (src/static-chrome.tsx), so all of them end the same way.
    `painting` picks the painting (PaintingFooter.tsx): Home ends on the NYC
-   skyline (so do the case studies), About on the water lilies. */
+   skyline (so do the case studies), About on the water lilies.
+   "Gain a footing" is earned here: hover the painting and its gold shines. */
+const footing = (at: { x: number; y: number }) => earn("reimagine", at) || getFound().includes("reimagine");
+
 export default function SiteFooter({ painting }: { painting?: string } = {}) {
   return (
     <>
@@ -21,7 +25,7 @@ export default function SiteFooter({ painting }: { painting?: string } = {}) {
           <ContactIcons className="wt-tiles--foot" />
         </div>
       </footer>
-      <PaintingFooter painting={painting} />
+      <PaintingFooter painting={painting} onShine={footing} />
     </>
   );
 }

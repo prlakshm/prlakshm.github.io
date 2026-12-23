@@ -2,7 +2,7 @@
    it, every piece "dropped" on the canvas (a little turned, a little
    overlapping), never gridded. Related projects sit next to each other going
    round the ring:
-     HBO Max · Mixr · Pinnables · Origami · Textile  (the home page posters)
+     HBO Max · Mixr · Pinnables · Origami · Textile · Surprise Rail  (the posters)
      Codex · Figma Sound · Cursor              (products reimagined + campaigns)
      Disney deck templates                     (slides, next to Cursor)
      Seashell · Petal                          (print series, same Figma file)
@@ -41,11 +41,12 @@ const LILAC = ["1-intro", "2-body", "3-split", "4-statement", "5-closing", "6-ro
 const BW = ["01-anchored-toss", "02-bracket-drift", "03-tumble", "04-orbit", "05-edge-rhythm", "06-interlock", "07-confetti", "08-cascade", "09-square-corners"].map((n, i) => img("deck-w-" + (i + 1), `Black & White Slide Deck Template · ${i + 1}`, I + "deck-white-" + n + ".webp", 440, S));
 const SPECS: Spec[] = [
   { id: "case-studies", title: "Case-study posters", row: true, items: [
-    img("sr-poster", "Surprise Rail Poster", W + "surprise-rail-poster.webp", 400),
+    img("sr-poster", "Personalized Descriptions Poster", W + "surprise-rail-poster.webp", 400),
     img("mixr-poster", "Mixr Poster · 1", W + "mixr-poster.webp", 400),
     img("pin-poster", "Pinnables Poster", W + "pinnables-poster.webp", 400),
     img("origami-poster", "Origami Motion Poster · 1", W + "origami-motion-poster.webp", 400),
     img("textile-poster", "Textile Poster · 1", W + "textile-poster.webp", 400),
+    img("sr-eye-poster", "Surprise Rail Poster", W + "surprise-eye-poster.webp", 400),
     img("mixr-plain", "Mixr Poster · 2", I + "mixr-no-dj-app.webp", 400, P, { under: "mixr-poster" }),
     img("origami-black", "Origami Motion Poster · 2", I + "origami-motion-black.webp", 400, P, { under: "origami-poster" }),
     img("textile-sprays", "Textile Poster · 2", I + "textile-four-sprays.webp", 400, P, { under: "textile-poster" }),

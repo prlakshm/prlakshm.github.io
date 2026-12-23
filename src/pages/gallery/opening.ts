@@ -28,9 +28,12 @@ export function openingCam(
   // 52.9% until the product concepts moved to the top right, 2026-12-13)
   const z = Math.min(Z_MAX, Math.max(Z_MIN, phone ? Math.min(zw, zh) * 0.927 : Math.min((w * 0.791) / b.w, (h * 0.881) / b.h)));
   const x = w * (phone ? 0.53 : 0.51) - (b.w * z) / 2 - b.x * z; // a touch right of centre reads as centred, on both
-  const y = phone
-    ? navBottom + (h - navBottom - b.h * z) * 0.28 - b.y * z // under the nav, a touch above centre
-    : navBottom + (h - navBottom - b.h * z) / 2 - b.y * z - h * 0.015; // centred under the nav, then lifted 1.5%
+  // under the nav: on a phone all but centred; on a desktop centred, less
+  // 1.5%, then 1.35% lower (2026-12-23: only the film stills reach the bottom,
+  // so it read as emptier there), keeping 14px under the lowest piece
+  const free = h - navBottom - b.h * z;
+  const lifted = free / 2 - h * 0.015;
+  const y = navBottom + (phone ? free * 0.46 : lifted + Math.min(h * 0.0135, Math.max(0, free - lifted - 14))) - b.y * z;
   return { x, y, z };
 }
 

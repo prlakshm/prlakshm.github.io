@@ -70,7 +70,10 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
         const v = here.get(key);
         if (v && !url.searchParams.has(key)) url.searchParams.set(key, v);
       });
-      load()
+      // (its code has not come within a moment, on a poor connection: go
+      // there the ordinary way, so the press is never left unanswered)
+      const late = new Promise<never>((_, no) => window.setTimeout(() => no(new Error("late")), 1200));
+      Promise.race([load(), late])
         .then((m) => m.caveOut(url.href))
         .catch(() => window.location.assign(url.href));
     },
@@ -79,7 +82,8 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
 
   // warm it: when the pointer or focus reaches a link there, or the page is idle
   const warm = (e: Event) => {
-    if (toEverything(e.target) && able()) load().catch(() => {});
+    const menu = (e.target as Element | null)?.closest?.(".wt-nav-toggle"); // (a phone's menu opening)
+    if ((menu || toEverything(e.target)) && able()) load().catch(() => {});
   };
   document.addEventListener("pointerover", warm, { passive: true });
   document.addEventListener("focusin", warm);
@@ -87,7 +91,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
     if (able()) load().catch(() => {});
   };
   const ric = (window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-  const later = () => window.setTimeout(() => (ric ? ric(idle, { timeout: 4000 }) : idle()), 2500);
+  const later = () => window.setTimeout(() => (ric ? ric(idle, { timeout: 2000 }) : idle()), 800);
   if (document.readyState === "complete") later();
   else window.addEventListener("load", later, { once: true });
 

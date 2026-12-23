@@ -198,9 +198,12 @@ function frameFor(p: Painting, w: number, h: number): [number, number] | null {
 
 /** `painting`: which painting this page ends on (Home: the skyline; About and
     the case studies: the lilies). ?footer=<key> on the URL overrides it, for
-    comparing. */
-export default function PaintingFooter({ painting }: { painting?: string } = {}) {
+    comparing. `onShine`: the visitor has lit the gold (a hover, or a tap on a
+    phone); called with where, until it answers true. */
+export default function PaintingFooter({ painting, onShine }: { painting?: string; onShine?: (at: { x: number; y: number }) => boolean } = {}) {
   const ref = useRef<HTMLDivElement>(null);
+  const shineRef = useRef(onShine);
+  shineRef.current = onShine;
   const key = asked && asked in PAINTINGS ? asked : painting && painting in PAINTINGS ? painting : DEFAULT;
   const p = PAINTINGS[key];
 
@@ -219,6 +222,12 @@ export default function PaintingFooter({ painting }: { painting?: string } = {})
     const lamp = { x: 0, y: 0, z: 220, on: 0 };
     let pointer: { x: number; y: number } | null = null;
     let tapUntil = 0;
+    let shone = false;
+    const shine = (x: number, y: number) => {
+      if (shone || !shineRef.current) return;
+      const r = root.getBoundingClientRect();
+      shone = shineRef.current({ x: r.left + x, y: r.top + y });
+    };
     const t0 = performance.now();
     let last = t0;
 
@@ -285,6 +294,8 @@ export default function PaintingFooter({ painting }: { painting?: string } = {})
           ? { x: lamp.x, y: lamp.y, on: 1, k: 7 }
           : { ...drift, on: 0.45, k: 1.1 };
       stepGoldLamp(lamp, target, dt);
+      // the light has come up under the cursor: the gold is shining
+      if ((pointer || held) && lamp.on > 0.8) shine(lamp.x, lamp.y);
       const ka = 1 - Math.exp(-dt * 1.1);
       ambient.x += (drift.x - ambient.x) * ka;
       ambient.y += (drift.y - ambient.y) * ka;
@@ -313,9 +324,12 @@ export default function PaintingFooter({ painting }: { painting?: string } = {})
     };
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "mouse") pointer = local(e);
+      // (no live light here, or less motion asked for: the hover itself counts)
+      if (pointer && !gl) shine(pointer.x, pointer.y);
     };
     const onLeave = () => {
       pointer = null;
+      shone = false; // (the card may have been reset meanwhile)
     };
     // Touch: a tap moves the light there for a moment.
     const onDown = (e: PointerEvent) => {
@@ -324,6 +338,7 @@ export default function PaintingFooter({ painting }: { painting?: string } = {})
       lamp.x = q.x;
       lamp.y = q.y;
       tapUntil = performance.now() + 2500;
+      if (!gl) shine(q.x, q.y);
     };
     const onLost = (e: Event) => {
       e.preventDefault();

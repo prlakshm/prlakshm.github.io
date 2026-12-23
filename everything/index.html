@@ -120,25 +120,44 @@
           if (raw) {
             sessionStorage.removeItem("gx-cave-handoff");
             var c = JSON.parse(raw);
-            // The window must be the one the note was written in. A page a
-            // little wider than a phone's screen is shrunk to fit it, though,
-            // so its note is in slightly bigger pixels than this page's: the
-            // same shape of window at another size. Such a note is brought to
-            // this page's size (hole, place and drawing alike).
-            var k = innerWidth / c.w;
-            var same = Math.abs(c.w - innerWidth) < 3 && Math.abs(c.h - innerHeight) < 3;
-            var shrunk = !same && k > 0.8 && k < 1.25 && Math.abs(c.h * k - innerHeight) < 4;
-            if (!caveOff && (!nav || nav.type === "navigate") && Date.now() - c.at < 8000 && (same || shrunk)) {
+            // The window must be the one the note was written in, give or take:
+            //   height  a phone's toolbars tuck away as a page is scrolled and
+            //           come back as this one opens, so the window can be up
+            //           to ~100px shorter (or taller) than it was. The hole
+            //           stays where it was drawn and runCave slides it onto
+            //           the bagel. (Asking for the same height dropped the
+            //           hole and played the old entrance after any scroll.)
+            //   width   a page a little wider than a phone's screen is shrunk
+            //           to fit it, so its note is in slightly bigger pixels
+            //           than this page's. Such a note is brought to this
+            //           page's size (hole, place and drawing alike).
+            // A turned phone or another window fits neither, and is refused.
+            // (30s: on a slow connection this page can take that long to come.)
+            var k = innerWidth / c.w, tall = innerHeight / (c.h * k);
+            var shrunk = Math.abs(c.w - innerWidth) >= 3;
+            var fits = k > 0.8 && k < 1.25 && tall > 0.7 && tall < 1.45;
+            if (!caveOff && (!nav || nav.type === "navigate") && Date.now() - c.at < 30000 && fits) {
               if (shrunk) {
                 c.svg = '<div style="position:absolute;left:0;top:0;width:' + c.w + "px;height:" + c.h + "px;transform-origin:0 0;transform:scale(" + k + ')">' + c.svg + "</div>";
-                c.hx *= k; c.hy *= k; c.R *= k; c.w = innerWidth; c.h = innerHeight;
+                c.hx *= k; c.hy *= k; c.R *= k;
               }
+              c.w = innerWidth; c.h = innerHeight;
               cave = c;
             }
           }
           if (cave) sessionStorage.setItem("gx-cave-running", "1");
         } catch (e) {}
         if (cave) { storm = false; window.__gxCave = cave; d.classList.add("gx-cave", "gx-cave-air"); }
+        // If the canvas's own script never comes (or fails), nobody is left
+        // looking at a hole: after ten seconds the page is simply shown.
+        if (cave) setTimeout(function () {
+          if (!d.classList.contains("gx-cave")) return;
+          window.__gxCave = undefined;
+          d.classList.remove("gx-cave", "gx-cave-air");
+          var first = document.getElementById("gx-cave-first");
+          if (first) first.remove();
+          try { sessionStorage.removeItem("gx-cave-running"); } catch (e) {}
+        }, 10000);
         var chromium = /Chrome\//.test(ua);
         if (able && chromium) { var vt = document.createElement("style"); vt.textContent = "@view-transition { navigation: auto; }"; document.head.appendChild(vt); }
         if (storm) d.classList.add("gx-storm", "gx-storm-air");

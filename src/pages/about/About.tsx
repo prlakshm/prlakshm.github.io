@@ -14,7 +14,10 @@ import { mountTitleGoldLight } from "../home/titleGoldLight.js";
 // public/about/profile-picture.webp: the same photo, saved lossy (q88). The
 // original lossless webp was 1.5 MB, so on a phone it nearly always ran out
 // the reveal's 1.2 s image wait before the photo could come in.
-const PORTRAIT = "/about/profile-picture.webp";
+// portrait.webp: the part of that photo the frame shows (the sides were cropped
+// away unseen), under half the bytes. about/index.html asks for it ahead of the
+// script, and the nav fetches it early from other pages (WtNav.tsx).
+const PORTRAIT = "/about/portrait.webp";
 
 const EXPERIENCE: { org: string; kind?: string; role: string; year: string }[] = [
   { org: "Village Values", kind: "Creative Agency", role: "Brand Design", year: "2026" },
@@ -62,29 +65,36 @@ function About() {
     return () => ro.disconnect();
   }, []);
 
-  /* Entrance, the case studies' way (src/motion/reveal.ts): the text column
-     comes in as one block, the photo one step after it, once its image has
-     loaded. Stacked under the table (phones), the photo comes in when it is
-     scrolled to, starting the moment it enters the screen. Hidden by CSS
-     (.enter) from the first paint. */
+  /* Entrance, Home's way (src/motion/reveal.ts): the title, then the copy,
+     then the experience table, a step apart and overlapping, so it reads as
+     one lift running down the column. The title moves at the hero's pace; the
+     two blocks after it glide slower (.enter--slow), as Home's rail does after
+     its hero. The photo comes in with the title, once its image has loaded.
+     Stacked under the table (phones), it comes in when it is scrolled to,
+     starting the moment it enters the screen. Hidden by CSS (.enter) from the
+     first paint. */
   useEffect(() => {
     const about = aboutRef.current;
     const text = about?.querySelector<HTMLElement>(".ab-text");
     const portrait = portraitRef.current;
     if (!text || !portrait) return;
+    const steps = [".ab-heading", ".ab-body", ".ab-exp"]
+      .map((s) => text.querySelector<HTMLElement>(s))
+      .filter((el): el is HTMLElement => !!el)
+      .map((el, i) => ({ el, delay: i * 0.09, trigger: text }));
     const beside = portrait.getBoundingClientRect().top < text.getBoundingClientRect().bottom;
     const photo = portrait.querySelector<HTMLImageElement>(".ab-glass > img"); // the photo, not a pop-out piece (those load late)
     photo?.decode?.().catch(() => {}); // ready to paint long before it's scrolled to
     if (!beside) {
       // stacked (phones): the portrait starts as it comes onto the screen, not
       // once it's 10% up it, so the biggest change happens as it appears
-      const stopText = revealOnView([{ el: text }]);
+      const stopText = revealOnView(steps);
       const stopPortrait = revealOnView([{ el: portrait, image: photo }], { rootMargin: "0px", threshold: 0 });
       return () => { stopText(); stopPortrait(); };
     }
     return revealOnView([
-      { el: text },
-      { el: portrait, delay: 0.09, image: photo },
+      ...steps,
+      { el: portrait, image: photo },
     ]);
   }, []);
 
@@ -150,14 +160,14 @@ function About() {
       <main>
         <section className="ab ab--page" id="about" ref={aboutRef} aria-labelledby="ab-title">
           <div className="ab-grid">
-            <div className="ab-text enter">
+            <div className="ab-text">
               {/* "designer" takes the second line when the two don't fit */}
-              <h1 className="ab-heading" id="ab-title">
+              <h1 className="ab-heading enter" id="ab-title">
                 an&nbsp;interdisciplinary designer
                 <span className="ab-heading-gold ab-heading-gold--auto" aria-hidden="true">an&nbsp;interdisciplinary designer</span>
                 <span className="ab-heading-gold ab-heading-gold--pointer" aria-hidden="true">an&nbsp;interdisciplinary designer</span>
               </h1>
-              <div className="ab-body">
+              <div className="ab-body enter enter--slow">
                 <p className="line">
                   I grew up going to the Museum of Modern Art in D.C., and now I go to one in NYC. I wanted to bring a
                   piece of that into my portfolio. I studied UI<span className="ab-slash">/</span>UX Design at Brown
@@ -169,7 +179,7 @@ function About() {
                   change. We are a house for creative spirit. Let&rsquo;s be intentional about what we create.
                 </p>
               </div>
-              <section className="ab-exp" aria-labelledby="ab-exp-h">
+              <section className="ab-exp enter enter--slow" aria-labelledby="ab-exp-h">
                 <h2 className="ab-exp-h" id="ab-exp-h">Experience</h2>
                 <ul className="ab-exp-list">
                   {EXPERIENCE.map((x) => (

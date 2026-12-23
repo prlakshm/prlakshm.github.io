@@ -39,6 +39,8 @@
   --weight-display: 700;
 
   --hero-size: clamp(47px, 7.2vw, 100px);
+  /* the space above Home's title; About's title is set level with it */
+  --hero-top: clamp(17px, calc(4vh - 3px), 37px);
   --section-size: clamp(34px, 4.6vw, 58px);
 
   /* --- Core ------------------------------------------------------------- */
@@ -143,5 +145,12 @@ html .enter.enter--slow {
   html .enter {
     transform: none;
     transition: opacity 0.2s ease;
+  }
+}
+
+@media (min-width: 1100px) {
+  :root {
+    --hero-size: 100px;
+    --hero-top: clamp(19px, calc(10vh - 49px), 113px);
   }
 }

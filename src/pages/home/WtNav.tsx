@@ -6,8 +6,8 @@ import { attachUnderlineWipe, prefersReducedMotion, SPRING } from "./interaction
 import "./chrome.css";
 
 /* The site nav. Top-left is the hidden-interactions card (it replaced the
-   wordmark), then GALLERY (Home, the curated work) · EVERYTHING (the
-   canvas) · ABOUT · RESUME; on phones the menu opens from MAP.
+   wordmark), then WORK (Home, the curated work) · GALLERY (the canvas,
+   /everything/) · ABOUT · RESUME; on phones the menu opens from MAP.
    NavBar is the bar itself and knows nothing of the router; WtNav (Home,
    About) hands it router-aware WORK and ABOUT items, and the static case
    studies hand it plain links (src/static-chrome.tsx). */
@@ -53,11 +53,23 @@ type NavBarProps = {
 const onGalleryPage = () =>
   typeof window !== "undefined" && window.location.pathname.replace(/\/+$/, "") === "/everything";
 
-export function NavBar({ work, about, canvasLabel = "EVERYTHING", autoHide = false, onHome }: NavBarProps) {
+export function NavBar({ work, about, canvasLabel = "GALLERY", autoHide = false, onHome }: NavBarProps) {
   const rootRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  /* About's photo, fetched once this page has settled, so that arriving there
+     it can come in with the text. Skipped where data is being saved. */
+  useEffect(() => {
+    if (window.location.pathname.startsWith("/about")) return;
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    let timer = 0;
+    const warm = () => { timer = window.setTimeout(() => { new Image().src = "/about/portrait.webp"; }, 1500); };
+    if (document.readyState === "complete") warm();
+    else window.addEventListener("load", warm, { once: true });
+    return () => { window.clearTimeout(timer); window.removeEventListener("load", warm); };
+  }, []);
 
   useEffect(() => {
     const button = menuButtonRef.current;
@@ -281,9 +293,7 @@ export function NavBar({ work, about, canvasLabel = "EVERYTHING", autoHide = fal
 }
 
 export default function WtNav() {
-  const { pathname, search } = useLocation();
-  // MOCK: the new names, shown only on #/?cards=cases for now
-  const renamed = new URLSearchParams(search).get("cards") === "cases";
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const onCleanAbout = window.location.pathname.replace(/\/+$/, "") === "/about";
   // About and the gallery are their own pages: going home means loading it
@@ -304,10 +314,9 @@ export default function WtNav() {
   return (
     <NavBar
       onHome={goHome}
-      canvasLabel={renamed ? "PLAYGROUND" : undefined}
       work={
         <button type="button" onClick={goHome}>
-          {renamed ? "WORK" : "GALLERY"}
+          WORK
           <span className="nav-rule" aria-hidden="true" />
         </button>
       }

@@ -2,13 +2,11 @@ import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { animate } from "motion";
 import {
-  awardOnArrival,
   earn,
   type BadgeId,
 } from "../../components/badges/badgeStore.js";
 import {
   beginConceptJourney,
-  mountConceptReturnListener,
   opensInNewTab,
 } from "../../components/badges/conceptJourney.js";
 import { ExternalArrow } from "./WtNav.js";
@@ -51,6 +49,7 @@ type Work = {
   posterAlt: string;
   /** What it looks like in use: the snapshot that rides the cursor. */
   demo?: string;
+  demoFit?: boolean;
 };
 
 const ASSET = "/home/work/";
@@ -62,7 +61,7 @@ const CASE_STUDIES: Work[] = [
        HBO Max logo and fit either study. It now opens Personalized
        Descriptions; Surprise Rail has its own print below ("surprise-eye"). */
     id: "surprise-rail",
-    demo: "/personalized-descriptions/art/tv.webp?v=4",
+    demo: "/home/work/wide/hbo-tv.webp",
     title: "Designing AI agents to write descriptions for 128M viewers",
     tag: "Personalized Descriptions · HBO Max · 2025",
     flag: "Must read",
@@ -96,7 +95,7 @@ const CASE_STUDIES: Work[] = [
   },
   {
     id: "surprise-eye",
-    demo: "/surprise-rail/art/one-rail.jpg",
+    demo: "/home/work/wide/surprise-tiles.webp",
     title: "Designing a themed rail for HBO Max, pitched to 3 product leaders",
     tag: "Surprise Rail · HBO Max · 2025",
     href: "/surprise-rail/",
@@ -107,7 +106,8 @@ const CASE_STUDIES: Work[] = [
   },
   {
     id: "mixr",
-    demo: "/home/work/wide/mixr-two-tracks.jpg",
+    demo: "/home/work/wide/mixr-sfx-fit.webp",
+    demoFit: true,
     title: "Building a DJ app for beginners, live on App Store",
     tag: "Mixr · iOS DJ App · 2026",
     href: "/mixr/",
@@ -460,10 +460,6 @@ function EverythingCard() {
 
 export default function WorkGrid() {
   const { search } = useLocation();
-  useEffect(
-    () => mountConceptReturnListener(() => awardOnArrival("reimagine")),
-    [],
-  );
   const asked = new URLSearchParams(search).get("cards") as Variant | null;
   const variant: Variant = asked && VARIANTS.includes(asked) ? asked : "gallery";
 

@@ -10,8 +10,10 @@ export type BadgeId = "name" | "read" | "reimagine" | "celebrate" | "bagel";
 export const BADGES: ReadonlyArray<{ id: BadgeId; title: string; hint?: string }> = [
   { id: "name", title: "Learn my name" },
   { id: "read", title: "Read a case study" },
-  { id: "reimagine", title: "Reimagine" },
   { id: "celebrate", title: "Celebrate design" },
+  // (footing = footer: hovering the painting at the foot of a page until its
+  // gold catches the light, SiteFooter.tsx. The id is its old name.)
+  { id: "reimagine", title: "Gain a footing" },
   { id: "bagel", title: "Find my bagel" },
 ];
 

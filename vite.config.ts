@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 
 /* Standalone case studies live in public/ as their own HTML documents rather
@@ -167,7 +167,10 @@ function siteChrome(): Plugin {
 /* Gallery arranging, dev only: moving or deleting a piece on localhost/gallery/
    saves straight into src/pages/gallery/layout.json, which the built page
    imports. The file is left out of the watcher so a save doesn't reload the
-   page mid-arrangement; the page reads it fresh from here instead. */
+   page mid-arrangement; the page reads it fresh from here instead. Unwatched,
+   the server would also go on importing its first copy: the cave-in on other
+   pages then aimed its hole at where the bagel used to be. So that copy is
+   dropped whenever the file has changed since it was read. */
 const GALLERY_LAYOUT = resolve(__dirname, "src/pages/gallery/layout.json");
 
 function galleryLayout(): Plugin {
@@ -176,6 +179,15 @@ function galleryLayout(): Plugin {
     apply: "serve",
     config: () => ({ server: { watch: { ignored: [GALLERY_LAYOUT] } } }),
     configureServer(server) {
+      let read = 0;
+      server.middlewares.use("/src/pages/gallery/layout.json", (_req, _res, next) => {
+        const changed = statSync(GALLERY_LAYOUT).mtimeMs;
+        if (changed !== read) {
+          read = changed;
+          server.moduleGraph.getModulesByFile(GALLERY_LAYOUT)?.forEach((m) => server.moduleGraph.invalidateModule(m));
+        }
+        next();
+      });
       server.middlewares.use("/__gallery/layout", (req, res) => {
         if (req.method === "POST") {
           let body = "";

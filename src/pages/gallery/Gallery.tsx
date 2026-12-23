@@ -679,10 +679,10 @@ export default function Gallery() {
        its note and drew the same hole before the first frame), Everything
        throws its own pieces back out of it:
          out     every piece is thrown from the hole to its place, nearest
-                 first, the fall played backwards: fastest as it leaves,
-                 growing and flattening as it climbs the well, rocking once
-                 past flat as it lands; the nav comes back the same way, its
-                 words only pulled (no tilt);
+                 first: fastest as it leaves, growing and flattening as it
+                 climbs the well, then one long glide to rest, as Home and
+                 About arrive; the nav comes back the same way, its words
+                 only pulled (no tilt);
          bagel   rises under the hole, from the hole's own middle;
          hole    the cracks draw back in and the hole shuts in one smooth
                  close over the bagel's hole, and the dots wash in.
@@ -837,14 +837,18 @@ export default function Gallery() {
       ground.style.backgroundSize = view.style.backgroundSize;
       ground.style.backgroundPosition = view.style.backgroundPosition;
       view.insertBefore(ground, holeTop ? holeEl : world); // under the hole and the canvas
-      storm.push(ground.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms(CLOCK.ground[1] - CLOCK.ground[0]), delay: ms(CLOCK.ground[0]), easing: "ease-out", fill: "both" }));
+      storm.push(ground.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms(CLOCK.ground[1] - CLOCK.ground[0]), delay: ms(CLOCK.ground[0]), easing: EASE.settle, fill: "both" }));
       // the hole slides from where it was predicted onto the bagel's real hole
       const dx0 = Math.round(to.x - note.hx), dy0 = Math.round(to.y - note.hy);
+      // (nearly always a pixel or two, so it takes its time; when the window
+      // changed height between the pages it is more, and it gets there before
+      // the pieces are far out, since they come from where it is going)
+      const slid = Math.hypot(dx0, dy0) > 10 ? 0.35 : CLOCK.close[0];
       if (holeTop) {
         [holeEl, holeTop].forEach((box) =>
           storm.push(box.animate(
             [{ transform: "translate(0px, 0px)" }, { transform: `translate(${dx0}px, ${dy0}px)` }],
-            { duration: ms(CLOCK.close[0]), easing: EASE.io, fill: "forwards" },
+            { duration: ms(slid), easing: EASE.io, fill: "forwards" },
           )),
         );
       } else {
@@ -853,7 +857,8 @@ export default function Gallery() {
         storm.push(holeEl.animate(
           [
             { offset: 0, opacity: 1, transform: "translate(0px, 0px) scale(1)", easing: EASE.io },
-            { offset: CLOCK.close[0] / T, opacity: 1, transform: `${there} scale(1)`, easing: EASE.io },
+            { offset: slid / T, opacity: 1, transform: `${there} scale(1)` },
+            { offset: CLOCK.close[0] / T + 0.0001, opacity: 1, transform: `${there} scale(1)`, easing: EASE.io },
             { offset: 0.985, opacity: 1, transform: `${there} scale(0.02)` },
             { offset: 1, opacity: 0, transform: `${there} scale(0.01)` },
           ],
@@ -867,9 +872,9 @@ export default function Gallery() {
       const far = Math.max(1, ...thrown.map((t) => farCorner(t, to.x, to.y)));
       const drawn: (Flyer & { z: number })[] = [];
       thrown.forEach((t) => {
-        const d = farCorner(t, to.x, to.y) / far, D = flightFor(d), all = D + CLOCK.rock[1];
+        const d = farCorner(t, to.x, to.y) / far, all = flightFor(d) + CLOCK.settle;
         const dx = (t.left + t.right) / 2 - to.x, dy = (t.top + t.bottom) / 2 - to.y;
-        const how = { flat: t.flat, w: t.right - t.left, h: t.bottom - t.top, dur: D, out: true, unit: t.unit, rock: CLOCK.rock[1] / all };
+        const how = { flat: t.flat, w: t.right - t.left, h: t.bottom - t.top, dur: all, out: true, unit: t.unit };
         if (pk && t.piece) return void drawn.push(flyer(t, vr, z, fallPath(dx, dy, note.R, how), ms(launchAt(d)), ms(all), 1, true));
         storm.push(t.el.animate(fallFrames(dx, dy, note.R, how), { duration: ms(all), delay: ms(launchAt(d)), easing: "linear", fill: "backwards" }));
       });
@@ -885,7 +890,7 @@ export default function Gallery() {
             ox: (BAGEL_HOLE.fx - 0.5) * q.width, oy: (BAGEL_HOLE.fy - 0.5) * q.height, flat: true, turn: 0,
             poses: [
               { offset: 0, opacity: 0, sc: 0.01, ...still },
-              { offset: 0.001, opacity: 1, sc: 0.01, easing: EASE.out, ...still },
+              { offset: 0.001, opacity: 1, sc: 0.01, easing: EASE.settle, ...still },
               { offset: 1, opacity: 1, sc: 1, ...still },
             ],
             delay: ms(CLOCK.bagel[0]), dur: ms(CLOCK.bagel[1] - CLOCK.bagel[0]),
@@ -899,7 +904,7 @@ export default function Gallery() {
         const grow = bagelEl.animate(
           [
             { offset: 0, opacity: 0, transform: "scale(0.01)" },
-            { offset: 0.001, opacity: 1, transform: "scale(0.01)", easing: EASE.out },
+            { offset: 0.001, opacity: 1, transform: "scale(0.01)", easing: EASE.settle },
             { offset: 1, opacity: 1, transform: "scale(1)" },
           ],
           { duration: ms(CLOCK.bagel[1] - CLOCK.bagel[0]), delay: ms(CLOCK.bagel[0]), fill: "backwards" },
@@ -992,9 +997,9 @@ export default function Gallery() {
       const wash = document.createElement("div");
       wash.setAttribute("aria-hidden", "true");
       wash.style.cssText = `position:absolute;inset:0;pointer-events:none;background:${PAPER};opacity:0`;
-      // the pit, twice, as on the way back (see runCave): its body alone over
-      // the canvas while the bagel goes down under it, then the whole of it
-      // under the canvas, so the pieces fall into it in view
+      // the pit, twice, as on the way back (see runCave): one under the
+      // canvas, which the pieces fall into in view, and one over it, whole
+      // while the bagel goes down under it, then only its spikes and rim
       const holeBox = (svg: SVGElement) => {
         const box = document.createElement("div");
         box.className = "gx-cave-hole";
@@ -1008,7 +1013,10 @@ export default function Gallery() {
       // layer, the pieces sliding flat in under its rim; see runCave)
       const light = mode() !== "deep";
       const built = buildHole(shape), over = light ? null : buildHole(shape);
-      over?.cracks.forEach((c) => c.el.remove());
+      // (the copy over the canvas keeps the cracks: they run across the bagel
+      // and the pieces, as they do across a page's posters (cave/exit.ts), and
+      // the copy underneath hides its own, so none is drawn twice)
+      if (over) built.lines.style.visibility = "hidden";
       const holeEl = holeBox(built.svg), holeTop = over ? holeBox(over.svg) : null;
       view.insertBefore(wash, world);
       if (holeTop) {
@@ -1025,8 +1033,23 @@ export default function Gallery() {
       (over ? [built.body, over.body] : [holeEl]).forEach((el) =>
         out.push(el.animate(opening, { duration: ms(OPEN), delay: ms(CLOCK.crack), fill: "both" })),
       );
-      if (holeTop) out.push(holeTop.animate([{ visibility: "visible" }, { visibility: "hidden" }], { duration: ms(GONE), easing: "steps(1, end)", fill: "both" }));
-      if (over) built.cracks.forEach((c) => {
+      /* Once the bagel is down, the middle of the copy over the canvas is
+         opened, so the pieces are seen falling in the dark; its spikes and
+         rim stay over them. (All of it used to go, and a piece on its way in
+         covered the spikes the cracks start from, so they hung over it, cut
+         off from the hole.) */
+      if (over) {
+        const B = shape.reach, core = (0.96 * Math.min(...shape.inner.map((q) => Math.hypot(q[0], q[1])))).toFixed(1);
+        const clip = document.createElementNS("http://www.w3.org/2000/svg", "clipPath");
+        clip.id = "gx-cave-ring";
+        const ring = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        ring.setAttribute("clip-rule", "evenodd");
+        ring.setAttribute("d", `M${-B} ${-B}H${B}V${B}H${-B}Z M${core} 0A${core} ${core} 0 1 0 -${core} 0A${core} ${core} 0 1 0 ${core} 0Z`);
+        clip.appendChild(ring);
+        over.svg.appendChild(clip);
+        out.push(over.body.animate([{ clipPath: "none" }, { clipPath: "url(#gx-cave-ring)" }], { duration: ms(GONE), easing: "steps(1, end)", fill: "both" }));
+      }
+      if (over) over.cracks.forEach((c) => {
         const at = c.at + 0.14, total = at + 0.15, o = (t: number) => t / total, jump = "steps(1, end)";
         out.push(c.el.animate(
           [
@@ -1116,6 +1139,7 @@ export default function Gallery() {
         gone = true;
         window.clearTimeout(timer);
         out.forEach((a) => { try { a.finish(); } catch { /* fine */ } });
+        built.lines.style.visibility = "";
         holeTop?.remove();
         markRunning(false); // this half ran to the end (shape.ts: the safety switch)
         endTest();
@@ -1178,7 +1202,21 @@ export default function Gallery() {
       const caveNote = (window as unknown as { __gxCave?: CaveHandoff }).__gxCave;
       if (caveNote && root.classList.contains("gx-cave")) {
         (window as unknown as { __gxCave?: CaveHandoff }).__gxCave = undefined;
-        runCave(caveNote);
+        try {
+          runCave(caveNote);
+        } catch (err) {
+          // whatever went wrong, the canvas itself is shown
+          console.error(err);
+          storm.forEach((a) => a.cancel());
+          view.querySelectorAll(".gx-cave-hole, .gx-cave-pocket, .gx-storm-ground").forEach((el) => el.remove());
+          document.getElementById("gx-cave-first")?.remove();
+          root.classList.remove("gx-cave", "gx-cave-air");
+          world.style.visibility = "";
+          markRunning(false);
+          storming = false;
+          holdFull = false;
+          syncVideos();
+        }
         return;
       }
       holdFull = false; // (no cave-in after all: nothing to wait for)

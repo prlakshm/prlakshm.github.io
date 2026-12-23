@@ -283,7 +283,11 @@
   margin-top: 0;
   /* the bottom leaves room for the portrait's party frame, which blooms
      ~0.37 of the portrait's width below it, plus a clear gap to the footer */
-  padding-block: clamp(40px, 8vh, 112px) clamp(120px, 12vw, 180px);
+  /* the top: the title's first line sits on the same baseline as Home's
+     (0.19em from a title's box to its letters, 0.718em down to the baseline).
+     Level tops looked too high, this title being the smaller one. */
+  --ab-size: min(clamp(40px, 5vw, 76px), calc((100vw - 40px) / 8.9));
+  padding-block: calc(var(--hero-top) + 0.908 * (var(--hero-size) - var(--ab-size)) - 0.8px) clamp(120px, 12vw, 180px);
 }
 
 .ab--page .ab-portrait {
@@ -426,7 +430,7 @@
   font-family: var(--font-hero);
   font-weight: 700;
   /* "an interdisciplinary" is ~8.9em wide: on narrow phones it shrinks to fit */
-  font-size: min(clamp(40px, 5vw, 76px), calc((100vw - 40px) / 8.9));
+  font-size: var(--ab-size, 76px);
   line-height: 0.98;
   letter-spacing: -0.035em;
   text-align: left;
@@ -670,4 +674,26 @@
 }
 @media (max-width: 767px) {
   .ab--page .ab-portrait { margin-top: 0; }
+}
+
+/* Side by side, the two columns sit together in the middle of the page with a
+   set gap, not out at its edges. The text column is as wide as the title's
+   first line (8.8em), or the copy where that is wider. */
+@media (min-width: 1024px) {
+  .ab--page .ab-grid {
+    grid-template-columns: minmax(0, max(calc(var(--ab-size) * 8.8), 548px)) auto;
+    justify-content: center;
+    /* 0.345 of the portrait's width: its party frame reaches 0.335 to the
+       left when it pops out, and must not touch the title */
+    column-gap: calc(clamp(250px, 26.25vw, 375px) * 0.345 + 12px);
+  }
+}
+
+/* The lily painting is fitted to the title's box, so the box keeps the width
+   it had before the columns were brought together: a narrower one shows a
+   different part of the painting and changes the letters' colors. */
+@media (min-width: 1024px) {
+  .ab--page .ab-heading {
+    width: calc(min(100vw - 2 * var(--page-gutter), var(--page-max)) - clamp(250px, 26.25vw, 375px) - clamp(28px, 3.2vw, 48px));
+  }
 }

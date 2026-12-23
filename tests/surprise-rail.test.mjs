@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
 const pagePath = new URL("../public/surprise-rail/index.html", import.meta.url);
@@ -72,16 +72,12 @@ test("gives the paired naming prototypes the standard figure spacing", async () 
   assert.doesNotMatch(html, /\.two\{[^}]*margin-top:26px/);
 });
 
-test("paints namecard gradients on the full glyph box despite negative leading", async () => {
+test("sets the namecards in the outlined type from the Figma file", async () => {
   const html = await readFile(pagePath, "utf8");
+  const drawn = [...new Set([...html.matchAll(/src="(art\/type\/[\w-]+\.svg)"/g)].map((m) => m[1]))];
 
-  assert.match(
-    html,
-    /\.namecard \.line-copy\{[^}]*background-image:var\(--irid-banner\)[^}]*-webkit-background-clip:text[^}]*background-clip:text[^}]*color:transparent/,
-  );
-  assert.match(html, /\.namecard \.rail-title\{[^}]*background-image:none/);
-  assert.match(
-    html,
-    /\.namecard \.type-line--secondary \.line-copy\{[^}]*-webkit-text-fill-color:#fff/,
-  );
+  assert.ok(drawn.includes("art/type/surprise-indie.svg"));
+  assert.ok(drawn.includes("art/type/blind-date.svg"));
+  for (const file of drawn) await access(new URL(file, pagePath));
+  assert.match(html, /\.namecard \.gridbox img\{/);
 });

@@ -51,11 +51,11 @@ export const CLOCK = {
   // back out of the hole (Everything)
   launchSpread: 0.69, // the farthest piece launches this long after the nearest
   flight: [0.575, 0.575],
-  rock: [0.13, 0.34], // past flat, then settled, after landing
+  settle: 0.34, // ...and this much longer to come to rest (it was a rock past flat and back)
   bagel: [1.15, 2.05],
   heal: [1.3, 1.65],
   close: [1.45, 2.18], // one smooth close
-  ground: [2.2, 2.45],
+  ground: [1.8, 2.45], // washes in under the last of it, as each of Home's steps overlaps the one before
 } as const;
 
 /* A moment on the way out, in clock seconds, as real milliseconds: the
@@ -67,31 +67,33 @@ export const outAt = (t: number) =>
 /* Tilting in 3D is for desktop Chromium only. iPhone Safari cannot afford
    it: tilting some sixty tiles at once ran it out of memory mid-flight (the
    page was killed and reloaded, then refused: 2026-11-20, as the 3D storm
-   did in October), and no simulator shows that limit. Desktop Safari and
-   Firefox draw the same paths flat: slide, shrink, fade. Phones and tablets
-   (anything driven by touch) cannot afford even that: moving the sixty
-   pieces flat was killed on a real iPhone's first visit (2026-11-21). They
-   get "canvas", which moves no pieces at all and passed on that phone, and
-   so does any desktop that looks short of room or has shown that it is
+   did in October), and no simulator shows that limit. Phones and tablets
+   (anything driven by touch) cannot afford even moving the sixty pieces
+   flat: that was killed on a real iPhone's first visit (2026-11-21). They
+   get "canvas", which moves no pieces at all and passed on that phone. So
+   does everything else that is not desktop Chromium: desktop Safari and
+   Firefox moved the pieces flat until 2026-12-23, dropping frames as they
+   did, and any desktop that looks short of room or has shown that it is
    (lite(), below). The desktop test is the same as the storm's
    (everything/index.html).
 
    How it is drawn:
      deep    real 3D tilt, the hole in two copies (desktop Chromium);
-     flat    no tilt, one hole layer (desktop Safari and Firefox);
+     flat    no tilt, one hole layer, every piece moved (no longer used);
      squash  the tilt faked flat: a piece tipping away mostly just looks
              squashed toward the hole, and a squash is an ordinary 2D
              transform, as cheap as flat;
      fit     real 3D tilt with the canvas laid out at its on-screen size
              (CSS zoom in place of scale), in case what Safari cannot afford
              is storing each tilted tile at its full laid-out size.
-     canvas  (phones, tablets, lighter desktops) the pocket-size one (draw.ts): on Everything the pieces are not
+     canvas  (all the rest: phones, tablets, Safari, Firefox, lighter
+             desktops, small windows) the pocket-size one (draw.ts): on Everything the pieces are not
              moved at all; they are drawn, from their light copies, into one
              screen-sized canvas, tilt as a squash, and the real canvas is
              put back under it once they land. The memory it takes is the
              one drawing, however many pieces fly. On the other pages (the
              way in is pictures of the page already) it is squash.
-   squash and fit are candidates that were tried on the phone and set aside,
+   flat, squash and fit are candidates that were tried on the phone and set aside,
    reached only by a test link (test.ts: ?cave=flat|squash|fit|canvas|3d),
    which forces any of these on any device. */
 export type Mode = "deep" | "flat" | "squash" | "fit" | "canvas";
@@ -141,7 +143,7 @@ export const mode = (): Mode => {
     !/Mobile|Android|CriOS|EdgiOS/.test(navigator.userAgent) &&
     window.matchMedia("(pointer: fine) and (min-width: 1024px)").matches;
   const light = typeof window !== "undefined" && lite();
-  return (modeMemo = asked === "3d" ? "deep" : asked === "flat" || asked === "squash" || asked === "fit" || asked === "canvas" ? asked : light ? "canvas" : desk ? "deep" : "flat");
+  return (modeMemo = asked === "3d" ? "deep" : asked === "flat" || asked === "squash" || asked === "fit" || asked === "canvas" ? asked : desk && !light ? "deep" : "canvas");
 };
 
 /* THE STEP-DOWN. A desktop that is given the full version is watched while
@@ -225,6 +227,7 @@ export const EASE = {
   in: "cubic-bezier(0.6, 0, 0.9, 0.5)",
   io: "cubic-bezier(0.65, 0, 0.35, 1)",
   out: "cubic-bezier(0.22, 1, 0.36, 1)",
+  settle: "cubic-bezier(0.22, 0.61, 0.36, 1)", // --ease-settle: how Home and About arrive
 } as const;
 
 const rand = (seed: number) => {
@@ -277,11 +280,21 @@ export function makeShape(R: number, seed = 11): Shape {
     }
   }
   // cracks: tapered jagged wedges with a branch
-  const wedge = (start: Pt, dir: number, L: number, w0: number, ns: number) => {
-    const cl: Pt[] = [start];
+  const within = (poly: Pt[], q: Pt) => {
+    let c = false;
+    for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) {
+      const u = poly[a], v = poly[b];
+      if (u[1] > q[1] !== v[1] > q[1] && q[0] < ((v[0] - u[0]) * (q[1] - u[1])) / (v[1] - u[1]) + u[0]) c = !c;
+    }
+    return c;
+  };
+  // (dirs: the heading of each step; drawn before the wedge is built, so a
+  // wedge can be built again without disturbing the rest of the shape)
+  const wander = (dir: number, ns: number) => Array.from({ length: ns }, () => dir + rr(-0.55, 0.55));
+  const wedge = (start: Pt, dirs: number[], L: number, w0: number) => {
+    const ns = dirs.length, cl: Pt[] = [start];
     let p = start;
-    for (let k = 1; k <= ns; k++) {
-      const d = dir + rr(-0.55, 0.55);
+    for (const d of dirs) {
       p = [p[0] + (Math.cos(d) * L) / ns, p[1] + (Math.sin(d) * L) / ns];
       cl.push(p);
     }
@@ -300,10 +313,18 @@ export function makeShape(R: number, seed = 11): Shape {
     const start = pol(rimV[i].r * 0.92, rimV[i].a), dir = rimV[i].a + rr(-0.22, 0.22), L = R * rr(0.75, 2.0);
     const at = CLOCK.crack + 0.03 + k * 0.035;
     k++;
-    const m = wedge(start, dir, L, rr(4.5, 7.5) * s, 6);
+    const w0 = rr(4.5, 7.5) * s, dirs = wander(dir, 6);
+    let m = wedge(start, dirs, L, w0);
+    /* A crack runs on from the point of its spike. Its first step wanders
+       like the rest, and now and then that took it out through the spike's
+       side, leaving the point sticking out beside it (the bottom middle one
+       did). Such a crack takes its first step straight out through the point
+       instead; the rest of it is as it was. */
+    if (!within(m.pts, rim[i])) m = wedge(start, [rimV[i].a, ...dirs.slice(1)], L, w0);
     cracks.push({ pts: m.pts, base: start, at });
     const bs = m.cl[2 + Math.floor(rnd() * 2)];
-    const b = wedge(bs, dir + (rnd() < 0.5 ? -1 : 1) * rr(0.6, 1.05), L * rr(0.32, 0.5), 3.2 * s, 4);
+    const bDir = dir + (rnd() < 0.5 ? -1 : 1) * rr(0.6, 1.05), bL = L * rr(0.32, 0.5);
+    const b = wedge(bs, wander(bDir, 4), bL, 3.2 * s);
     cracks.push({ pts: b.pts, base: bs, at: at + 0.1 });
   }
   // lids: the page over the hole, in shards that tip in (shuffled order)
@@ -357,7 +378,28 @@ export function buildHole(shape: Shape) {
   });
   add(body, "polygon", { points: points(shape.inner), fill: "#000" });
   add(body, "polygon", { points: points(shape.rim), fill: "none", stroke: INK, "stroke-width": f1(3.5 * s), "stroke-linejoin": "miter" });
-  return { svg, body, cracks };
+  return { svg, body, cracks, lines: cracksG };
+}
+
+/* One crack as its own element, for the copy of the hole that lies over the
+   falling pieces (exit.ts). `origin`: its root on the rim, within its box,
+   the point it grows from. */
+export function buildCrack(crack: Shape["cracks"][number]) {
+  const pad = 2;
+  const xs = crack.pts.map((p) => p[0]).concat(crack.base[0]), ys = crack.pts.map((p) => p[1]).concat(crack.base[1]);
+  const x = Math.min(...xs) - pad, y = Math.min(...ys) - pad, w = Math.max(...xs) - x + pad, h = Math.max(...ys) - y + pad;
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "cave-crack");
+  svg.setAttribute("width", f1(w));
+  svg.setAttribute("height", f1(h));
+  svg.setAttribute("viewBox", `${f1(x)} ${f1(y)} ${f1(w)} ${f1(h)}`);
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("style", `position:absolute;left:${f1(x)}px;top:${f1(y)}px;overflow:visible;display:block;pointer-events:none`);
+  const poly = document.createElementNS(NS, "polygon");
+  poly.setAttribute("points", points(crack.pts));
+  poly.setAttribute("fill", INK);
+  svg.appendChild(poly);
+  return { svg, origin: `${f1(crack.base[0] - x)}px ${f1(crack.base[1] - y)}px` };
 }
 
 /* One shard of the page over the hole, as its own element (it tips in 3D). */
@@ -397,13 +439,14 @@ export function buildLid(shape: Shape, lid: Shape["lids"][number]) {
    pixels to the element's own (1 on a page, 1/zoom on the canvas). */
 /** rot: a turn in the plane, degrees; clip: shown only within this many pixels of its centre (draw.ts) */
 export type Pose = { offset: number; easing?: string; tx: number; ty: number; sc: number; tilt: number; opacity: number; rot?: number; clip?: number };
-type FallOpts = { flat: boolean; w: number; h: number; dur: number; out?: boolean; unit?: number; rock?: number };
+type FallOpts = { flat: boolean; w: number; h: number; dur: number; out?: boolean; unit?: number };
 
 /* The fall as numbers: where the piece is (tx, ty: screen pixels from its
    place), its size, its tilt in degrees and its opacity, at each step.
    fallFrames turns these into keyframes for an element; draw.ts draws them. */
 export function fallPath(dx: number, dy: number, R: number, o: FallOpts): { poses: Pose[]; flat: boolean; turn: number } {
   const flat = o.flat || mode() === "flat";
+  if (o.out) return thrownPath(dx, dy, R, o, flat);
   const r0 = Math.hypot(dx, dy) || 1, ux = dx / r0, uy = dy / r0;
   // where its centre is as its leading edge starts over the rim
   const lead = Math.min(1.2 * R, (Math.abs(ux) * o.w + Math.abs(uy) * o.h) / 2);
@@ -434,18 +477,46 @@ export function fallPath(dx: number, dy: number, R: number, o: FallOpts): { pose
     const tilt = run < 1 ? TILT * over : TILT_LIP + (TILT - TILT_LIP) * over;
     path.push([slideT + t * dropT, pose(rho, (run < 1 ? 1 : SIZE_LIP) * depth, tilt, t < 0.45 ? 1 : 1 - (t - 0.45) / 0.55)]);
   }
-  // share of the timeline the flight takes (the rest is the rock on landing)
-  const share = o.out && o.rock ? 1 - o.rock : 1;
-  const poses: Pose[] = (o.out ? path.reverse() : path).map(([t, p]) => ({ offset: (o.out ? 1 - t : t) * share, easing: "linear", ...p }));
-  if (o.out && o.rock) {
-    // thrown out, a tilting piece lands leaning the other way a touch, then settles
-    const land = share;
-    if (!flat) {
-      poses[poses.length - 1].easing = EASE.out;
-      poses.push({ offset: land + (CLOCK.rock[0] / CLOCK.rock[1]) * (1 - land), easing: EASE.io, ...pose(r0, 1, -0.2 * TILT, 1) });
-    }
-    poses.push({ offset: 1, ...pose(r0, 1, 0, 1) });
+  const poses: Pose[] = path.map(([t, p]) => ({ offset: t, easing: "linear", ...p }));
+  return { poses, flat, turn: (Math.atan2(dy, dx) * 180) / Math.PI };
+}
+
+/* THE THROW, on Everything: up out of the hole as it would have dropped, then
+   one long glide home. Home and About arrive the same way (--ease-settle):
+   quickly at first, slower and slower, and at rest exactly where it belongs,
+   with nothing past it and back. (Until 2026-12-23 this was the fall played
+   backwards, so a far piece was still quick as it landed, leaned past flat
+   and rocked back.) dur: up and home, the settling included. */
+function thrownPath(dx: number, dy: number, R: number, o: FallOpts, flat: boolean): { poses: Pose[]; flat: boolean; turn: number } {
+  const r0 = Math.hypot(dx, dy) || 1, ux = dx / r0, uy = dy / r0;
+  const lead = Math.min(1.2 * R, (Math.abs(ux) * o.w + Math.abs(uy) * o.h) / 2);
+  const lip = Math.min(r0, R * LIP + lead * 0.5), run = r0 - lip;
+  const near = run < 1; // home is at the rim: it only rises
+  const riseT = near ? 1 : Math.min(0.5, CLOCK.drop / o.dur), glideT = 1 - riseT;
+  // how quickly the glide spends its speed: as Home's curve, or a touch less
+  // where the rise can't carry a far piece over the rim that fast
+  const carry = 2.9 * lip;
+  const pow = near ? 3 : Math.max(2.5, Math.min(3, (carry * glideT) / (run * riseT)));
+  const v0 = near ? 0 : Math.min(carry, ((pow * run) / glideT) * riseT);
+  const at = (offset: number, rho: number, sc: number, tilt: number, opacity: number): Pose => {
+    const ff = 1 - rho / r0;
+    return { offset, easing: "linear", tx: -dx * ff, ty: -dy * ff, sc, tilt, opacity };
+  };
+  const poses: Pose[] = [];
+  const NR = near ? 24 : 12, NG = 20;
+  for (let i = 0; i <= NR; i++) {
+    // (a piece that only rises settles as it does)
+    const q = i / NR, t = near ? Math.pow(1 - q, 2) : 1 - q; // t: how far down the hole it still is
+    const rho = Math.max(0, lip - v0 * (t - 2 * t * t + t * t * t) - lip * (3 * t * t - 2 * t * t * t));
+    const over = 1 - Math.pow(1 - Math.min(1, t / 0.5), 3);
+    const tilt = near ? TILT * over : TILT_LIP + (TILT - TILT_LIP) * over;
+    poses.push(at(q * riseT, rho, (near ? 1 : SIZE_LIP) / (1 + 12 * t * t), tilt, t < 0.45 ? 1 : 1 - (t - 0.45) / 0.55));
   }
+  for (let i = 1; !near && i <= NG; i++) {
+    const g = i / NG, left = Math.pow(1 - g, pow);
+    poses.push(at(riseT + g * glideT, r0 - run * left, 1 - (1 - SIZE_LIP) * left, TILT_LIP * left, 1));
+  }
+  poses[poses.length - 1] = { ...at(1, r0, 1, 0, 1) };
   return { poses, flat, turn: (Math.atan2(dy, dx) * 180) / Math.PI };
 }
 

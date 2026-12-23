@@ -26,8 +26,10 @@ export type GalleryItem = {
   cta?: string;
   /** Small label pinned to the poster's top-right corner, e.g. "Must read". */
   flag?: string;
-  /** A snapshot of the thing itself, shown above the cursor chip. */
+  /** A snapshot of the thing itself, shown in the folder that rides the cursor. */
   demo?: string;
+  /** The folder takes this picture's own height instead of 16:9. */
+  demoFit?: boolean;
   badge: BadgeId;
   posterAlt: string;
   /** The UV varnish's two inks, from the poster's own palette. */
@@ -78,7 +80,7 @@ export default function PosterGallery({ groups }: { groups: GalleryGroup[] }) {
   const tipOn = useRef(false);
   const [tipText, setTipText] = useState("VIEW CASE STUDY");
   const [demo, setDemo] = useState<string | undefined>();
-  const demos = groups.flatMap((g) => g.items.map((i) => i.demo)).filter((d): d is string => !!d);
+  const demos = groups.flatMap((g) => g.items).filter((i) => !!i.demo);
   const glasses = useRef(new Map<string, Glass>());
 
   useEffect(() => {
@@ -157,13 +159,17 @@ export default function PosterGallery({ groups }: { groups: GalleryGroup[] }) {
     animate(g.glow, to, reduced ? { duration: 0 } : to > g.glow.get() ? GLOW_IN : GLOW_OUT);
   };
 
-  /* --- tooltip: the landing page's white chip, desktop pointers only --- */
+  /* --- tooltip: a white folder with the snapshot in it, desktop pointers only.
+     It opens beside the cursor, on whichever side has room. The side is picked
+     once per poster, so it never jumps across while you move over one. --- */
+  const tipLeft = useRef(false);
   const placeTip = (x: number, y: number) => {
     const el = tipRef.current;
     if (!el) return;
     // Measured each time: the line changes with the print under the cursor.
     const pad = 8;
-    el.style.left = `${Math.min(Math.max(pad, x + 14), window.innerWidth - el.offsetWidth - pad)}px`;
+    const at = tipLeft.current ? x - 14 - el.offsetWidth : x + 14;
+    el.style.left = `${Math.min(Math.max(pad, at), window.innerWidth - el.offsetWidth - pad)}px`;
     el.style.top = `${Math.min(Math.max(pad, y + 18), window.innerHeight - el.offsetHeight - pad)}px`;
   };
   const showTip = (on: boolean) => {
@@ -177,6 +183,8 @@ export default function PosterGallery({ groups }: { groups: GalleryGroup[] }) {
     if (e.pointerType !== "mouse") return;
     setTipText(item.cta ?? "VIEW CASE STUDY");
     setDemo(item.demo);
+    const right = e.currentTarget.getBoundingClientRect().right;
+    tipLeft.current = right + 14 + (tipRef.current?.offsetWidth ?? 0) > window.innerWidth - 8;
     const g = glassFor(item.id, e.currentTarget);
     if (g) {
       g.on = true;
@@ -304,21 +312,29 @@ export default function PosterGallery({ groups }: { groups: GalleryGroup[] }) {
       {typeof document !== "undefined" &&
         createPortal(
           <span className={`deck-tooltip gl-tooltip wt-tip${demos.length ? " gl-tooltip--demo" : ""}`} aria-hidden="true" ref={tipRef}>
-            {/* All of them stay mounted, so moving along the wall never waits
-                for a picture. */}
-            {demos.length > 0 && (
-              <span className="gl-demo">
-                {demos.map((src) => (
-                  <img key={src} src={src} alt="" decoding="async" className={src === demo ? "is-on" : undefined} />
-                ))}
-              </span>
-            )}
+            {/* The folder's tab. */}
             <span className="gl-tip-line">
               {tipText}
               <svg className="jr-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false">
                 <path d="M2.5 7.5 L7.5 2.5 M3.6 2.5 H7.5 V6.4" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="square" />
               </svg>
             </span>
+            {/* All of them stay mounted, so moving along the wall never waits
+                for a picture. */}
+            {demos.length > 0 && (
+              <span className="gl-folder">
+              <span className="gl-demo">
+                {demos.map((i) => (
+                  <span
+                    key={i.demo}
+                    className={`gl-shot${i.demoFit ? " gl-shot--fit" : ""}${i.demo === demo ? " is-on" : ""}`}
+                  >
+                    <img src={i.demo} alt="" decoding="async" />
+                  </span>
+                ))}
+              </span>
+              </span>
+            )}
           </span>,
           document.body
         )}

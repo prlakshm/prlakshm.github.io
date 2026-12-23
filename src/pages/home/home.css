@@ -378,8 +378,8 @@
    vh terms give the air back on taller screens. */
 @media (min-width: 1100px) {
   .hero {
-    padding-top: clamp(22px, calc(10vh - 46px), 116px);
-    padding-bottom: clamp(10px, calc(7.5vh - 46px), 96px);
+    padding-top: var(--hero-top);
+    padding-bottom: clamp(11px, calc(7.5vh - 45px), 97px);
   }
 
   .hero .hero-intro {
@@ -1611,8 +1611,8 @@
 /* Phones and tablets: the hero gives its empty space to the first posters. */
 @media (max-width: 1099px) {
   .wt--home .hero {
-    padding-top: clamp(20px, 4vh, 40px);
-    padding-bottom: clamp(20px, 3.4vh, 36px);
+    padding-top: var(--hero-top);
+    padding-bottom: clamp(21px, calc(3.4vh + 1px), 37px);
   }
 
   .wt--home .wk--gallery {
