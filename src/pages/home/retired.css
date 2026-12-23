@@ -1,0 +1,481 @@
+/* ==========================================================================
+   Retired posters (RetiredPosters.tsx): a cardboard box of prints, on the
+   right. The list of what's in it, or the print you pulled out, on the left.
+   ========================================================================== */
+
+.rp {
+  --gl-type: 13px;
+  --rp-gap: clamp(12px, 1.25vw, 20px);
+  margin-top: clamp(72px, 12vh, 128px);
+}
+
+.rp-stage {
+  position: relative;
+  display: grid;
+  /* the wall's five columns, so the print and the words line up with it */
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  column-gap: var(--rp-gap);
+  margin-top: clamp(14px, 1.4vw, 20px);
+  min-height: clamp(440px, 41vw, 620px);
+}
+
+.rp-slot {
+  grid-row: 1;
+  grid-column: 1 / 3;
+  align-self: center;
+  width: 82%;
+  aspect-ratio: 4 / 5;
+}
+
+.rp-words {
+  grid-row: 1;
+  grid-column: 3;
+  align-self: center;
+  position: relative;
+  z-index: 2;
+  padding-right: 12%;
+}
+
+.rp-bay {
+  grid-row: 1;
+  grid-column: 4 / 6;
+  margin-left: -8%;
+}
+
+/* --- The list -------------------------------------------------------------- */
+.rp-list {
+  grid-row: 1;
+  grid-column: 1 / 3;
+  align-self: center;
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity 260ms ease 120ms;
+}
+
+.rp-stage[data-out] .rp-list {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.rp-list li + li {
+  border-top: 1px solid color-mix(in srgb, var(--espresso) 16%, transparent);
+}
+
+.rp-row,
+.rp-words-in {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--gl-type);
+  line-height: 1.45;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.rp-row {
+  width: 100%;
+  margin: 0;
+  padding: 22px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 260ms var(--ease-settle);
+}
+
+.rp-row.is-lifted {
+  transform: translateX(8px);
+}
+
+.rp-row.is-lifted .gl-desc {
+  color: var(--espresso);
+}
+
+.rp-row:focus-visible,
+.rp-act:focus-visible {
+  outline: 2px solid var(--espresso);
+  outline-offset: 3px;
+}
+
+/* --- Words beside the print that's out ------------------------------------- */
+.rp-words-in {
+  animation: rp-words 420ms var(--ease-settle) 340ms both;
+}
+
+@keyframes rp-words {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.rp-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 10px;
+}
+
+.rp-act {
+  align-self: flex-start;
+  margin: 0;
+  padding: 5px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--mono-secondary);
+  -webkit-text-stroke: 0.3px currentColor;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.rp-act--open {
+  margin-top: 16px;
+  color: var(--espresso);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rp-act:hover {
+    color: var(--espresso);
+  }
+}
+
+/* --- The scene ------------------------------------------------------------- */
+.rp-view {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  perspective: 1500px;
+  pointer-events: none;
+}
+
+.rp-scene {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.rp-print {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  outline: none;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  background: #ddd;
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.14),
+    0 10px 22px -12px rgba(0, 0, 0, 0.4);
+  /* Motion places it; app.css puts a transition on every link */
+  transition: none;
+  will-change: transform;
+}
+
+.rp-print:active {
+  cursor: grabbing;
+}
+
+.rp-print.is-out {
+  cursor: pointer;
+}
+
+.rp-print > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* --- The box: origin at the middle of its floor ----------------------------- */
+.rp-box {
+  --kraft: #c89b68;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .9' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .19 0 0 0 0 .07 0 0 0 .55 -.12'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* the flutes of the corrugated board, just showing through */
+  --flutes: repeating-linear-gradient(90deg, rgba(82, 49, 18, 0.055) 0 1px, transparent 1px 6px);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  cursor: pointer;
+}
+
+.rp-face,
+.rp-flap,
+.rp-floor {
+  position: absolute;
+  display: block;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+.rp-face,
+.rp-flap {
+  background: var(--grain), var(--flutes), linear-gradient(var(--lit, transparent), var(--low, transparent)), var(--kraft);
+}
+
+.rp-face--front,
+.rp-face--back {
+  top: calc(var(--h) * -1);
+  left: calc(var(--w) / -2);
+  width: var(--w);
+  height: var(--h);
+}
+
+.rp-face--left,
+.rp-face--right {
+  top: calc(var(--h) * -1);
+  left: calc(var(--d) / -2);
+  width: var(--d);
+  height: var(--h);
+}
+
+.rp-face--front {
+  transform: translateZ(calc(var(--d) / 2));
+  --lit: rgba(255, 236, 208, 0.22);
+  --low: rgba(92, 54, 20, 0.12);
+  /* the cut edge of the board along the rim */
+  box-shadow: inset 0 2px 0 rgba(255, 236, 208, 0.55), inset 1px 0 0 rgba(255, 236, 208, 0.3);
+}
+
+.rp-face--right {
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2));
+  --lit: rgba(84, 48, 16, 0.26);
+  --low: rgba(66, 36, 10, 0.42);
+}
+
+/* only ever seen from inside, in shadow */
+.rp-face--back {
+  transform: translateZ(calc(var(--d) / -2));
+  --lit: rgba(74, 42, 14, 0.34);
+  --low: rgba(40, 20, 4, 0.72);
+}
+
+.rp-face--left {
+  transform: rotateY(90deg) translateZ(calc(var(--w) / -2));
+  --lit: rgba(74, 42, 14, 0.24);
+  --low: rgba(40, 20, 4, 0.66);
+}
+
+/* Flaps, folded out over the rim. Each hinges on its bottom edge. */
+.rp-flap {
+  --f: calc(var(--d) * 0.44);
+  bottom: var(--h);
+  height: var(--f);
+  transform-origin: 50% 100%;
+}
+
+.rp-flap--front,
+.rp-flap--back {
+  left: calc(var(--w) / -2);
+  width: var(--w);
+  clip-path: polygon(1.5% 0, 98.5% 0, 100% 100%, 0 100%);
+}
+
+.rp-flap--left,
+.rp-flap--right {
+  left: calc(var(--d) / -2);
+  width: var(--d);
+  clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
+}
+
+.rp-flap--front {
+  transform: translateZ(calc(var(--d) / 2 + 1px)) rotateX(-128deg);
+  --lit: rgba(255, 240, 216, 0.36);
+  --low: rgba(255, 240, 216, 0.2);
+}
+
+.rp-flap--back {
+  transform: translateZ(calc(var(--d) / -2)) rotateX(38deg);
+  --lit: rgba(74, 42, 14, 0.02);
+  --low: rgba(74, 42, 14, 0.24);
+}
+
+.rp-flap--right {
+  transform: rotateY(90deg) translateZ(calc(var(--w) / 2)) rotateX(-104deg);
+  --lit: rgba(255, 240, 216, 0.3);
+  --low: rgba(255, 240, 216, 0.1);
+}
+
+.rp-flap--left {
+  transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)) rotateX(-74deg);
+  --lit: rgba(255, 240, 216, 0.24);
+  --low: rgba(74, 42, 14, 0.12);
+}
+
+.rp-handle {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  width: 34%;
+  height: 13%;
+  border-radius: 99px;
+  background: #2c190a;
+  box-shadow: inset 0 3px 4px #150a02, 0 1px 0 rgba(255, 226, 186, 0.35);
+  transform: translateX(-50%);
+}
+
+/* Stamped on the front */
+.rp-ink {
+  position: absolute;
+  left: 8%;
+  bottom: 11%;
+  font-family: var(--font-mono);
+  font-size: calc(var(--w) * 0.082);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #3b210c;
+  opacity: 0.86;
+}
+
+.rp-ink--small {
+  right: 8%;
+  left: auto;
+  font-size: calc(var(--w) * 0.034);
+  letter-spacing: 0.06em;
+}
+
+.rp-floor {
+  top: calc(var(--d) * -0.95);
+  left: calc(var(--w) * -0.8);
+  width: calc(var(--w) * 1.6);
+  height: calc(var(--d) * 1.9);
+  transform: rotateX(90deg) translateZ(-1px);
+  background: radial-gradient(closest-side, rgba(15, 23, 42, 0.42) 40%, rgba(15, 23, 42, 0.14) 72%, transparent);
+  pointer-events: none;
+}
+
+/* --- The burst -------------------------------------------------------------- */
+.rp-burst {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  visibility: hidden;
+  background: var(--parchment);
+}
+
+.rp-burst > iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.rp-burst-print {
+  position: absolute;
+  max-width: none;
+  will-change: transform, opacity;
+}
+
+.rp-lock {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* --- Tablets: the list and the box, half each ------------------------------ */
+@media (max-width: 1099px) {
+  .rp-stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 0;
+  }
+
+  .rp-list,
+  .rp-slot,
+  .rp-words {
+    grid-column: 1;
+  }
+
+  .rp-list {
+    grid-row: 1 / 3;
+  }
+
+  .rp-slot {
+    grid-row: 1;
+    width: 76%;
+    margin-top: 24px;
+  }
+
+  .rp-words {
+    grid-row: 2;
+    align-self: start;
+    min-height: 190px;
+    padding-top: 14px;
+  }
+
+  .rp-bay {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    margin-left: 0;
+  }
+}
+
+/* --- Phones: the box under the list ---------------------------------------- */
+@media (max-width: 767px) {
+  .rp {
+    --gl-type: 12px;
+  }
+
+  .rp-stage {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: 16px;
+  }
+
+  .rp-list {
+    grid-row: 1;
+    grid-column: 1 / 3;
+  }
+
+  .rp-row {
+    padding: 14px 0;
+  }
+
+  .rp-slot {
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .rp-words {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: center;
+    padding: 0;
+  }
+
+  .rp-bay {
+    grid-row: 2;
+    grid-column: 1 / 3;
+    height: 400px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rp-list,
+  .rp-row,
+  .rp-act {
+    transition: none;
+  }
+
+  .rp-words-in {
+    animation: none;
+  }
+}

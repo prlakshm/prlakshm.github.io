@@ -17,7 +17,9 @@ import { mountTitleGoldLight } from "./titleGoldLight.js";
    longer mounted here (their components are kept); About is its own page. */
 
 function Home() {
-  const { pathname, state } = useLocation();
+  const { pathname, state, search } = useLocation();
+  // MOCK: #/?cards=cases, the case study cards (CaseCards.tsx)
+  const cases = new URLSearchParams(search).get("cards") === "cases";
   const heroRef = useRef<HTMLElement>(null);
 
   /* #/projects, and WORK pressed on another page, land here and scroll to the
@@ -239,7 +241,7 @@ function Home() {
   }, []);
 
   return (
-    <div className="wt wt--home">
+    <div className={`wt wt--home${cases ? " wt--cases" : ""}`}>
       <WtNav />
 
       <main>
@@ -249,9 +251,9 @@ function Home() {
               without expanding the block past the title. */}
           <div className="hero-block enter">
             <h1 className="hero-title">
-              hi, i&rsquo;m pranavi ram
-              <span className="hero-title-gold hero-title-gold--auto" aria-hidden="true">hi, i&rsquo;m pranavi ram</span>
-              <span className="hero-title-gold hero-title-gold--pointer" aria-hidden="true">hi, i&rsquo;m pranavi ram</span>
+              hi, i&rsquo;m pranavi&nbsp;ram
+              <span className="hero-title-gold hero-title-gold--auto" aria-hidden="true">hi, i&rsquo;m pranavi&nbsp;ram</span>
+              <span className="hero-title-gold hero-title-gold--pointer" aria-hidden="true">hi, i&rsquo;m pranavi&nbsp;ram</span>
               <span className="hero-pron wt-tip" aria-hidden="true">
                 Pronounced <em>Pren-Uh-Vi Ram</em> (Like Palm)
               </span>

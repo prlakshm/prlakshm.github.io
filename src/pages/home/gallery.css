@@ -1,8 +1,8 @@
 /* ==========================================================================
    Poster gallery (PosterGallery.tsx)
-   All five posters on one wall, grouped under mono placards, each with a
-   museum label. Sharp-cornered glass prints that lean toward the cursor; the
-   white cursor chip says where a click goes. Below 1100px each group takes its own row.
+   All five posters on one wall under a mono placard, each with a museum
+   label. Sharp-cornered glass prints that lean toward the cursor; the
+   white cursor chip says where a click goes. Below 1100px the wall is three across.
    ========================================================================== */
 
 .gl-wall {
@@ -225,9 +225,7 @@
   text-wrap: pretty;
 }
 
-/* --- Narrower than five good-sized prints: two rows -----------------------
-   Case studies on the first, concepts on the second, on the same columns, so
-   the concepts stay left-aligned and the last slot is simply left empty. */
+/* --- Narrower than five good-sized prints: three across, then the other two */
 @media (max-width: 1099px) {
   .gl-wall {
     display: flex;
@@ -237,27 +235,29 @@
 
   .gl-group {
     display: grid;
-    grid-template-columns: repeat(var(--gl-max), minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: var(--gl-g);
-    row-gap: clamp(14px, 1.4vw, 20px);
+    row-gap: clamp(28px, 4vw, 40px);
   }
 
   .gl-placard {
     grid-row: 1;
-    grid-column: 1 / span var(--n);
+    grid-column: 1 / -1;
+    margin-bottom: calc(-1 * clamp(14px, 2.6vw, 20px)); /* keeps the placard close to its first row */
   }
 
   .gl-card {
-    grid-row: 2;
+    grid-row: auto;
     grid-column: auto;
   }
 }
 
-/* Phones: three across would be thumbnails, so each row swipes instead, the
-   next print peeking in. Still two rows, case studies first. */
+/* Phones: three across would be thumbnails, so the wall is one row you swipe,
+   the next print peeking in. */
 @media (max-width: 767px) {
   .gl-group {
     grid-template-columns: repeat(var(--n), 62vw);
+    row-gap: 14px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
@@ -272,6 +272,7 @@
   }
 
   .gl-card {
+    grid-row: 2;
     scroll-snap-align: start;
   }
 
@@ -280,6 +281,7 @@
     position: sticky;
     left: 0;
     width: calc(100vw - 2 * var(--wk-pad, 16px));
+    margin-bottom: 0;
   }
 
   .gl-wall {
@@ -336,4 +338,41 @@
     radial-gradient(circle at 0 50%, transparent var(--notch), #000 calc(var(--notch) + 0.6px)),
     radial-gradient(circle at 100% 50%, transparent var(--notch), #000 calc(var(--notch) + 0.6px));
   mask-composite: intersect;
+}
+
+/* The cursor chip on the wall, with a snapshot of the project above its line. */
+.gl-tooltip--demo {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 6px;
+}
+
+.gl-demo {
+  position: relative;
+  display: block;
+  width: clamp(240px, 20vw, 320px);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #0b0b0f;
+}
+
+.gl-demo > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.gl-demo > img.is-on {
+  opacity: 1;
+}
+
+.gl-tip-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 5px 2px;
 }

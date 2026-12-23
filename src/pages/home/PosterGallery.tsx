@@ -9,9 +9,8 @@ import {
 import { prefersReducedMotion } from "./interactions.js";
 import "./gallery.css";
 
-/* The gallery: every poster on one wall, case studies then concepts, each
-   group under its own placard. Under each print a museum label: the project,
-   what and when, and one line on what it is. The prints are glass: hover one
+/* The gallery: every poster on one wall, under one placard ("Case studies").
+   Under each print a museum label: the project, what and when, and one line on what it is. The prints are glass: hover one
    and it leans toward the cursor, the light catching it, while the white chip
    that rides the cursor says where a click goes. Below desktop widths the wall
    becomes a rail you swipe along. */
@@ -27,6 +26,8 @@ export type GalleryItem = {
   cta?: string;
   /** Small label pinned to the poster's top-right corner, e.g. "Must read". */
   flag?: string;
+  /** A snapshot of the thing itself, shown above the cursor chip. */
+  demo?: string;
   badge: BadgeId;
   posterAlt: string;
   /** The UV varnish's two inks, from the poster's own palette. */
@@ -76,6 +77,8 @@ export default function PosterGallery({ groups }: { groups: GalleryGroup[] }) {
   const tipRef = useRef<HTMLSpanElement>(null);
   const tipOn = useRef(false);
   const [tipText, setTipText] = useState("VIEW CASE STUDY");
+  const [demo, setDemo] = useState<string | undefined>();
+  const demos = groups.flatMap((g) => g.items.map((i) => i.demo)).filter((d): d is string => !!d);
   const glasses = useRef(new Map<string, Glass>());
 
   useEffect(() => {
@@ -173,6 +176,7 @@ export default function PosterGallery({ groups }: { groups: GalleryGroup[] }) {
   const onEnter = (item: GalleryItem, e: React.PointerEvent<HTMLAnchorElement>) => {
     if (e.pointerType !== "mouse") return;
     setTipText(item.cta ?? "VIEW CASE STUDY");
+    setDemo(item.demo);
     const g = glassFor(item.id, e.currentTarget);
     if (g) {
       g.on = true;
@@ -233,12 +237,11 @@ export default function PosterGallery({ groups }: { groups: GalleryGroup[] }) {
      placard's rule ends where its group does. Narrower, each group is its own
      row (see gallery.css), so placement goes through custom properties. */
   const cols = groups.map((g) => `repeat(${g.items.length}, var(--gl-col))`).join(" var(--gl-split) ");
-  const widest = Math.max(...groups.map((g) => g.items.length));
   let col = 1;
 
   return (
     <>
-      <div className="gl-wall" style={{ "--gl-cols": cols, "--gl-max": widest } as React.CSSProperties}>
+      <div className="gl-wall" style={{ "--gl-cols": cols } as React.CSSProperties}>
         {groups.map((g) => {
           const start = col;
           col += g.items.length + 1;
@@ -300,11 +303,22 @@ export default function PosterGallery({ groups }: { groups: GalleryGroup[] }) {
           its fixed positioning. */}
       {typeof document !== "undefined" &&
         createPortal(
-          <span className="deck-tooltip gl-tooltip wt-tip" aria-hidden="true" ref={tipRef}>
-            {tipText}
-            <svg className="jr-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false">
-              <path d="M2.5 7.5 L7.5 2.5 M3.6 2.5 H7.5 V6.4" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="square" />
-            </svg>
+          <span className={`deck-tooltip gl-tooltip wt-tip${demos.length ? " gl-tooltip--demo" : ""}`} aria-hidden="true" ref={tipRef}>
+            {/* All of them stay mounted, so moving along the wall never waits
+                for a picture. */}
+            {demos.length > 0 && (
+              <span className="gl-demo">
+                {demos.map((src) => (
+                  <img key={src} src={src} alt="" decoding="async" className={src === demo ? "is-on" : undefined} />
+                ))}
+              </span>
+            )}
+            <span className="gl-tip-line">
+              {tipText}
+              <svg className="jr-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+                <path d="M2.5 7.5 L7.5 2.5 M3.6 2.5 H7.5 V6.4" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="square" />
+              </svg>
+            </span>
           </span>,
           document.body
         )}

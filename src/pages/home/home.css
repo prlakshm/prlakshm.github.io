@@ -373,6 +373,33 @@
   }
 }
 
+/* First screen on a laptop: whole posters plus their name and company line.
+   The room comes from empty space, never from the title or the prints; the
+   vh terms give the air back on taller screens. */
+@media (min-width: 1100px) {
+  .hero {
+    padding-top: clamp(22px, calc(10vh - 46px), 116px);
+    padding-bottom: clamp(10px, calc(7.5vh - 46px), 96px);
+  }
+
+  .hero .hero-intro {
+    margin-top: clamp(14px, calc(3.2vh - 9px), 36px);
+  }
+
+  .hero .hero-intro > .wt-tiles--hero {
+    margin-top: 12px;
+    zoom: 0.86; /* 56px gears to 48px */
+  }
+
+  .wt--home .wk--gallery {
+    padding-top: 10px;
+  }
+
+  .wt--home .gl-wall {
+    row-gap: 14px;
+  }
+}
+
 /* --- Journal shelf ------------------------------------------------------- */
 .shelf {
   /* One minor grid pull — two steps overlapped the hero contact tiles.
@@ -1578,5 +1605,40 @@
 @media (max-width: 767px) {
   .hero-title {
     --title-highlight-cap: #c4c4c4;
+  }
+}
+
+/* Phones and tablets: the hero gives its empty space to the first posters. */
+@media (max-width: 1099px) {
+  .wt--home .hero {
+    padding-top: clamp(20px, 4vh, 40px);
+    padding-bottom: clamp(20px, 3.4vh, 36px);
+  }
+
+  .wt--home .wk--gallery {
+    padding-top: 10px;
+  }
+
+  .wt--home .hero-col--copy .line {
+    text-wrap: balance;
+  }
+}
+
+/* Tablets: the first line may run past the title rather than drop one word. */
+@media (min-width: 600px) and (max-width: 1099px) {
+  .wt--home .hero-col--copy {
+    max-width: none;
+  }
+
+  .wt--home .hero-col--copy .line {
+    white-space: nowrap;
+  }
+}
+
+/* Small laptops: the title keeps its full size, so both text columns fit
+   under it with the same gap as on larger screens. */
+@media (min-width: 1100px) and (max-width: 1439px) {
+  .wt--home .hero-title {
+    font-size: 100px;
   }
 }

@@ -386,6 +386,8 @@ figure img,.shot img{display:block;width:100%;height:auto;border:1px solid var(-
   line-height:1;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
 .stats span{font-family:var(--fm);font-size:var(--fs-body);line-height:1.5;color:var(--body);
   max-width:20ch}
+/* The big figure's ink sits 1.5px below its box center; match the label to it. */
+.stats li > span{position:relative;top:1.5px}
 /* Bottom padding matches the top margin exactly, so the figure is inset from the
    prose by the same amount above and below. Overrides .findings, whose -16px trim
    suits the observed-session stats: those end on a line-height:1 figure, while
@@ -716,7 +718,7 @@ body{overflow-wrap:break-word}
     <a href="#insight"><span class="n">02</span>Insights</a>
     <a href="#decisions"><span class="n">03</span>Decisions</a>
     <a href="#built"><span class="n">04</span>Behavior</a>
-    <a href="#changed"><span class="n">05</span>What changed</a>
+    <a href="#changed"><span class="n">05</span>Iteration</a>
     <a href="#limits"><span class="n">06</span>Outcome</a>
   </nav>
   <div class="prog" id="prog">
@@ -931,11 +933,11 @@ body{overflow-wrap:break-word}
 
 <!-- 05 -->
 <section id="changed">
-  <div class="sechead rv"><p class="lab">05 &mdash; What changed</p>
+  <div class="sechead rv"><p class="lab">05 &mdash; Iteration</p>
     <h2>Testing killed the idea I liked.</h2></div>
   <div class="stack rv d1">
     <p>Only titles within the subpage category can get recommended. I changed the rail heading based on the subpage so users know to expect something different.</p>
-    <p>&ldquo;Blind Date with a [theme]&rdquo; was a name I was attached to. It landed with 18&ndash;25s, but was misunderstood by older viewers. They read it literally and expected a movie with dating involved.</p>
+    <p>&ldquo;Blind Date with a [theme]&rdquo; was a name I was attached to. It landed with 18&ndash;25s, but older testers misunderstood it. They read it literally and expected a movie with dating involved.</p>
   </div>
   <div class="two rv d2">
     <figure class="shot">
@@ -962,7 +964,7 @@ body{overflow-wrap:break-word}
   </div>
   <p>Rejected: &ldquo;Blind Date with a [theme].&rdquo; It didn&rsquo;t land for all ages. It overran the title&rsquo;s fixed width and took up two lines, which was atypical in the app.</p>
   <div class="flag rv d2">
-    <p>Chosen: &ldquo;Surprise [theme].&rdquo; Short and sweet. If you were on the Home page, you would see this as a general &ldquo;Surprise For Me&rdquo; rail.</p>
+    <p>Chosen: &ldquo;Surprise [theme].&rdquo; Short and sweet. 4 testers preferred it vs. 3 for &ldquo;Blind Date.&rdquo; If you were on the Home page, you would see this as a general &ldquo;Surprise For Me&rdquo; rail.</p>
   </div>
 </section>
 
@@ -971,7 +973,14 @@ body{overflow-wrap:break-word}
   <div class="sechead rv"><p class="lab">06 &mdash; Outcome</p>
     <h2>Not shipped. Still measurable.</h2></div>
   <div class="stack rv d1">
-    <p>Designed across TV, desktop, and mobile. The concept was tested and presented to product, but it wasn&rsquo;t picked up. If it was shipped, here are the metrics I would measure:</p>
+    <figure class="findings rv d2">
+      <ul class="stats">
+        <li><b>2 rounds</b><span>of testing</span></li>
+        <li><b>3</b><span>product leaders pitched to</span></li>
+      </ul>
+    </figure>
+    <p>Designed across TV, desktop and mobile. After round 1, I moved to frosted tiles and 2-3 word clues. Round 2 tested them with new people.</p>
+    <p>The concept was presented to product, but it wasn&rsquo;t picked up. If it was shipped, here are the metrics I would measure:</p>
   </div>
   <figure class="findings results-metrics rv d2">
     <ul class="stats">

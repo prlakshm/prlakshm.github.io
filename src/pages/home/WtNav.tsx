@@ -38,6 +38,8 @@ type NavBarProps = {
   /** The WORK and ABOUT items, each with its .nav-rule. */
   work: ReactNode;
   about: ReactNode;
+  /** What the canvas (/everything/) is called in the bar. */
+  canvasLabel?: string;
   /** Tuck the bar away while reading down and bring it back on the way up
       (the case studies). Home and About keep it pinned: the card has to stay
       on screen for stamps to land in it. */
@@ -51,7 +53,7 @@ type NavBarProps = {
 const onGalleryPage = () =>
   typeof window !== "undefined" && window.location.pathname.replace(/\/+$/, "") === "/everything";
 
-export function NavBar({ work, about, autoHide = false, onHome }: NavBarProps) {
+export function NavBar({ work, about, canvasLabel = "EVERYTHING", autoHide = false, onHome }: NavBarProps) {
   const rootRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
@@ -259,7 +261,7 @@ export function NavBar({ work, about, autoHide = false, onHome }: NavBarProps) {
             <li>{work}</li>
             <li>
               <a href="/everything/" aria-current={onGalleryPage() ? "page" : undefined}>
-                EVERYTHING
+                {canvasLabel}
                 <span className="nav-rule" aria-hidden="true" />
               </a>
             </li>
@@ -279,7 +281,9 @@ export function NavBar({ work, about, autoHide = false, onHome }: NavBarProps) {
 }
 
 export default function WtNav() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  // MOCK: the new names, shown only on #/?cards=cases for now
+  const renamed = new URLSearchParams(search).get("cards") === "cases";
   const navigate = useNavigate();
   const onCleanAbout = window.location.pathname.replace(/\/+$/, "") === "/about";
   // About and the gallery are their own pages: going home means loading it
@@ -300,9 +304,10 @@ export default function WtNav() {
   return (
     <NavBar
       onHome={goHome}
+      canvasLabel={renamed ? "PLAYGROUND" : undefined}
       work={
         <button type="button" onClick={goHome}>
-          GALLERY
+          {renamed ? "WORK" : "GALLERY"}
           <span className="nav-rule" aria-hidden="true" />
         </button>
       }

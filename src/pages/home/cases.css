@@ -1,0 +1,449 @@
+/* ==========================================================================
+   MOCK: case study cards + the poster spread (CaseCards.tsx, #/?cards=cases)
+   ========================================================================== */
+
+/* --- Hero: the usual centred block, with a little less air around it ------- */
+@media (min-width: 768px) {
+  .wt--cases .hero {
+    padding-top: clamp(36px, 8vh, 92px);
+    padding-bottom: clamp(32px, 6vh, 76px);
+  }
+}
+
+/* --- Cards: the white folder from the end of Textile (.tabbody there) ------ */
+.cc {
+  --gl-type: 13px;
+  --gl-g: clamp(12px, 1.25vw, 20px);
+}
+
+/* the poster wall pulls its first row up under the placard on tablets */
+.cc .gl-placard {
+  margin-bottom: 0;
+}
+
+.cc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gl-g);
+  margin-top: clamp(14px, 1.4vw, 20px);
+}
+
+/* Two across the full width; each card is as tall as its picture and words. */
+.cc-card {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  /* 34px and 36px on a 1440 screen */
+  padding: clamp(16px, 2.361vw, 38px) clamp(16px, 2.5vw, 40px);
+  border: 1px solid #cfcfcf;
+  border-radius: 14px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+.cc-card .gl-label {
+  padding: clamp(13px, 1.25vw, 20px) 0 0;
+}
+
+.cc-card .gl-desc {
+  margin-top: 5px;
+}
+
+.cc-stage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+}
+
+.cc-shot {
+  display: block;
+  width: 100%;
+}
+
+.cc-shot > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* The bezel from Mixr's case study (.device in public/mixr/index.html). */
+.cc-shot--phone {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding: clamp(5px, 0.62vw, 9px);
+  border-radius: clamp(21px, 2.9vw, 42px);
+  background: linear-gradient(150deg, #2b2b33, #0d0d12 42%, #1c1c22);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 1px 0 rgba(255, 255, 255, 0.16) inset;
+}
+
+.cc-shot--phone > img {
+  aspect-ratio: auto;
+  border-radius: clamp(16px, 2.3vw, 33px);
+}
+
+.cc-shot--phone::before,
+.cc-shot--phone::after {
+  content: "";
+  position: absolute;
+  height: 2px;
+  border-radius: 2px;
+  background: #3a3a44;
+}
+
+.cc-shot--phone::before {
+  top: -1.5px;
+  left: 22%;
+  width: 9%;
+}
+
+.cc-shot--phone::after {
+  right: 26%;
+  bottom: -1.5px;
+  width: 12%;
+}
+
+/* The TV: the phone's metal and light edge, square corners, a low stand. */
+.cc-shot--tv {
+  position: relative;
+  width: 85%;
+  box-sizing: border-box;
+  padding: clamp(3px, 0.36vw, 5px);
+  border-radius: clamp(4px, 0.5vw, 7px);
+  background: linear-gradient(150deg, #2b2b33, #0d0d12 42%, #1c1c22);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 1px 0 rgba(255, 255, 255, 0.16) inset;
+  /* centred with its stand, not without it */
+  transform: translateY(-4.8%);
+}
+
+.cc-shot--tv > img {
+  border-radius: 2px;
+}
+
+.cc-shot--tv::before,
+.cc-shot--tv::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* neck, then foot */
+.cc-shot--tv::before {
+  top: calc(100% + 1px);
+  width: 9%;
+  height: 8%;
+  background: linear-gradient(#17171c, #2b2b33);
+}
+
+.cc-shot--tv::after {
+  top: calc(108% + 1px);
+  width: 30%;
+  height: 1.8%;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(90deg, #24242b, #3a3a44 50%, #24242b);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cc-card:hover {
+    border-color: #a8a8a8;
+  }
+}
+
+.cc-card:focus-visible {
+  outline: 2px solid var(--espresso);
+  outline-offset: 3px;
+}
+
+/* --- Posters: an open spread, all eight in view ---------------------------- */
+.ps-placard {
+  margin-top: clamp(72px, 11vh, 120px);
+}
+
+.ps-spread {
+  /* eight prints, each 24% covered by the next, exactly fill the row */
+  --ps-over: 0.24;
+  --ps-w: calc(100% / (8 - 7 * var(--ps-over)));
+  display: flex;
+  margin: 0;
+  /* the ends dip and lean, so they need room */
+  padding: 34px 1.6% 56px;
+  list-style: none;
+}
+
+.ps-item {
+  position: relative;
+  flex: 0 0 var(--ps-w);
+  min-width: 0;
+  /* stacked in the middle: each print 3.5 steps x its place from the centre */
+  transform: translateX(calc(var(--t) * -3.5 * (1 - var(--ps-over)) * 100%)) rotate(calc(var(--t) * 7deg));
+}
+
+.ps-spread.is-open .ps-item {
+  transform: translateY(calc(var(--t) * var(--t) * 26px)) rotate(calc(var(--t) * 5deg));
+  transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ps-item + .ps-item {
+  margin-left: calc(-1 * var(--ps-w) * var(--ps-over));
+}
+
+.ps-print {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 14px 24px -14px rgba(0, 0, 0, 0.45);
+  transition: transform 260ms var(--ease-settle);
+}
+
+.ps-print > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ps-name {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--espresso);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+/* The one you point at comes to the front, straight and whole. */
+.ps-item:focus-within {
+  z-index: 2;
+}
+
+.ps-print:focus-visible {
+  outline: 2px solid var(--espresso);
+  outline-offset: 3px;
+  transform: translateY(-14px) rotate(calc(var(--t) * -5deg)) scale(1.06);
+}
+
+.ps-print:focus-visible .ps-name {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ps-item:hover {
+    z-index: 3;
+  }
+
+  .ps-print:hover {
+    transform: translateY(-14px) rotate(calc(var(--t) * -5deg)) scale(1.06);
+  }
+
+  .ps-print:hover .ps-name {
+    opacity: 1;
+  }
+}
+
+/* Phones: cards one per row; posters four by two, still all at once. */
+@media (max-width: 767px) {
+  .cc {
+    --gl-type: 12px;
+  }
+
+  .cc-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .ps-spread {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    padding: 18px 0 0;
+  }
+
+  .ps-item,
+  .ps-item + .ps-item,
+  .ps-spread.is-open .ps-item {
+    margin: 0;
+    transform: none;
+  }
+
+  .ps-name {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-print,
+  .ps-name,
+  .ps-spread.is-open .ps-item {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   MOCK, second version (&posters=box): a row of five posters on top, and all
+   eight standing in a box at the end
+   ========================================================================== */
+
+/* --- The row: the poster wall without its placard and labels --------------- */
+.cc-rail {
+  position: relative;
+  margin-bottom: clamp(40px, 6vh, 64px);
+}
+
+.cc-rail .gl-label {
+  display: none;
+}
+
+/* still there for screen readers, and to start the entrance on phones */
+.cc-rail .gl-placard {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.cc-rail .gl-card {
+  grid-row: 1;
+}
+
+@media (min-width: 768px) and (max-width: 1099px) {
+  .cc-rail .gl-group {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* --- The box --------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .bx {
+    position: relative;
+  }
+
+  /* the back wall, just showing behind the posters */
+  .bx::before {
+    content: "";
+    position: absolute;
+    right: 1%;
+    bottom: 0;
+    left: 1%;
+    aspect-ratio: 98 / 11;
+    box-sizing: border-box;
+    border: 1px solid #cfcfcf;
+    border-radius: 10px;
+    background: #e6e8eb;
+  }
+
+  .bx .ps-spread {
+    --ps-over: 0.36;
+    position: relative;
+    /* room for a poster to come up */
+    padding: 7.5% 3% 0.8%;
+    /* open at the top, closed at the bottom of the box */
+    clip-path: inset(-40px -40px 0 -40px);
+  }
+
+  .bx .ps-item {
+    transform: translateY(62%);
+  }
+
+  .bx .ps-spread.is-open .ps-item {
+    transform: rotate(calc(var(--t) * 1.6deg));
+    transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 45ms);
+  }
+
+  .bx .ps-name {
+    display: none;
+  }
+
+  /* The front: the same white card as the case studies. */
+  .bx-front {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 100 / 9;
+    box-sizing: border-box;
+    border: 1px solid #cfcfcf;
+    border-radius: 14px;
+    background: #fff;
+  }
+
+  /* The slot you'd see, not the print, takes the hover, so a poster on its
+     way up can't slip out from under the cursor. */
+  .bx .ps-print:hover {
+    transform: none;
+  }
+
+  .bx .ps-print:focus-visible {
+    transform: translateY(-34%);
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .bx .ps-item:hover .ps-print {
+    transform: translateY(-34%);
+  }
+}
+
+.bx-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--gl-type);
+  line-height: 1.45;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--espresso);
+  -webkit-text-stroke: 0.4px currentColor;
+}
+
+/* Phones: all eight, four by two, inside the same white card. */
+@media (max-width: 767px) {
+  .bx {
+    margin-top: 14px;
+    padding: 16px;
+    border: 1px solid #cfcfcf;
+    border-radius: 14px;
+    background: #fff;
+  }
+
+  .bx .ps-spread {
+    padding: 0;
+  }
+
+  .bx-front {
+    display: none;
+  }
+}

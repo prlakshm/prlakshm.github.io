@@ -14,6 +14,8 @@ import {
 import { ExternalArrow } from "./WtNav.js";
 import { prefersReducedMotion } from "./interactions.js";
 import PosterGallery from "./PosterGallery.js";
+import CaseCards from "./CaseCards.js";
+import RetiredPosters from "./RetiredPosters.js";
 import PosterRail, { type RailItem } from "./PosterRail.js";
 import "./work.css";
 
@@ -30,9 +32,9 @@ import "./work.css";
    for comparison with ?cards= on the route
    (#/?cards=gallery | rail | still | print | reveal). */
 
-type Variant = "gallery" | "rail" | "print" | "still" | "reveal";
-const VARIANTS: Variant[] = ["gallery", "rail", "print", "still", "reveal"];
-type CardVariant = Exclude<Variant, "gallery" | "rail">;
+type Variant = "gallery" | "cases" | "rail" | "print" | "still" | "reveal";
+const VARIANTS: Variant[] = ["gallery", "cases", "rail", "print", "still", "reveal"];
+type CardVariant = Exclude<Variant, "gallery" | "cases" | "rail">;
 
 type Work = {
   cta?: string;
@@ -47,6 +49,8 @@ type Work = {
   loopBg: string;
   badge: BadgeId;
   posterAlt: string;
+  /** What it looks like in use: the snapshot that rides the cursor. */
+  demo?: string;
 };
 
 const ASSET = "/home/work/";
@@ -56,9 +60,10 @@ const CASE_STUDIES: Work[] = [
     /* The HBO Max slot. The id stays "surprise-rail" because it names the
        poster and loop files (/home/work/surprise-rail-*), which are the chrome
        HBO Max logo and fit either study. It now opens Personalized
-       Descriptions; Surprise Rail is archived — see SURPRISE_RAIL_ARCHIVE. */
+       Descriptions; Surprise Rail has its own print below ("surprise-eye"). */
     id: "surprise-rail",
-    title: "Designing AI agents to write personalized descriptions",
+    demo: "/personalized-descriptions/art/tv.webp?v=4",
+    title: "Designing AI agents to write descriptions for 128M viewers",
     tag: "Personalized Descriptions · HBO Max · 2025",
     flag: "Must read",
     href: "/personalized-descriptions/",
@@ -68,8 +73,42 @@ const CASE_STUDIES: Work[] = [
     posterAlt: "HBO Max poster: a chrome HBO Max logo.",
   },
   {
+    id: "textile",
+    demo: "/textile/art/hero-split.webp?v=3",
+    title: "Turning layers into cross stitch or quilt patterns, 400+ users",
+    tag: "Textile · figma shader · 2026",
+    href: "/textile/",
+    tint: ["#e6e2cc", "#b9b594"],
+    loopBg: "#efede2",
+    badge: "read",
+    posterAlt: "Textile poster: black cross-stitch flowers on cream beside the word Textile repeated sideways in red.",
+  },
+  {
+    id: "origami-motion",
+    demo: "/home/work/wide/origami-four.webp",
+    title: "Folding frames into origami shapes, 4.4K+ views on X",
+    tag: "Origami Motion · figma plugin · 2026",
+    href: "/origami-motion/",
+    tint: ["#fbbec9", "#45d4cf"],
+    loopBg: "#f0f0f4",
+    badge: "read",
+    posterAlt: "Origami Motion poster: five teal paper cranes hanging on cords around a pink house that reads ORIGAMI MOTION, with FIGMA PLUGIN below.",
+  },
+  {
+    id: "surprise-eye",
+    demo: "/surprise-rail/art/one-rail.jpg",
+    title: "Designing a themed rail for HBO Max, pitched to 3 product leaders",
+    tag: "Surprise Rail · HBO Max · 2025",
+    href: "/surprise-rail/",
+    tint: ["#8c95be", "#edefe5"],
+    loopBg: "#8c95be",
+    badge: "read",
+    posterAlt: "Surprise Rail poster: a wide eye in a black burst, with SURPRISE and RAIL in cut-paper letters.",
+  },
+  {
     id: "mixr",
-    title: "Building a DJ app for beginners",
+    demo: "/home/work/wide/mixr-two-tracks.jpg",
+    title: "Building a DJ app for beginners, live on App Store",
     tag: "Mixr · iOS DJ App · 2026",
     href: "/mixr/",
     tint: ["#ff5fa2", "#38c6ff"],
@@ -79,16 +118,7 @@ const CASE_STUDIES: Work[] = [
   },
 ];
 
-/* Archived, not shown on Home. Kept for the archived case studies link to
-   come; the page itself still lives at /surprise-rail/. */
-export const SURPRISE_RAIL_ARCHIVE = {
-  title: "Designing a themed rail for HBO Max",
-  tag: "Surprise Rail · HBO Max · 2025",
-  href: "/surprise-rail/",
-  posterAlt: "Surprise Rail poster: a chrome HBO Max logo.",
-} as const;
-
-/* Archived, not shown on Home. The pages still live at /figma/ and /codex/. */
+/* Off the wall, in the retired box. The pages still live at /figma/ and /codex/. */
 export const CONCEPTS_ARCHIVE: Work[] = [
   {
     id: "figma-sound",
@@ -114,7 +144,8 @@ export const CONCEPTS_ARCHIVE: Work[] = [
   },
 ];
 
-const CREATIVE_TOOLS: Work[] = [
+/* Off the wall, in the retired box. The tool itself still lives on GitHub. */
+export const PINNABLES_ARCHIVE: Work[] = [
   {
     id: "pinnables",
     title: "Sending annotations from browser to coding agents",
@@ -127,29 +158,12 @@ const CREATIVE_TOOLS: Work[] = [
     badge: "read",
     posterAlt: "Pinnables poster: PINNABLES spelled in a dot-matrix of pins.",
   },
-  {
-    id: "origami-motion",
-    title: "Folding frames into origami shapes",
-    tag: "Origami Motion · figma plugin · 2026",
-    href: "/origami-motion/",
-    tint: ["#fbbec9", "#45d4cf"],
-    loopBg: "#f0f0f4",
-    badge: "read",
-    posterAlt: "Origami Motion poster: five teal paper cranes hanging on cords around a pink house that reads ORIGAMI MOTION, with FIGMA PLUGIN below.",
-  },
-  {
-    id: "textile",
-    title: "Turning layers into cross stitch or quilt patterns",
-    tag: "Textile · figma shader · 2026",
-    href: "/textile/",
-    tint: ["#e6e2cc", "#b9b594"],
-    loopBg: "#efede2",
-    badge: "read",
-    posterAlt: "Textile poster: black cross-stitch flowers on cream beside the word Textile repeated sideways in red.",
-  },
 ];
 
-/* The third poster of the creative tools row: the way into Everything. */
+/* The box under the wall: prints that came off it. */
+const RETIRED: Work[] = [...PINNABLES_ARCHIVE, ...CONCEPTS_ARCHIVE];
+
+/* The last poster of the comparison rail: the way into Everything. */
 const EVERYTHING_ITEM: RailItem = {
   id: "everything",
   title: "Everything else I make",
@@ -457,11 +471,27 @@ export default function WorkGrid() {
     return (
       <section className="wk wk--gallery" id="work" aria-label="Work">
         <PosterGallery
-          groups={[
-            { index: "01", title: "Case studies", items: CASE_STUDIES },
-            { index: "02", title: "Creative tools", items: CREATIVE_TOOLS },
-          ]}
+          groups={[{ index: "01", title: "Case studies", items: CASE_STUDIES }]}
         />
+        {/* Hidden for now; #/?retired=1 still shows it. */}
+        {new URLSearchParams(search).get("retired") === "1" && (
+          <RetiredPosters index="02" items={RETIRED} />
+        )}
+      </section>
+    );
+  }
+
+  if (variant === "cases") {
+    const boxed = new URLSearchParams(search).get("posters") === "box";
+    return (
+      <section className="wk wk--cases" id="work" aria-label="Work">
+        {/* MOCK: &posters=box puts the poster row on top and all eight in a box */}
+        {boxed && (
+          <div className="cc-rail">
+            <PosterGallery groups={[{ index: "00", title: "Featured posters", items: CASE_STUDIES }]} />
+          </div>
+        )}
+        <CaseCards boxed={boxed} />
       </section>
     );
   }
@@ -473,13 +503,7 @@ export default function WorkGrid() {
           index="01"
           title="Case studies"
           sub="Real products, real constraints, from research to built."
-          items={CASE_STUDIES}
-        />
-        <PosterRail
-          index="02"
-          title="Creative tools"
-          sub="Interfaces I love, redesigned and built as concepts."
-          items={[...CREATIVE_TOOLS, EVERYTHING_ITEM]}
+          items={[...CASE_STUDIES, EVERYTHING_ITEM]}
         />
       </section>
     );
@@ -494,14 +518,6 @@ export default function WorkGrid() {
           sub="Real products, real constraints, from research to built."
         />
         {CASE_STUDIES.map((w) => (
-          <WorkCard key={`${w.id}-${variant}`} work={w} variant={variant} />
-        ))}
-        <SectionHead
-          index="02"
-          title="Creative tools"
-          sub="Interfaces I love, redesigned and built as concepts."
-        />
-        {CREATIVE_TOOLS.map((w) => (
           <WorkCard key={`${w.id}-${variant}`} work={w} variant={variant} />
         ))}
         <EverythingCard />
