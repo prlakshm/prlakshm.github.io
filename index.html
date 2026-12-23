@@ -5,13 +5,13 @@
     <link rel="canonical" href="https://pranaviram.com/" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pranavi Ram | Design Engineer</title>
-    <meta name="description" content="Product designer focused on interaction, branding, and systems. Portfolio by Pranavi Ram." />
+    <meta name="description" content="Pranavi Ram, design engineer in New York. AI product design, Figma plugins, and creative tools. Brown CS." />
 
     <!-- Open Graph / LinkedIn / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://pranaviram.com/" />
     <meta property="og:title" content="Pranavi Ram | Design Engineer" />
-    <meta property="og:description" content="Product designer focused on interaction, branding, and systems." />
+    <meta property="og:description" content="Pranavi Ram, design engineer in New York. AI product design, Figma plugins, and creative tools. Brown CS." />
     <meta property="og:image" content="https://pranaviram.com/social/portfolio-landing-v6.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -20,9 +20,30 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Pranavi Ram | Design Engineer" />
-    <meta name="twitter:description" content="Product designer focused on interaction, branding, and systems." />
+    <meta name="twitter:description" content="Pranavi Ram, design engineer in New York. AI product design, Figma plugins, and creative tools. Brown CS." />
     <meta name="twitter:image" content="https://pranaviram.com/social/portfolio-landing-v6.png" />
     <meta name="twitter:image:alt" content="Pranavi Ram’s portfolio landing page with three collected stars." />
+
+    <!-- Tells search engines this site is a person's, and which profiles are hers -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Pranavi Ram",
+      "alternateName": "Pranavi Lakshminarayanan",
+      "jobTitle": "Design Engineer",
+      "description": "Design engineer for AI products and creative tools.",
+      "url": "https://pranaviram.com/",
+      "image": "https://pranaviram.com/social/portfolio-landing-v6.png",
+      "address": { "@type": "PostalAddress", "addressLocality": "New York", "addressRegion": "NY", "addressCountry": "US" },
+      "alumniOf": { "@type": "CollegeOrUniversity", "name": "Brown University" },
+      "sameAs": [
+        "https://www.linkedin.com/in/pranaviram",
+        "https://x.com/pranavibuilds",
+        "https://github.com/prlakshm"
+      ]
+    }
+    </script>
 
     <link rel="icon" type="image/svg+xml" href="/icons/frame-favicon.svg?v=gold-frame-2">
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/frame-favicon-32.png?v=gold-frame-2">
@@ -38,7 +59,23 @@
 
   </head>
   <body style="margin:0;background:#f8fafc;min-height:100vh;min-height:100dvh;">
-    <div id="root" style="min-height:100vh;min-height:100dvh;"></div>
+    <div id="root" style="min-height:100vh;min-height:100dvh;"><!--
+      Plain-text copy of the homepage for crawlers that don't run JavaScript.
+      React replaces everything inside #root on load. Keep it in step with
+      src/pages/home/Home.tsx and WorkGrid.tsx. Visually hidden so it never flashes.
+    --><div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">
+      <h1>Hi, I'm Pranavi Ram</h1>
+      <p>Design engineer for AI products and creative tools. Currently at Village Values. Previously HBO Max.</p>
+      <h2>Case studies</h2>
+      <ul>
+        <li><a href="/personalized-descriptions/">Personalized Descriptions, HBO Max: designing AI agents to write descriptions for 128M viewers</a></li>
+        <li><a href="/textile/">Textile, Figma shader: turning layers into cross stitch or quilt patterns, 400+ users</a></li>
+        <li><a href="/origami-motion/">Origami Motion, Figma plugin: folding frames into origami shapes, 4.4K+ views on X</a></li>
+        <li><a href="/surprise-rail/">Surprise Rail, HBO Max: designing a themed rail for HBO Max, pitched to 3 product leaders</a></li>
+        <li><a href="/mixr/">Mixr, iOS DJ app: building a DJ app for beginners, live on App Store</a></li>
+      </ul>
+      <p><a href="/docs/Pranavi_Ram_Resume_2026.pdf">Resume</a> · <a href="https://www.linkedin.com/in/pranaviram">LinkedIn</a> · <a href="https://x.com/pranavibuilds">X</a> · <a href="https://github.com/prlakshm">GitHub</a></p>
+    </div></div>
     <script type="module" src="src/main.tsx"></script>
   </body>
 </html>
