@@ -3,19 +3,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Surprise Rail for HBO Max | Pranavi Ram</title>
 <link rel="canonical" href="https://pranaviram.com/surprise-rail/">
-<meta name="description" content="Designing Surprise Rail for HBO Max. Frosted tiles hide key art and tease titles in three words. A case study by Pranavi Ram.">
+<meta name="description" content="Designing Surprise Rail for HBO Max. Frosted tiles hide key art and tease titles in 2-3 words. A case study by Pranavi Ram.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pranaviram.com/surprise-rail/">
 <meta property="og:site_name" content="Pranavi Ram">
 <meta property="og:title" content="HBO Max Surprise Rail — Pranavi Ram">
-<meta property="og:description" content="Designing Surprise Rail for HBO Max. Frosted tiles hide key art and tease titles in three words. A case study by Pranavi Ram.">
+<meta property="og:description" content="Designing Surprise Rail for HBO Max. Frosted tiles hide key art and tease titles in 2-3 words. A case study by Pranavi Ram.">
 <meta property="og:image" content="https://pranaviram.com/social/portfolio-landing-v6.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Pranavi Ram’s portfolio landing page with three collected stars.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="HBO Max Surprise Rail — Pranavi Ram">
-<meta name="twitter:description" content="Designing Surprise Rail for HBO Max. Frosted tiles hide key art and tease titles in three words. A case study by Pranavi Ram.">
+<meta name="twitter:description" content="Designing Surprise Rail for HBO Max. Frosted tiles hide key art and tease titles in 2-3 words. A case study by Pranavi Ram.">
 <meta name="twitter:image" content="https://pranaviram.com/social/portfolio-landing-v6.png">
 <meta name="twitter:image:alt" content="Pranavi Ram’s portfolio landing page with three collected stars.">
 <link rel="icon" type="image/svg+xml" href="/icons/frame-favicon.svg?v=gold-frame-2">
@@ -218,6 +218,18 @@ figure{margin:26px 0}
 figcaption{font-family:var(--fm);font-size:var(--fs-micro);line-height:1.7;color:var(--soft);margin-top:9px;
   max-width:var(--measure)}
 .wide{margin-inline:calc(-1*clamp(0px,3vw,60px))}
+/* The opening picture: the Figma TV screens, timed on one clock and set in a television. */
+.tv{margin:36px 0 14px}
+/* Outcome: the tiles to try by hand. */
+.try{margin:36px 0 42px}
+.try .demo{margin-top:0}
+.tv-set{padding:clamp(4px,.9vw,9px);padding-bottom:clamp(6px,1.3vw,13px);border-radius:clamp(5px,.8vw,9px);
+  background:linear-gradient(#2b2c30,#131417 12%,#0c0d0f);box-shadow:inset 0 0 0 1px #3b3d43,0 18px 34px -20px rgba(16,18,28,.5)}
+.tv-set video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#05080a;border-radius:2px}
+.tv-feet{display:flex;justify-content:space-between;padding-inline:14%}
+.tv-feet i{width:clamp(26px,6%,52px);height:clamp(8px,1.7vw,16px);background:linear-gradient(#17181b,#34363c)}
+.tv-feet i:first-child{clip-path:polygon(52% 0,74% 0,22% 100%,0 100%)}
+.tv-feet i:last-child{clip-path:polygon(26% 0,48% 0,100% 100%,78% 100%)}
 /* Same rhythm as other figures; half the hero prototype width */
 figure.proto-match{margin:26px 0;width:75%;max-width:75%}
 figure.proto-match img{width:100%;height:auto;display:block;border:1px solid var(--rule)}
@@ -385,11 +397,11 @@ figure img,.shot img{display:block;width:100%;height:auto;border:1px solid var(-
   max-width:20ch}
 /* The big figure's ink sits 1.5px below its box center; match the label to it. */
 .stats li > span{position:relative;top:1.5px}
-/* Bottom padding matches the top margin exactly, so the figure is inset from the
-   prose by the same amount above and below. Overrides .findings, whose -16px trim
+/* The top margin is the bottom padding plus 5px, so the row opens with a little
+   more room. Overrides .findings, whose -16px trim
    suits the observed-session stats: those end on a line-height:1 figure, while
    these end on a 1.55 question that needs the block to be read as separated. */
-.results-metrics{margin-top:clamp(19.2px,2.4vw,25.6px);
+.results-metrics{margin-top:calc(clamp(19.2px,2.4vw,25.6px) + 5px);
   padding-bottom:clamp(19.2px,2.4vw,25.6px)}
 /* auto-fit, not a hard repeat(2). The observed-session stats above are a
    flex-wrap row: when the two no longer fit they drop to their own lines. This
@@ -485,8 +497,8 @@ figure img,.shot img{display:block;width:100%;height:auto;border:1px solid var(-
    the limit of its scroll range, so only real padding gives the end tiles room to
    clear the edge with their focus ring. scroll-padding keeps that gap when the
    browser scrolls a focused tile into view mid-rail. */
-.rail{display:flex;gap:calc(60 * var(--u));overflow-x:auto;padding-block:8px;
-  margin-top:calc(37.4 * var(--u) - 8px);
+.rail{display:flex;gap:calc(60 * var(--u));overflow-x:auto;padding-block:11px;
+  margin-top:calc(37.4 * var(--u) - 11px);
   scroll-padding-inline:calc(61 * var(--u));scroll-behavior:smooth;
   overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
   scrollbar-width:none;-ms-overflow-style:none;cursor:grab;touch-action:pan-x}
@@ -499,7 +511,12 @@ figure img,.shot img{display:block;width:100%;height:auto;border:1px solid var(-
 .tile{display:block;flex:0 0 auto;width:calc(235 * var(--u));aspect-ratio:235/353;
   background:none;border:0;padding:0;cursor:pointer;perspective:900px;
   container-type:inline-size}
-.tile:focus-visible{outline:2px solid #f2f0ec;outline-offset:3px}
+/* The selected tile wears the TV app's white focus box. */
+.tile{position:relative;outline:0}
+.tile::after{content:"";position:absolute;inset:-5px;border:2px solid #fff;border-radius:2px;
+  opacity:0;transition:opacity .22s ease;pointer-events:none}
+.tile.sel::after,.tile:focus-visible::after{opacity:1}
+.rail:has(.tile:focus-visible) .tile.sel:not(:focus-visible)::after{opacity:0}
 .tile .inner{display:block;position:relative;width:100%;height:100%;
   transform-style:preserve-3d;transition:transform .62s cubic-bezier(.3,.7,.25,1)}
 /* Vertical flip — the file's variant pairs are stacked top-to-bottom, and the
@@ -511,6 +528,11 @@ figure img,.shot img{display:block;width:100%;height:auto;border:1px solid var(-
    back upside down over the front. So each face is also hidden outright, edge-on. */
 .front,.back{transition:visibility 0s 0.122s}
 .tile:not(.reveal) .back,.tile.reveal .front{visibility:hidden}
+/* The opening turn, card by card. Each one starts well after the last, so the eye is
+   led along the rail; the curve eases in as well as out, so no card snaps over.
+   The faces swap when the card is edge-on, 274ms into its turn. */
+.rail.tease .inner{transition:transform .72s cubic-bezier(.45,.05,.25,1) calc(var(--i) * 170ms)}
+.rail.tease .front,.rail.tease .back{transition:visibility 0s calc(274ms + var(--i) * 170ms)}
 /* Revealed: the clean poster and nothing on top of it, as in the file. */
 .back .art{position:absolute;inset:0;background:center/cover no-repeat}
 /* The clue in its real lettering (Roboto Bold), placed where Figma draws it. */
@@ -538,8 +560,8 @@ figure img,.shot img{display:block;width:100%;height:auto;border:1px solid var(-
 /* Not dead with the links gone: 2ch is narrower than the digits' natural advance,
    so dropping it lets every section name slide right by ~0.8px. */
 .side .n{display:inline-block;min-width:2ch;white-space:nowrap}
-/* The pair sits under the meta rows, on one line, immediately above the working
-   prototype — the two artifacts the reader is about to be shown. Same row as the
+/* The pair sits under the meta rows, on one line, immediately above the
+   television — the two artifacts the reader is about to be shown. Same row as the
    conclusion box uses, so the page opens and closes on the identical gesture.
    10px, not the 26px below it: .meta div already carries 14px of bottom padding,
    so this reads as ~27px of true space above against 26px below — the pair sits
@@ -681,9 +703,9 @@ body{overflow-wrap:break-word}
   <nav class="jump" id="jump" aria-label="Sections">
     <a href="#tension"><span class="n">01</span>Problem</a>
     <a href="#insight"><span class="n">02</span>Insights</a>
-    <a href="#decisions"><span class="n">03</span>Decisions</a>
+    <a href="#decisions"><span class="n">03</span>Iteration</a>
     <a href="#built"><span class="n">04</span>Behavior</a>
-    <a href="#changed"><span class="n">05</span>Iteration</a>
+    <a href="#changed"><span class="n">05</span>Testing</a>
     <a href="#limits"><span class="n">06</span>Outcome</a>
   </nav>
   <div class="prog" id="prog">
@@ -699,8 +721,8 @@ body{overflow-wrap:break-word}
 <header class="rv">
   <p class="lab">Case study</p>
   <h1>Designing Surprise Rail for HBO Max</h1>
-  <p class="lede" style="margin-top:20px">Curiosity didn&rsquo;t kill the cat. It got more clicks. <br/>
-    Surprise Rail is a new themed rail for HBO Max, built on tiles that hide the key art and sell the title in three words. A viewer with nothing in mind now has something to be curious about.</p>
+  <p class="lede" style="margin-top:20px">Surprise Rail is a new themed rail for HBO Max, built on tiles that hide the key art and sell the title in 2-3 words. A viewer with nothing in mind has something to be curious about.<br/>
+    After 2 rounds of testing, I presented the Figma prototype to 3 product leaders.</p>
   <div class="meta">
     <div><span>Role</span><span>Product designer</span></div>
     <div><span>Scope</span><span>Concept, research, prototype</span></div>
@@ -715,32 +737,10 @@ body{overflow-wrap:break-word}
 </header>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="figma-soft-light" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feComponentTransfer><feFuncR type="table" tableValues="0 0.1211 0.2344 0.3398 0.4375 0.5273 0.6094 0.6836 0.75 0.8086 0.8594 0.9023 0.9375 0.9648 0.9844 0.9961 1"/><feFuncG type="table" tableValues="0 0.1211 0.2344 0.3398 0.4375 0.5273 0.6094 0.6836 0.75 0.8086 0.8594 0.9023 0.9375 0.9648 0.9844 0.9961 1"/><feFuncB type="table" tableValues="0 0.1211 0.2344 0.3398 0.4375 0.5273 0.6094 0.6836 0.75 0.8086 0.8594 0.9023 0.9375 0.9648 0.9844 0.9961 1"/></feComponentTransfer></filter></svg>
-<div class="rv d1">
-  <div class="demo">
-    <img class="rail-word" src="art/type/surprise-indie.svg" alt="Surprise Indie" width="472" height="83">
-    <div class="rail" id="rail">
-      <button class="tile" style="--tile-scrim:0.54;--tile-art-blur:2.553cqw" aria-label="Reveal the title behind Dystopian Wars"><span class="inner">
-        <span class="face front"><span class="plate"></span><span class="frost"><span class="soft"><span class="art" style="background-image:url(art/2073.jpg)"></span><span class="bk"></span><span class="cone"></span></span></span><img class="word" src="art/type/dystopian-wars.svg" alt="" draggable="false" style="left:20.140%;top:39.737%;width:59.574%"><span class="clue" hidden>Dystopian Wars</span></span>
-        <span class="face back"><span class="art" style="background-image:url(art/2073.jpg)"></span><span class="name" hidden>2073</span></span></span></button>
-      <button class="tile" style="--tile-scrim:0.67" aria-label="Reveal the title behind Magic and Mayhem"><span class="inner">
-        <span class="face front"><span class="plate"></span><span class="frost"><span class="soft"><span class="art" style="background-image:url(art/night-is-short.jpg)"></span><span class="bk"></span><span class="cone"></span></span></span><img class="word" src="art/type/magic-and-mayhem.svg" alt="" draggable="false" style="left:19.215%;top:39.626%;width:62.128%"><span class="clue" hidden>Magic and Mayhem</span></span>
-        <span class="face back"><span class="art" style="background-image:url(art/night-is-short.jpg)"></span><span class="name" hidden>The Night Is Short, Walk On Girl</span></span></span></button>
-      <button class="tile" style="--tile-scrim:0.75" aria-label="Reveal the title behind Suburban Secrets"><span class="inner">
-        <span class="face front"><span class="plate"></span><span class="frost"><span class="soft"><span class="art" style="background-image:url(art/naked-kiss.jpg)"></span><span class="bk"></span><span class="cone"></span></span></span><img class="word" src="art/type/suburban-secrets.svg" alt="" draggable="false" style="left:19.426%;top:38.918%;width:61.702%"><span class="clue" hidden>Suburban Secrets</span></span>
-        <span class="face back"><span class="art" style="background-image:url(art/naked-kiss.jpg)"></span><span class="name" hidden>The Naked Kiss</span></span></span></button>
-      <button class="tile" style="--tile-scrim:0.66;--tile-cone:0.65" aria-label="Reveal the title behind NYC Punk Dream"><span class="inner">
-        <span class="face front"><span class="plate"></span><span class="frost"><span class="soft"><span class="art" style="background-image:url(art/smithereens.jpg)"></span><span class="bk"></span><span class="cone"></span></span></span><img class="word" src="art/type/nyc-punk-dream.svg" alt="" draggable="false" style="left:20.446%;top:39.626%;width:60.851%"><span class="clue" hidden>NYC Punk Dream</span></span>
-        <span class="face back"><span class="art" style="background-image:url(art/smithereens.jpg)"></span><span class="name" hidden>Smithereens</span></span></span></button>
-      <button class="tile" style="--tile-scrim:0.72;--tile-cone:0.63" aria-label="Reveal the title behind Dance Floor Disaster"><span class="inner">
-        <span class="face front"><span class="plate"></span><span class="frost"><span class="soft"><span class="art" style="background-image:url(art/climax.jpg)"></span><span class="bk"></span><span class="cone"></span></span></span><img class="word" src="art/type/dance-floor-disaster.svg" alt="" draggable="false" style="left:14.528%;top:39.626%;width:72.340%"><span class="clue" hidden>Dance Floor Disaster</span></span>
-        <span class="face back"><span class="art" style="background-image:url(art/climax.jpg)"></span><span class="name" hidden>Climax</span></span></span></button>
-      <button class="tile" style="--tile-scrim:0.66" aria-label="Reveal the title behind Work Isn&rsquo;t Always 9-5"><span class="inner">
-        <span class="face front"><span class="plate"></span><span class="frost"><span class="soft"><span class="art" style="background-image:url(art/working-girls.jpg)"></span><span class="bk"></span><span class="cone"></span></span></span><img class="word" src="art/type/work-isnt-always-9-5.svg" alt="" draggable="false" style="left:16.190%;top:39.626%;width:67.660%"><span class="clue" hidden>Work Isn&rsquo;t Always 9-5</span></span>
-        <span class="face back"><span class="art" style="background-image:url(art/working-girls.jpg)"></span><span class="name" hidden>Working Girls</span></span></span></button>
-    </div>
-    <p class="foot"><span>Working prototype.</span><span class="hint">CLICK A TILE &middot; OR TAB AND PRESS ENTER</span></p>
-  </div>
-</div>
+<figure class="tv rv d1">
+  <div class="tv-set"><video id="tv-proto" src="art/tv-rail.mp4" poster="art/tv-rail-poster.jpg" width="1664" height="936" preload="auto" autoplay muted loop playsinline aria-label="Surprise Rail on HBO Max for TV. Moving across the rail flips each tile to its key art, and the preview above changes to 2073, The Night Is Short, Walk On Girl, then The Naked Kiss."></video></div>
+  <div class="tv-feet" aria-hidden="true"><i></i><i></i></div>
+</figure>
 
 <!-- 01 -->
 <section id="tension">
@@ -773,7 +773,7 @@ body{overflow-wrap:break-word}
 
 <!-- 03 -->
 <section id="decisions">
-  <div class="sechead rv"><p class="lab">03 &mdash; Decisions</p>
+  <div class="sechead rv"><p class="lab">03 &mdash; Iteration</p>
     <h2>Hidden tiles with clues on them. But what would they look like?</h2></div>
 
   <div class="dec rv d1">
@@ -781,7 +781,7 @@ body{overflow-wrap:break-word}
     <figure class="proto-match">
       <img src="art/film-reel.jpg" alt="Home page with film-strip tiles scattered one per row across Recent Releases, Art-House Gems and Global Indie" loading="lazy">
     </figure>
-    <p>Rejected: Testing showed it broke people&rsquo;s mental model. They couldn&rsquo;t tell why titles were hidden. A skip-level review flagged the film-reel motif as overdone and not premium enough for HBO Max.</p>
+    <p>Rejected: It broke people&rsquo;s mental model. They wouldn&rsquo;t know why certain titles were hidden. A skip-level review flagged the film-reel motif as overdone and not premium enough for HBO Max.</p>
     <div class="flag rv d2">
       <p>Chosen: One dedicated rail. One pattern to learn. Rest of browse stays familiar.</p>
     </div>
@@ -830,7 +830,7 @@ body{overflow-wrap:break-word}
   <div class="sechead rv"><p class="lab">04 &mdash; Behavior</p>
     <h2>AI tailors clues to the page.</h2></div>
   <div class="stack rv d1">
-    <p>AI generates clues from three inputs: title metadata, the subpage it appears, and a copy guide with writing rules.</p>
+    <p>AI generates clues from three inputs: title metadata, the subpage it appears on, and a copy guide with writing rules.</p>
     <p>AI makes the idea scalable. Instead of writing every variation by hand, the system generates context-specific clues across the catalog.</p>
     <p>The secret sauce is that the subpage indicates what the user wants. If the user is on the Comedy page, they want comedic themes. I adapted clues based on the user&rsquo;s intent at time of browsing.</p>
 
@@ -900,10 +900,10 @@ body{overflow-wrap:break-word}
 
 <!-- 05 -->
 <section id="changed">
-  <div class="sechead rv"><p class="lab">05 &mdash; Iteration</p>
+  <div class="sechead rv"><p class="lab">05 &mdash; Testing</p>
     <h2>Testing killed the idea I liked.</h2></div>
   <div class="stack rv d1">
-    <p>Only titles within the subpage category can get recommended. I changed the rail heading based on the subpage so users know to expect something different.</p>
+    <p>Tested across 2 rounds with 7 testers total. After round 1, I moved to frosted tiles, 2-3 word clues, and a new rail name. Round 2 tested the revisions with new people.</p>
     <p>&ldquo;Blind Date with a [theme]&rdquo; was a name I was attached to. It landed with 18&ndash;25s, but older testers misunderstood it. They read it literally and expected a movie with dating involved.</p>
   </div>
   <div class="two rv d2">
@@ -926,25 +926,45 @@ body{overflow-wrap:break-word}
       </div>
     </figure>
   </div>
-  <p>Rejected: &ldquo;Blind Date with a [theme].&rdquo; It didn&rsquo;t land for all ages. It overran the title&rsquo;s fixed width and took up two lines, which was atypical in the app.</p>
+  <p>Rejected: &ldquo;Blind Date with a [theme].&rdquo; It didn&rsquo;t land for all ages. It also overran the title&rsquo;s fixed width and took up two lines, which was atypical in the app.</p>
   <div class="flag rv d2">
-    <p>Chosen: &ldquo;Surprise [theme].&rdquo; Short and sweet. 4 testers preferred it vs. 3 for &ldquo;Blind Date.&rdquo; If you were on the Home page, you would see this as a general &ldquo;Surprise For Me&rdquo; rail.</p>
+    <p>Chosen: &ldquo;Surprise [theme].&rdquo; Short and sweet. In round 2, everyone understood the concept right away. The theme matches the page you&rsquo;re on. If you were on the Home page, you would see a general &ldquo;Surprise For Me&rdquo; rail.</p>
   </div>
 </section>
 
 <!-- 06 -->
 <section id="limits">
   <div class="sechead rv"><p class="lab">06 &mdash; Outcome</p>
-    <h2>Not shipped. Still measurable.</h2></div>
+    <h2>Pitched to 3 product leaders.</h2></div>
+  <div class="try rv d1">
+    <div class="demo">
+      <img class="rail-word" src="art/type/surprise-indie.svg" alt="Surprise Indie" width="472" height="83">
+      <div class="rail" id="rail">
+        <button class="tile" style="--tile-scrim:0.54;--tile-art-blur:2.553cqw" aria-label="Reveal the title behind Dystopian Wars"><span class="inner">
+          <span class="face front"><span class="plate"></span><span class="frost"><span class="soft"><span class="art" style="background-image:url(art/2073.jpg)"></span><span class="bk"></span><span class="cone"></span></span></span><img class="word" src="art/type/dystopian-wars.svg" alt="" draggable="false" style="left:20.140%;top:39.737%;width:59.574%"><span class="clue" hidden>Dystopian Wars</span></span>
+          <span class="face back"><span class="art" style="background-image:url(art/2073.jpg)"></span><span class="name" hidden>2073</span></span></span></button>
+        <button class="tile" style="--tile-scrim:0.67" aria-label="Reveal the title behind Magic and Mayhem"><span class="inner">
+          <span class="face front"><span class="plate"></span><span class="frost"><span class="soft"><span class="art" style="background-image:url(art/night-is-short.jpg)"></span><span class="bk"></span><span class="cone"></span></span></span><img class="word" src="art/type/magic-and-mayhem.svg" alt="" draggable="false" style="left:19.215%;top:39.626%;width:62.128%"><span class="clue" hidden>Magic and Mayhem</span></span>
+          <span class="face back"><span class="art" style="background-image:url(art/night-is-short.jpg)"></span><span class="name" hidden>The Night Is Short, Walk On Girl</span></span></span></button>
+        <button class="tile" style="--tile-scrim:0.75" aria-label="Reveal the title behind Suburban Secrets"><span class="inner">
+          <span class="face front"><span class="plate"></span><span class="frost"><span class="soft"><span class="art" style="background-image:url(art/naked-kiss.jpg)"></span><span class="bk"></span><span class="cone"></span></span></span><img class="word" src="art/type/suburban-secrets.svg" alt="" draggable="false" style="left:19.426%;top:38.918%;width:61.702%"><span class="clue" hidden>Suburban Secrets</span></span>
+          <span class="face back"><span class="art" style="background-image:url(art/naked-kiss.jpg)"></span><span class="name" hidden>The Naked Kiss</span></span></span></button>
+        <button class="tile" style="--tile-scrim:0.66;--tile-cone:0.65" aria-label="Reveal the title behind NYC Punk Dream"><span class="inner">
+          <span class="face front"><span class="plate"></span><span class="frost"><span class="soft"><span class="art" style="background-image:url(art/smithereens.jpg)"></span><span class="bk"></span><span class="cone"></span></span></span><img class="word" src="art/type/nyc-punk-dream.svg" alt="" draggable="false" style="left:20.446%;top:39.626%;width:60.851%"><span class="clue" hidden>NYC Punk Dream</span></span>
+          <span class="face back"><span class="art" style="background-image:url(art/smithereens.jpg)"></span><span class="name" hidden>Smithereens</span></span></span></button>
+        <button class="tile" style="--tile-scrim:0.72;--tile-cone:0.63" aria-label="Reveal the title behind Dance Floor Disaster"><span class="inner">
+          <span class="face front"><span class="plate"></span><span class="frost"><span class="soft"><span class="art" style="background-image:url(art/climax.jpg)"></span><span class="bk"></span><span class="cone"></span></span></span><img class="word" src="art/type/dance-floor-disaster.svg" alt="" draggable="false" style="left:14.528%;top:39.626%;width:72.340%"><span class="clue" hidden>Dance Floor Disaster</span></span>
+          <span class="face back"><span class="art" style="background-image:url(art/climax.jpg)"></span><span class="name" hidden>Climax</span></span></span></button>
+        <button class="tile" style="--tile-scrim:0.66" aria-label="Reveal the title behind Work Isn&rsquo;t Always 9-5"><span class="inner">
+          <span class="face front"><span class="plate"></span><span class="frost"><span class="soft"><span class="art" style="background-image:url(art/working-girls.jpg)"></span><span class="bk"></span><span class="cone"></span></span></span><img class="word" src="art/type/work-isnt-always-9-5.svg" alt="" draggable="false" style="left:16.190%;top:39.626%;width:67.660%"><span class="clue" hidden>Work Isn&rsquo;t Always 9-5</span></span>
+          <span class="face back"><span class="art" style="background-image:url(art/working-girls.jpg)"></span><span class="name" hidden>Working Girls</span></span></span></button>
+      </div>
+      <p class="foot"><span>Select a tile to reveal the title.</span><span class="hint">CLICK, OR TAB AND PRESS ENTER</span></p>
+    </div>
+  </div>
   <div class="stack rv d1">
-    <figure class="findings rv d2">
-      <ul class="stats">
-        <li><b>2 rounds</b><span>of testing</span></li>
-        <li><b>3</b><span>product leaders pitched to</span></li>
-      </ul>
-    </figure>
-    <p>Designed across TV, desktop and mobile. After round 1, I moved to frosted tiles and 2-3 word clues. Round 2 tested them with new people.</p>
-    <p>The concept was presented to product, but it wasn&rsquo;t picked up. If it was shipped, here are the metrics I would measure:</p>
+    <p>Designed across TV, desktop, and mobile. I presented to product, but the concept wasn&rsquo;t picked up. Engineering would have had to build and maintain a new system, and it wasn&rsquo;t a priority.</p>
+    <p>If it was shipped, here are the metrics I would measure:</p>
   </div>
   <figure class="findings results-metrics rv d2">
     <ul class="stats">
@@ -974,7 +994,7 @@ body{overflow-wrap:break-word}
     <p>I&rsquo;d work with engineering to collect data for both events. Then with product to determine if we should keep the rail, modify it, or retire it.</p>
   </div>
   <div class="flag rv d2"><h3>Reflection</h3>
-    <p>Inspiration can come from anywhere. As a Gen Z designer, I bring a chronically online sense of play into products.</p>
+    <p>Not everything I pitch will get picked up, and that&rsquo;s okay. Every pitch shows leaders my taste and what I&rsquo;m good at. For me, that&rsquo;s bringing a chronically online, Gen Z sense of play into products.</p>
     <p class="links">
       <a href="https://www.figma.com/design/7ALenAe4ALVk0Y6FBKUl74/Surprise-Tiles-Component-Idea?node-id=6006-97068" target="_blank" rel="noreferrer"><i class="ico">🔗</i><span class="lbl">Figma<span class="nav-rule" aria-hidden="true"></span></span></a>
       <span class="sep" aria-hidden="true">|</span>
@@ -1015,6 +1035,22 @@ body{overflow-wrap:break-word}
     es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
   }, {rootMargin:"0px 0px -10% 0px", threshold:.06});
   document.querySelectorAll(".rv").forEach(function(el){ io.observe(el); });
+
+  // the television only plays while it is on screen
+  var tv = document.getElementById("tv-proto");
+  if(reduce){ tv.autoplay = false; tv.pause(); tv.controls = true; }
+  else {
+    // A play() asked for before the file is ready can be dropped, so ask again once it is.
+    var tvOn = false, runTv = function(){
+      if(!tvOn || !tv.paused) return;
+      var q = tv.play(); if(q) q.catch(function(e){ if(e.name === "NotAllowedError") tv.controls = true; });
+    };
+    tv.addEventListener("canplay", runTv);
+    new IntersectionObserver(function(es){
+      tvOn = es[es.length-1].isIntersecting;
+      if(tvOn) runTv(); else tv.pause();
+    }, {rootMargin:"200px 0px"}).observe(tv);
+  }
 
   // scroll-spy: highlight the section currently occupying the upper viewport
   var links = [].slice.call(document.querySelectorAll("#jump a"));
@@ -1149,10 +1185,25 @@ body{overflow-wrap:break-word}
   var tiles = [].slice.call(document.querySelectorAll(".tile"));
   var rail = document.getElementById("rail");
   var drag = {on:false, moved:false, x:0, left:0, id:null};
+  function select(n){ tiles.forEach(function(t, i){ t.classList.toggle("sel", i === n); }); }
 
-  tiles.forEach(function(t, i){
+  /* A tile never stays turned over: it shows its title, then turns back by itself.
+     Selecting it again sooner turns it back at once. */
+  var SHOW = 2300;
+  function turnTile(t, open){
+    clearTimeout(t.turnBack);
     var clue = (t.querySelector(".clue") || {}).textContent || "this tile";
     var name = (t.querySelector(".name") || {}).textContent || "the title";
+    t.classList.toggle("reveal", open);
+    t.setAttribute("aria-label", open
+      ? "Hide " + name + " and show the descriptor " + clue
+      : "Reveal the title behind " + clue);
+    if(open) t.turnBack = setTimeout(function(){ turnTile(t, false); }, SHOW);
+  }
+
+  tiles.forEach(function(t, i){
+    // Holding Enter down would otherwise turn the tile over and over.
+    t.addEventListener("keydown", function(e){ if(e.key === "Enter" && e.repeat) e.preventDefault(); });
     t.addEventListener("click", function(e){
       // A real drag already scrolled the rail — don't flip the tile.
       if(drag.moved){
@@ -1160,10 +1211,8 @@ body{overflow-wrap:break-word}
         drag.moved = false;
         return;
       }
-      var open = t.classList.toggle("reveal");
-      t.setAttribute("aria-label", open
-        ? "Hide " + name + " and show the descriptor " + clue
-        : "Reveal the title behind " + clue);
+      select(i);
+      turnTile(t, !t.classList.contains("reveal"));
     });
     t.addEventListener("focus", function(){
       if(!rail) return;
@@ -1224,19 +1273,77 @@ body{overflow-wrap:break-word}
     }, {passive:false});
   }
 
-  // one demo reveal on first view, so the affordance is never guessed at
-  if(!reduce){
-    var shown = false;
-    new IntersectionObserver(function(es){
-      es.forEach(function(e){
-        if(!e.isIntersecting || shown) return;
-        shown = true;
-        tiles.forEach(function(t,i){
-          setTimeout(function(){ t.classList.add("reveal"); }, 700 + i*110);
-          setTimeout(function(){ t.classList.remove("reveal"); }, 2600 + i*110);
-        });
+  /* Each time it scrolls into view, the whole rail turns over and back, with nothing
+     selected, to tease what is hidden. Then the rail plays itself: select a tile, read the clue, flip it, move on. It runs
+     only while on screen, waits while a mouse is over it, and stops the
+     moment someone uses the rail themselves. */
+  if(!reduce && rail){
+    var step = 0, timer = 0, seen = false, over = false, mine = false, openTile = null;
+    var fresh = true, teasing = [];
+    var tease = function(){
+      fresh = false;
+      var turn = function(on){ return function(){ tiles.forEach(function(t){ t.classList.toggle("reveal", on); }); }; };
+      tiles.forEach(function(t, i){ t.style.setProperty("--i", i); });
+      rail.classList.add("tease");
+      teasing = [
+        setTimeout(turn(true), 200),
+        setTimeout(turn(false), 2500),
+        setTimeout(function(){ teasing = []; rail.classList.remove("tease"); play(); }, 4300)
+      ];
+    };
+    var wait = function(fn, ms){ clearTimeout(timer); timer = setTimeout(fn, ms); };
+    var close = function(){ if(openTile){ openTile.classList.remove("reveal"); openTile = null; } };
+    var play = function(){
+      if(!seen || over || mine) return;
+      var t = tiles[step];
+      close();
+      select(step);
+      var pad = parseFloat(getComputedStyle(rail).paddingLeft) || 0;
+      var end = t.offsetLeft - rail.offsetLeft + t.offsetWidth + pad;
+      var past = end + t.offsetWidth * .6 - rail.clientWidth;
+      rail.scrollTo({ left: step ? Math.max(0, past) : 0, behavior: "smooth" });
+      wait(function(){
+        t.classList.add("reveal"); openTile = t;
+        step = (step + 1) % tiles.length;
+        wait(play, SHOW);
+      }, 1000);
+    };
+    var hold = function(){ clearTimeout(timer); };
+    var takeOver = function(){
+      if(mine) return;
+      mine = true; hold();
+      // A tile the rail had open still turns back, unless this press is on it.
+      if(openTile){ var was = openTile; openTile = null; was.turnBack = setTimeout(function(){ turnTile(was, false); }, 900); }
+      if(teasing.length){
+        teasing.forEach(clearTimeout); teasing = [];
+        rail.classList.remove("tease");
+        tiles.forEach(function(t){ t.classList.remove("reveal"); });
+      }
+    };
+    ["pointerdown", "wheel", "keydown", "focusin"].forEach(function(n){
+      rail.addEventListener(n, takeOver, {capture:true, passive:true});
+    });
+    rail.addEventListener("pointerenter", function(e){ if(e.pointerType === "mouse"){ over = true; hold(); } });
+    rail.addEventListener("pointerleave", function(e){ if(e.pointerType === "mouse"){ over = false; if(!mine && !fresh && !teasing.length) wait(play, 600); } });
+    // Out of sight, the rail resets, so every scroll back to it opens with the turn.
+    var reset = function(){
+      if(rail.contains(document.activeElement) && document.activeElement.matches(":focus-visible")) return;
+      teasing.forEach(clearTimeout); teasing = [];
+      rail.classList.remove("tease");
+      tiles.forEach(function(t){
+        t.classList.remove("sel");
+        turnTile(t, false);
       });
-    }, {threshold:.45}).observe(rail);
+      openTile = null; step = 0; mine = false; over = false; fresh = true;
+      rail.scrollTo({ left: 0, behavior: "instant" });
+    };
+    new IntersectionObserver(function(es){
+      var e = es[es.length - 1];
+      seen = e.intersectionRatio >= .45;
+      if(!seen) hold();
+      if(!e.isIntersecting) reset();
+      else if(seen && !mine && !teasing.length){ if(fresh) tease(); else wait(play, 700); }
+    }, {threshold:[0, .45]}).observe(rail);
   }
 })();
 </script>

@@ -61,7 +61,7 @@ const CASE_STUDIES: Work[] = [
        HBO Max logo and fit either study. It now opens Personalized
        Descriptions; Surprise Rail has its own print below ("surprise-eye"). */
     id: "surprise-rail",
-    demo: "/home/work/wide/hbo-tv.webp",
+    demo: "/home/work/wide/hbo-tv.webp?v=4",
     title: "Designing AI agents to write descriptions for 128M viewers",
     tag: "Personalized Descriptions · HBO Max · 2025",
     flag: "Must read",
@@ -95,7 +95,7 @@ const CASE_STUDIES: Work[] = [
   },
   {
     id: "surprise-eye",
-    demo: "/home/work/wide/surprise-tiles.webp",
+    demo: "/home/work/wide/surprise-tv.webp",
     title: "Designing a themed rail for HBO Max, pitched to 3 product leaders",
     tag: "Surprise Rail · HBO Max · 2025",
     href: "/surprise-rail/",
