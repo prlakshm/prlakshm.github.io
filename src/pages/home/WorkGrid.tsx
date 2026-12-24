@@ -83,17 +83,6 @@ const CASE_STUDIES: Work[] = [
     posterAlt: "Textile poster: black cross-stitch flowers on cream beside the word Textile repeated sideways in red.",
   },
   {
-    id: "origami-motion",
-    demo: "/home/work/wide/origami-four.webp",
-    title: "Folding frames into origami shapes, 4.4K+ views on X",
-    tag: "Origami Motion · figma plugin · 2026",
-    href: "/origami-motion/",
-    tint: ["#fbbec9", "#45d4cf"],
-    loopBg: "#f0f0f4",
-    badge: "read",
-    posterAlt: "Origami Motion poster: five teal paper cranes hanging on cords around a pink house that reads ORIGAMI MOTION, with FIGMA PLUGIN below.",
-  },
-  {
     id: "surprise-eye",
     demo: "/home/work/wide/surprise-tv.webp",
     title: "Designing a themed rail for HBO Max, pitched to 3 product leaders",
@@ -115,6 +104,23 @@ const CASE_STUDIES: Work[] = [
     loopBg: "#0a0c18",
     badge: "read",
     posterAlt: "Mixr poster: MIXR DJ App set over glass tiles of heat-map colour.",
+  },
+  {
+    /* Last on the rail while its case study is being written: the poster
+       opens the plugin on Figma Community. When the case study is ready,
+       drop cta, flag and external, and point href back at /origami-motion/. */
+    id: "origami-motion",
+    demo: "/home/work/wide/origami-four.webp",
+    title: "Folding frames into origami shapes, 4.4K+ views on X",
+    tag: "Origami Motion · figma plugin · 2026",
+    cta: "VIEW TOOL",
+    flag: "Coming soon",
+    href: "https://www.figma.com/community/generative-plugin/1706893807269277972/origami-motion",
+    external: true,
+    tint: ["#fbbec9", "#45d4cf"],
+    loopBg: "#f0f0f4",
+    badge: "read",
+    posterAlt: "Origami Motion poster: five teal paper cranes hanging on cords around a pink house that reads ORIGAMI MOTION, with FIGMA PLUGIN below.",
   },
 ];
 
