@@ -1,11 +1,11 @@
 <!doctype html>
 <meta charset="utf-8">
-<link rel="stylesheet" href="/assets/stormHandoff-Du2snO3x.css">
+<link rel="stylesheet" href="/assets/stormHandoff-DWmRjzwx.css">
 <link rel="stylesheet" href="/assets/caveIn-1Izx65pE.css">
-<link rel="modulepreload" href="/assets/stormHandoff-B7e2RvlB.js">
-<link rel="modulepreload" href="/assets/caveIn-AitBS_0d.js">
+<link rel="modulepreload" href="/assets/stormHandoff-DyA3AwlL.js">
+<link rel="modulepreload" href="/assets/caveIn-DIeOP0aY.js">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mixr | Pranavi Ram</title>
+<title>Mixr, an iOS DJ App | Pranavi Ram</title>
 <link rel="canonical" href="https://pranaviram.com/mixr/">
 <meta name="description" content="Mixr is a native iOS DJ app for beginners. Pranavi Ram’s design + engineering case study. Making remixing approachable by drawing on patterns from video editing.">
 <meta property="og:type" content="website">
@@ -246,7 +246,7 @@ main > header{container-type:inline-size}
 figure{margin:26px 0}
 .stack > figure:first-child{margin-top:0}
 figcaption{font-family:var(--fm);font-size:var(--fs-micro);line-height:1.7;color:var(--soft);margin-top:9px;
-  max-width:56ch}
+  max-width:var(--measure)}
 figure img,figure video{display:block;width:100%;height:auto;border:1px solid var(--rule)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0}
 
@@ -313,6 +313,8 @@ section p:not(.links) a:focus-visible,.icons i a:focus-visible{
 
 /* decision + flag blocks */
 .dec{border-top:1px solid var(--rule);padding-top:20px;margin-top:30px}
+/* No rule under the responsive device screens in 05. */
+.devices + .dec{border-top:0;padding-top:0;margin-top:42px}
 /* The rule separates decisions from each other, so the first one under a
    section heading does not get one — there is nothing above it to separate. */
 .dec--lead{border-top:0;padding-top:0;margin-top:0}
@@ -989,6 +991,20 @@ section p:not(.links) a:focus-visible,.icons i a:focus-visible{
   .jump a::before{left:0;top:0;height:2px;width:0;transform:none;transition:width .3s}
   .jump a.on::before{height:2px;width:70%}
   .prog{display:none}
+}
+/* Tablet (768-900px): the section list sits beside the heading. Push it to the
+   right and run its last item out to the nav's right edge, so "Outcome" ends
+   where the Resume arrow does. The nav's side padding is 3.2vw, the page
+   gutter 5vw: neither clamp bites in this range, so the gap is 1.8vw. */
+@media (min-width:768px) and (max-width:900px){
+  .side{justify-content:space-between;margin-right:calc(1.5px - 1.8vw);column-gap:48px}
+  .side .who{flex-shrink:0}
+  /* Even the air around the strip: 19px moves from below it (main's run-in)
+     to above it, so it sits midway between the nav and "Case study". */
+  .side{padding-top:41px}
+  main{padding-top:24px}
+  .side .jump{margin-left:auto}
+  .side .jump a:last-child{padding-right:0}
 }
 @media (max-width:767px){
   :root{--nav-height:62px}
@@ -1734,11 +1750,11 @@ body{overflow-wrap:break-word}
     <span aria-hidden="true"></span>
     <nav aria-label="Primary">
       <ul class="wt-nav-links">
-        <li><a href="/#/">GALLERY<span class="nav-rule" aria-hidden="true"></span></a></li>
-        <li><a href="/everything/">EVERYTHING<span class="nav-rule" aria-hidden="true"></span></a></li>
+        <li><a href="/#/">WORK<span class="nav-rule" aria-hidden="true"></span></a></li>
+        <li><a href="/everything/">GALLERY<span class="nav-rule" aria-hidden="true"></span></a></li>
         <li><a href="/about/">ABOUT<span class="nav-rule" aria-hidden="true"></span></a></li>
         <li>
-          <a href="/docs/Pranavi_Ram_Product_Designer_Resume_2026.pdf" target="_blank" rel="noreferrer">
+          <a href="/docs/Pranavi_Ram_Resume_2026.pdf" target="_blank" rel="noreferrer">
             RESUME
             <svg class="ext-arrow" viewBox="0 0 10 10" width="13" height="13" aria-hidden="true" focusable="false">
               <path d="M2.5 7.5 L7.5 2.5 M3.6 2.5 H7.5 V6.4" fill="none"
@@ -2357,8 +2373,8 @@ body{overflow-wrap:break-word}
     </a>
   </div>
 
-  <div class="flag rv d2">
-    <p>The intimidating part of learning a new skill is the interface scaring you away. That's what designers are for! Building Mixr taught me design matters most when coding agents make engineering more accessible. So get on a coding agent and make something that excites you!</p>
+  <div class="flag rv d2"><h3>Reflection</h3>
+    <p>The hardest part of learning a new skill is an interface that scares you away. It&rsquo;s a designer&rsquo;s job to remove fear. As coding agents make engineering more accessible, design is what draws people in.</p>
     <p class="links">
       <a href="https://www.figma.com/design/cwC7rfRS2OmyFcQqZWXyfE/Mixr-Notes?node-id=0-1" target="_blank" rel="noreferrer"><i class="ico">🔗</i><span class="lbl">Figma Notes<span class="nav-rule" aria-hidden="true"></span></span></a>
       <span class="sep" aria-hidden="true">|</span>
@@ -3868,4 +3884,4 @@ body{overflow-wrap:break-word}
 })();
 </script>
 
-<script type="module" src="/assets/static-chrome-CNus69iD.js"></script>
+<script type="module" src="/assets/static-chrome-DMCgek23.js"></script>
