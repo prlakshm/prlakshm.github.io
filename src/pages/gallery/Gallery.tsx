@@ -1049,19 +1049,17 @@ export default function Gallery() {
         over.svg.appendChild(clip);
         out.push(over.body.animate([{ clipPath: "none" }, { clipPath: "url(#gx-cave-ring)" }], { duration: ms(GONE), easing: "steps(1, end)", fill: "both" }));
       }
-      if (over) over.cracks.forEach((c) => {
-        const at = c.at + 0.14, total = at + 0.15, o = (t: number) => t / total, jump = "steps(1, end)";
-        out.push(c.el.animate(
-          [
-            { offset: 0, opacity: 0, transform: "scale(0.01)" },
-            { offset: o(at), opacity: 0, transform: "scale(0.01)" },
-            { offset: o(at), opacity: 1, transform: "scale(0.01)", easing: jump },
-            { offset: o(at + 0.05), opacity: 1, transform: "scale(0.4)", easing: jump },
-            { offset: o(at + 0.1), opacity: 1, transform: "scale(0.74)", easing: jump },
-            { offset: 1, opacity: 1, transform: "scale(1)" },
-          ],
-          { duration: ms(total), fill: "both" },
-        ));
+      // each crack is drawn out from its root to its tip, all round the pit
+      // at once, as it comes open (cave/exit.ts: THE BREAK)
+      if (over) over.cracks.forEach((c, i) => {
+        const NS = "http://www.w3.org/2000/svg", at = c.at + 0.14;
+        const clip = document.createElementNS(NS, "clipPath"), dot = document.createElementNS(NS, "circle");
+        clip.id = `gx-cave-run-${i}`;
+        dot.setAttribute("r", "0"); // (the crack's own origin is its root)
+        clip.appendChild(dot);
+        over.svg.appendChild(clip);
+        c.el.setAttribute("clip-path", `url(#${clip.id})`);
+        out.push(dot.animate([{ r: "0px" }, { r: `${(c.len + 4).toFixed(0)}px` }], { duration: ms(c.dur), delay: ms(at), easing: EASE.crack, fill: "both" }));
       });
       const bagelEl = world.querySelector<HTMLElement>(".gx-bagel");
       if (bagelEl && pk) {

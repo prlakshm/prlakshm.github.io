@@ -33,7 +33,9 @@ export const CLOCK = {
   // (the Figma timeline held 0.25s before anything moved; on a click that
   // reads as the page not answering, so everything on the way out starts
   // 0.17s sooner: same order, same gaps)
-  crack: 0.08, // the hole and its crack lines snap in
+  crack: 0.08, // the break: it starts in the middle of the hole...
+  web: 0.06, // ...and takes this long to reach the rim; the cracks run on from there
+  craze: 0.05, // then what is inside the break goes white, and the hole is under it
   lidFall: 0.16, // the page over the hole starts dropping in, shard by shard
   lidStep: 0.025,
   lidDur: 0.32,
@@ -47,7 +49,6 @@ export const CLOCK = {
   frontPow: 0.7, // speeding up as it spreads (<1), so the far pieces aren't left alone on screen
   fall: [0.575, 0.575], // a piece's way in: base + extra for the farthest...
   drop: 0.36, // ...the last of which is the drop over the rim into the hole
-  thump: [0.66, 0.78], // the rim jolts 4% as the last shard goes
   // back out of the hole (Everything)
   launchSpread: 0.69, // the farthest piece launches this long after the nearest
   flight: [0.575, 0.575],
@@ -228,6 +229,7 @@ export const EASE = {
   io: "cubic-bezier(0.65, 0, 0.35, 1)",
   out: "cubic-bezier(0.22, 1, 0.36, 1)",
   settle: "cubic-bezier(0.22, 0.61, 0.36, 1)", // --ease-settle: how Home and About arrive
+  crack: "cubic-bezier(0.14, 0.8, 0.3, 1)", // a crack's tip: off at full speed, slowing as it runs out
 } as const;
 
 const rand = (seed: number) => {
@@ -247,7 +249,8 @@ export type Shape = {
   rim: Pt[];
   inner: Pt[];
   walls: { pts: Pt[]; grey: number }[];
-  cracks: { pts: Pt[]; base: Pt; at: number }[];
+  /** at: when it starts to run; dur: how long its tip takes to reach the end; len: how far that is from its root */
+  cracks: { pts: Pt[]; base: Pt; at: number; dur: number; len: number }[];
   lids: { pts: Pt[]; c: Pt; spin: number }[];
 };
 
@@ -311,7 +314,13 @@ export function makeShape(R: number, seed = 11): Shape {
   let k = 0;
   for (let i = 0; i < NR; i += 2) {
     const start = pol(rimV[i].r * 0.92, rimV[i].a), dir = rimV[i].a + rr(-0.22, 0.22), L = R * rr(0.75, 2.0);
-    const at = CLOCK.crack + 0.03 + k * 0.035;
+    /* Every crack leaves the rim as the break reaches it, all round the
+       hole at once (a hair apart, so they are not one stamp), and a long one
+       takes a little longer to run out. (They used to snap in one after
+       another round the hole, 0.035s apart, so the last ones, at the top,
+       came a third of a second after the first and the top sat empty.) */
+    const at = CLOCK.crack + CLOCK.web * 0.6 + (((k * 7) % 11) / 11) * 0.03;
+    const dur = 0.13 + 0.09 * (L / (2 * R));
     k++;
     const w0 = rr(4.5, 7.5) * s, dirs = wander(dir, 6);
     let m = wedge(start, dirs, L, w0);
@@ -321,11 +330,13 @@ export function makeShape(R: number, seed = 11): Shape {
        did). Such a crack takes its first step straight out through the point
        instead; the rest of it is as it was. */
     if (!within(m.pts, rim[i])) m = wedge(start, [rimV[i].a, ...dirs.slice(1)], L, w0);
-    cracks.push({ pts: m.pts, base: start, at });
+    const reach = (pts: Pt[], o: Pt) => Math.max(...pts.map((q) => Math.hypot(q[0] - o[0], q[1] - o[1])));
+    cracks.push({ pts: m.pts, base: start, at, dur, len: reach(m.pts, start) });
     const bs = m.cl[2 + Math.floor(rnd() * 2)];
     const bDir = dir + (rnd() < 0.5 ? -1 : 1) * rr(0.6, 1.05), bL = L * rr(0.32, 0.5);
     const b = wedge(bs, wander(bDir, 4), bL, 3.2 * s);
-    cracks.push({ pts: b.pts, base: bs, at: at + 0.1 });
+    // (a branch forks off as the tip passes it)
+    cracks.push({ pts: b.pts, base: bs, at: at + dur * 0.2, dur: 0.11, len: reach(b.pts, bs) });
   }
   // lids: the page over the hole, in shards that tip in (shuffled order)
   const order: number[] = [];
@@ -369,7 +380,7 @@ export function buildHole(shape: Shape) {
   const cracksG = add(svg, "g", { class: "cave-cracks" });
   const cracks = shape.cracks.map((c) => {
     const g = add(cracksG, "g", { transform: `translate(${f1(c.base[0])} ${f1(c.base[1])})` });
-    return { el: add(g, "polygon", { points: points(c.pts, c.base), fill: INK }), at: c.at };
+    return { el: add(g, "polygon", { points: points(c.pts, c.base), fill: INK }), at: c.at, dur: c.dur, len: c.len };
   });
   const body = add(svg, "g", { class: "cave-body" });
   shape.walls.forEach((w) => {
@@ -382,8 +393,8 @@ export function buildHole(shape: Shape) {
 }
 
 /* One crack as its own element, for the copy of the hole that lies over the
-   falling pieces (exit.ts). `origin`: its root on the rim, within its box,
-   the point it grows from. */
+   falling pieces (exit.ts). `origin`: its root, within its box, the point it
+   runs out from. */
 export function buildCrack(crack: Shape["cracks"][number]) {
   const pad = 2;
   const xs = crack.pts.map((p) => p[0]).concat(crack.base[0]), ys = crack.pts.map((p) => p[1]).concat(crack.base[1]);
@@ -399,7 +410,30 @@ export function buildCrack(crack: Shape["cracks"][number]) {
   poly.setAttribute("points", points(crack.pts));
   poly.setAttribute("fill", INK);
   svg.appendChild(poly);
-  return { svg, origin: `${f1(crack.base[0] - x)}px ${f1(crack.base[1] - y)}px` };
+  return { svg, origin: `${f1(crack.base[0] - x)}px ${f1(crack.base[1] - y)}px`, len: crack.len };
+}
+
+/* The first cracks: the seams between the shards, as lines alone, over the
+   page as it still is (exit.ts: THE BREAK). Same box as the hole. */
+export function buildWeb(shape: Shape) {
+  const B = shape.reach, s = shape.R / 115;
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "cave-web");
+  svg.setAttribute("width", String(2 * B));
+  svg.setAttribute("height", String(2 * B));
+  svg.setAttribute("viewBox", `${-B} ${-B} ${2 * B} ${2 * B}`);
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("style", `position:absolute;left:${-B}px;top:${-B}px;overflow:visible;display:block;pointer-events:none`);
+  shape.lids.forEach((lid) => {
+    const poly = document.createElementNS(NS, "polygon");
+    poly.setAttribute("points", points(lid.pts));
+    poly.setAttribute("fill", "none");
+    poly.setAttribute("stroke", INK);
+    poly.setAttribute("stroke-width", f1(2.2 * s));
+    poly.setAttribute("stroke-linejoin", "miter");
+    svg.appendChild(poly);
+  });
+  return svg;
 }
 
 /* One shard of the page over the hole, as its own element (it tips in 3D). */

@@ -1,5 +1,5 @@
 import {
-  CAVE_KEY, CLOCK, EASE, PAPER, buildCrack, buildHole, buildLid, fallFor, fallFrames, farCorner, holeRadius, isThin, makeShape, releaseAt,
+  CAVE_KEY, CLOCK, EASE, PAPER, buildCrack, buildHole, buildWeb, buildLid, fallFor, fallFrames, farCorner, holeRadius, isThin, makeShape, releaseAt,
   type CaveHandoff, type Pt,
   PACE, markRunning, mode, outAt, tilts, watchFrames,
 } from "./shape.js";
@@ -293,8 +293,11 @@ export async function caveOut(url: string): Promise<void> {
     const made = buildCrack(c);
     made.svg.style.setProperty("view-transition-name", `cave-crack-${k}`);
     at.appendChild(made.svg);
-    return { ...made, at: c.at };
+    return { ...made, at: c.at, dur: c.dur };
   });
+  const webEl = buildWeb(shape);
+  webEl.style.setProperty("view-transition-name", "cave-web");
+  at.appendChild(webEl);
   const lids = shape.lids.map((lid, k) => {
     const el = buildLid(shape, lid);
     el.style.setProperty("view-transition-name", `cave-lid-${k}`);
@@ -357,6 +360,7 @@ export async function caveOut(url: string): Promise<void> {
     judged();
     lids.forEach((l) => l.remove());
     topHole.svg.remove();
+    webEl.remove();
     topCracks.forEach((c) => c.svg.remove());
     const svg =
       `<div style="position:absolute;inset:0;background:${PAPER}"></div>` +
@@ -390,10 +394,10 @@ export async function caveOut(url: string): Promise<void> {
     const corners: Pt[] = [[r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom], [cx, cy]];
     const near = Math.hypot(Math.max(r.left - hx, 0, hx - r.right), Math.max(r.top - hy, 0, hy - r.bottom));
     // the page over the hole belongs to the shards: what lies wholly inside
-    // goes with them (anything reaching over the hole is under it: see the
-    // copy of the hole above the pieces)
+    // goes with them, once the break has gone white over it (anything reaching
+    // over the hole is under it: see the copy of the hole above the pieces)
     if (near < rimMax && corners.every((c) => inRim(c[0], c[1]))) {
-      onPseudo(old, [{ opacity: 1 }, { opacity: 1, offset: 0.99 }, { opacity: 0 }], { duration: ms(CLOCK.crack) });
+      onPseudo(old, [{ opacity: 1 }, { opacity: 1, offset: 0.99 }, { opacity: 0 }], { duration: ms(CLOCK.crack + CLOCK.web + CLOCK.craze) });
       return;
     }
     // a piece lets go once the collapse has passed all of it (its farthest
@@ -405,8 +409,31 @@ export async function caveOut(url: string): Promise<void> {
     onPseudo(old, fallFrames(cx - hx, cy - hy, R, { flat: isThin(r.width, r.height, p.text), w: r.width, h: r.height, dur: D }), { duration: span(t0, D), delay: when(t0) });
   });
 
-  // the shards of page over the hole: there as the cracks snap in, sagging,
-  // then tipping in one after another
+  /* THE BREAK, as a screen goes: it starts at one point, the middle of the
+     hole, and runs outward. First the seams between the shards, as fine
+     lines over the page as it still is, drawn from the middle to the rim;
+     the cracks run on from the rim in every direction at once, each tip
+     fast, then slowing. Then what is inside the break goes white (the shards
+     are the page's paper, with the hole under them), and they loosen, sag
+     and tip in, one after another. Nothing appears whole and nothing jumps:
+     until 2026-12-23 the white star was simply there, already sagged, the
+     cracks came in three jumps each, one crack after another round the hole,
+     and the rim jolted 4% as the last shard went. */
+  const openR = rimMax + 12; // how far the break reaches from the middle, in px
+  const webbed = CLOCK.crack + CLOCK.web, crazed = webbed + CLOCK.craze;
+  onPseudo(
+    "::view-transition-new(cave-web)",
+    [
+      { offset: 0, opacity: 1, clipPath: "circle(0px at 50% 50%)" },
+      { offset: CLOCK.crack / crazed, opacity: 1, clipPath: "circle(0px at 50% 50%)", easing: EASE.crack },
+      { offset: webbed / crazed, opacity: 1, clipPath: `circle(${openR.toFixed(0)}px at 50% 50%)` },
+      { offset: 0.999, opacity: 1 },
+      { offset: 1, opacity: 0, clipPath: `circle(${openR.toFixed(0)}px at 50% 50%)` }, // (the shards carry the same lines from here)
+    ],
+    { duration: ms(crazed) },
+  );
+  // (the real one, under its picture, goes see-through as the real shards do: see below)
+  webEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: ms(crazed), fill: "forwards" });
   const s = R / 115;
   shape.lids.forEach((lid, k) => {
     const t0 = CLOCK.lidFall + k * CLOCK.lidStep, total = t0 + CLOCK.lidDur, at0 = (t: number) => t / total;
@@ -424,78 +451,50 @@ export async function caveOut(url: string): Promise<void> {
        the length of the load. (See-through, not removed: taking a pictured
        element out of the page ends the transition on the spot.) */
     lids[k].animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: ms(total), fill: "forwards" });
+    const lidPic = `::view-transition-new(cave-lid-${k})`;
     onPseudo(
-      `::view-transition-new(cave-lid-${k})`,
+      lidPic,
       [
-        { offset: 0, opacity: 0, transform: pose(0, 0, 0, 1) },
-        { offset: at0(Math.max(0, CLOCK.crack - 0.08)), opacity: 0, transform: pose(0, 0, 0, 1) },
-        { offset: at0(CLOCK.crack), opacity: 1, transform: pose(0, 0, 0, 1) },
-        { offset: at0(CLOCK.crack), opacity: 1, transform: pose(0.05, 9, 0, 1) },
-        { offset: at0(t0), opacity: 1, transform: pose(0.05, 9, 0, 1), easing: EASE.acc },
-        { offset: at0(t0 + CLOCK.lidDur * 0.55), opacity: 1 },
-        { offset: 1, opacity: 0, transform: pose(0.8, 82, lid.spin, 0.1, 10 * s) },
+        { offset: 0, transform: pose(0, 0, 0, 1) },
+        // broken, still lying flat; then it gives, slowly at first, into its fall
+        { offset: at0(webbed), transform: pose(0, 0, 0, 1), easing: "ease-in" },
+        { offset: at0(Math.max(t0, webbed + 0.01)), transform: pose(0.05, 9, 0, 1), easing: EASE.acc },
+        { offset: 1, transform: pose(0.8, 82, lid.spin, 0.1, 10 * s) },
+      ],
+      { duration: ms(total) },
+    );
+    onPseudo(
+      lidPic,
+      [
+        { offset: 0, opacity: 0 },
+        { offset: at0(webbed), opacity: 0 },
+        { offset: at0(crazed), opacity: 1 },
+        { offset: at0(Math.max(crazed, t0 + CLOCK.lidDur * 0.55)), opacity: 1 },
+        { offset: 1, opacity: 0 },
       ],
       { duration: ms(total) },
     );
   });
 
-  // the hole and its cracks are real elements in the page underneath
-  const T1 = CLOCK.thump[1];
-  built.body.animate(
-    [
-      { offset: 0, opacity: 0, transform: "scale(1)" },
-      { offset: CLOCK.crack / T1, opacity: 0, transform: "scale(1)" },
-      { offset: CLOCK.crack / T1, opacity: 1, transform: "scale(1)" },
-      { offset: CLOCK.thump[0] / T1, opacity: 1, transform: "scale(1)" },
-      { offset: CLOCK.thump[0] / T1, opacity: 1, transform: "scale(1.04)" },
-      { offset: 0.999, opacity: 1, transform: "scale(1.04)" },
-      { offset: 1, opacity: 1, transform: "scale(1)" },
-    ],
-    { duration: ms(T1), fill: "backwards" },
-  );
-  // each crack snaps out of the rim in three jumps
-  built.cracks.forEach((c) => {
-    const total = c.at + 0.15, o = (t: number) => t / total, jump = "steps(1, end)";
-    c.el.animate(
-      [
-        { offset: 0, opacity: 0, transform: "scale(0.01)" },
-        { offset: o(c.at), opacity: 0, transform: "scale(0.01)" },
-        { offset: o(c.at), opacity: 1, transform: "scale(0.01)", easing: jump },
-        { offset: o(c.at + 0.05), opacity: 1, transform: "scale(0.4)", easing: jump },
-        { offset: o(c.at + 0.1), opacity: 1, transform: "scale(0.74)", easing: jump },
-        { offset: 1, opacity: 1, transform: "scale(1)" },
-      ],
-      { duration: ms(total), fill: "backwards" },
-    );
-  });
-  // the copy above the pieces does the same, picture by picture
-  onPseudo(
-    "::view-transition-new(cave-top)",
-    [
-      { offset: 0, opacity: 0, transform: "scale(1)" },
-      { offset: CLOCK.crack / T1, opacity: 0, transform: "scale(1)" },
-      { offset: CLOCK.crack / T1, opacity: 1, transform: "scale(1)" },
-      { offset: CLOCK.thump[0] / T1, opacity: 1, transform: "scale(1)" },
-      { offset: CLOCK.thump[0] / T1, opacity: 1, transform: "scale(1.04)" },
-      { offset: 0.999, opacity: 1, transform: "scale(1.04)" },
-      { offset: 1, opacity: 1, transform: "scale(1)" },
-    ],
-    { duration: ms(T1) },
-  );
+  // the hole above the pieces is there once the shards over it are white
+  onPseudo("::view-transition-new(cave-top)", [{ opacity: 0 }, { opacity: 1 }], { duration: ms(crazed), easing: "steps(1, end)" });
+  // each crack is drawn out from its root to its tip
   topCracks.forEach((c, k) => {
-    const total = c.at + 0.15, o = (t: number) => t / total, jump = "steps(1, end)", transformOrigin = c.origin;
-    root.animate(
+    const total = c.at + c.dur, shut = `circle(0px at ${c.origin})`;
+    onPseudo(
+      `::view-transition-new(cave-crack-${k})`,
       [
-        { offset: 0, opacity: 0, transform: "scale(0.01)", transformOrigin },
-        { offset: o(c.at), opacity: 0, transform: "scale(0.01)", transformOrigin },
-        { offset: o(c.at), opacity: 1, transform: "scale(0.01)", transformOrigin, easing: jump },
-        { offset: o(c.at + 0.05), opacity: 1, transform: "scale(0.4)", transformOrigin, easing: jump },
-        { offset: o(c.at + 0.1), opacity: 1, transform: "scale(0.74)", transformOrigin, easing: jump },
-        { offset: 1, opacity: 1, transform: "scale(1)", transformOrigin },
+        { offset: 0, clipPath: shut },
+        { offset: c.at / total, clipPath: shut, easing: EASE.crack },
+        { offset: 1, clipPath: `circle(${(c.len + 4).toFixed(0)}px at ${c.origin})` },
       ],
-      { pseudoElement: `::view-transition-new(cave-crack-${k})`, duration: ms(total), fill: "both" },
+      { duration: ms(total) },
     );
   });
+  // (the hole in the page underneath is simply there once the one above is drawn)
+  const showAt = (el: SVGElement, t: number) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms(t), easing: "steps(1, end)", fill: "backwards" });
+  showAt(built.body, crazed);
+  built.cracks.forEach((c) => showAt(c.el, c.at + c.dur));
   // what was not a piece (a page's own tint, a backing) washes to the cool
   // white Everything starts from, behind the last pieces as they go
   ground.animate([{ opacity: 0 }, { opacity: 1 }], { duration: span(0.73, Math.max(0.6, last - 0.93)), delay: when(0.73), easing: "ease-in-out", fill: "both" });
