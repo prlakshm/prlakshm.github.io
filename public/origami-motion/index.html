@@ -352,6 +352,20 @@ section p:not(.links) a:focus-visible{outline:2px solid var(--brass);outline-off
 .pf-swatches button:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
 .pf-panel video{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:8px;background:#f3f3ee}
 .pf-panel video[hidden]{display:none}
+/* Yarn color, on the Present tab only: a chip in the clip's bottom right corner that opens the four yarns.
+   Each yarn is its own clip of the same fold, so a change swaps the clip and keeps its place in time. */
+.pf-panel{position:relative}
+.pf-freeze{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:1;border-radius:8px;pointer-events:none}
+.pf-yarn{position:absolute;right:10px;bottom:10px;z-index:2;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pf-yarn[hidden],.pf-yarn-opts[hidden]{display:none}
+.pf-yarn-btn{appearance:none;display:flex;align-items:center;gap:8px;margin:0;padding:4px;cursor:pointer;background:none;border:0;border-radius:8px;
+  font-family:var(--fm);font-size:var(--fs-micro);letter-spacing:.04em;line-height:1.5;text-transform:uppercase;color:var(--soft);transition:color .18s ease}
+.pf-yarn-btn:hover,.pf-yarn-btn[aria-expanded="true"]{color:var(--ink)}
+.pf-yarn-chip{flex:none;width:20px;height:20px;border-radius:5px;border:1px solid rgba(0,0,0,.14);background:var(--y,#eee)}
+.pf-yarn-opts{display:flex;gap:8px;padding:8px;background:#fff;border:1px solid var(--rule);border-radius:8px}
+.pf-yarn-opts button{appearance:none;display:block;width:24px;height:24px;margin:0;padding:0;cursor:pointer;border:1px solid rgba(0,0,0,.14);border-radius:5px;background:var(--y)}
+.pf-yarn-opts button[aria-checked="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.pf-yarn-btn:focus-visible,.pf-yarn-opts button:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
 .todo-note{font-family:var(--fm);font-size:var(--fs-micro);letter-spacing:.06em;color:var(--soft);margin-top:8px}
 @media (max-width:620px){
   .pf{grid-template-columns:1fr}
@@ -360,6 +374,8 @@ section p:not(.links) a:focus-visible{outline:2px solid var(--brass);outline-off
   .pf-head{height:auto;padding-bottom:8px}
   .pf-folder .tablist{gap:4px}
   .pf-folder .tablist button{padding-left:9px;padding-right:9px}
+  .pf-yarn{right:8px;bottom:8px}
+  .pf-yarn-opts button{width:32px;height:32px}
 }
 @media (prefers-reduced-motion:reduce){.pf-swatches button{transition:none}}
 /* the original screenshots under a re-rendered video */
@@ -594,23 +610,24 @@ body{overflow-wrap:break-word}
   <div class="sechead rv"><p class="lab">06 &mdash; Outcome</p><h2>Live on Figma Community.</h2></div>
   <div class="stack rv">
     <p>I built the plugin in three days and published it to Figma Community. Its launch post on X was reposted and quoted by well-known members of the Figma community.</p>
+    <p>If you have any shape requests, let me know and I can add them!</p>
   </div>
   <div class="demo demo--paper rv pf" id="pf">
     <div class="pf-pick">
       <div class="pf-head"><p class="pf-lab" id="pf-lab">Choose a paper</p></div>
       <div class="pf-swatches" role="radiogroup" aria-labelledby="pf-lab">
-        <button type="button" role="radio" aria-checked="true" tabindex="0" data-paper="orange" data-name="Orange" aria-label="Orange paper"><span style="background-color:#FF4A1C"></span></button>
-        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="yellow" data-name="Yellow" aria-label="Yellow paper"><span style="background-color:#FFC53D"></span></button>
-        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="green" data-name="Green" aria-label="Green paper"><span style="background-color:#2E9E5B"></span></button>
-        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="teal" data-name="Teal" aria-label="Teal paper"><span style="background-color:#12A5A0"></span></button>
-        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="blue" data-name="Blue" aria-label="Blue paper"><span style="background-color:#2F6BFF"></span></button>
-        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="purple" data-name="Purple" aria-label="Purple paper"><span style="background-color:#7B3FE4"></span></button>
-        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="pink" data-name="Pink" aria-label="Pink paper"><span style="background-color:#FF5FA2"></span></button>
-        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="navy" data-name="Navy" aria-label="Navy paper"><span style="background-color:#14213D"></span></button>
-        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="dots" data-name="Blue dots" aria-label="Blue dots paper"><span style="background-image:url(/origami-motion/art/fold/paper-dots.webp)"></span></button>
-        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="stars" data-name="Pink stars" aria-label="Pink stars paper"><span style="background-image:url(/origami-motion/art/fold/paper-stars.webp)"></span></button>
-        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="confetti" data-name="Mint confetti" aria-label="Mint confetti paper"><span style="background-image:url(/origami-motion/art/fold/paper-confetti.webp)"></span></button>
-        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="squiggles" data-name="Marigold squiggles" aria-label="Marigold squiggles paper"><span style="background-image:url(/origami-motion/art/fold/paper-squiggles.webp)"></span></button>
+        <button type="button" role="radio" aria-checked="true" tabindex="0" data-paper="orange" data-yarn="yellow" data-name="Orange" aria-label="Orange paper"><span style="background-color:#FF4A1C"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="yellow" data-yarn="green" data-name="Yellow" aria-label="Yellow paper"><span style="background-color:#FFC53D"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="green" data-yarn="blue" data-name="Green" aria-label="Green paper"><span style="background-color:#2E9E5B"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="teal" data-yarn="pink" data-name="Teal" aria-label="Teal paper"><span style="background-color:#12A5A0"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="blue" data-yarn="blue" data-name="Blue" aria-label="Blue paper"><span style="background-color:#2F6BFF"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="purple" data-yarn="silver" data-name="Purple" aria-label="Purple paper"><span style="background-color:#7B3FE4"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="pink" data-yarn="green" data-name="Pink" aria-label="Pink paper"><span style="background-color:#FF5FA2"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="navy" data-yarn="silver" data-name="Navy" aria-label="Navy paper"><span style="background-color:#14213D"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="dots" data-yarn="pink" data-name="Blue dots" aria-label="Blue dots paper"><span style="background-image:url(/origami-motion/art/fold/paper-dots.webp)"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="stars" data-yarn="yellow" data-name="Pink stars" aria-label="Pink stars paper"><span style="background-image:url(/origami-motion/art/fold/paper-stars.webp)"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="confetti" data-yarn="pink" data-name="Mint confetti" aria-label="Mint confetti paper"><span style="background-image:url(/origami-motion/art/fold/paper-confetti.webp)"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="squiggles" data-yarn="yellow" data-name="Marigold squiggles" aria-label="Marigold squiggles paper"><span style="background-image:url(/origami-motion/art/fold/paper-squiggles.webp)"></span></button>
       </div>
       <p class="pf-name" id="pf-name">Orange</p>
     </div>
@@ -618,6 +635,10 @@ body{overflow-wrap:break-word}
       <div class="tablist" role="tablist" aria-label="Shape"><button type="button" role="tab" id="pf-t0" aria-controls="pf-panel" aria-selected="true" tabindex="0" data-shape="plane">Plane</button><button type="button" role="tab" id="pf-t1" aria-controls="pf-panel" aria-selected="false" tabindex="-1" data-shape="bird">Bird</button><button type="button" role="tab" id="pf-t2" aria-controls="pf-panel" aria-selected="false" tabindex="-1" data-shape="present">Present</button><button type="button" role="tab" id="pf-t3" aria-controls="pf-panel" aria-selected="false" tabindex="-1" data-shape="capybara">Capybara</button></div>
       <div class="tabbody"><div class="pf-panel" role="tabpanel" id="pf-panel" aria-labelledby="pf-t0">
         <video muted loop playsinline preload="none" data-src="/origami-motion/art/fold/orange-plane.mp4" poster="/origami-motion/art/fold/orange-plane-poster.jpg" width="900" height="900" aria-label="Orange paper folding into a plane"></video>
+        <div class="pf-yarn" id="pf-yarn" hidden>
+          <div class="pf-yarn-opts" id="pf-yarn-opts" role="radiogroup" aria-label="Yarn color" hidden><button type="button" role="radio" aria-checked="false" tabindex="-1" data-yarn="yellow" data-name="Yellow" aria-label="Yellow yarn" style="--y:#FFD23F"></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-yarn="pink" data-name="Pink" aria-label="Pink yarn" style="--y:#FF3E8A"></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-yarn="blue" data-name="Light blue" aria-label="Light blue yarn" style="--y:#8FD6FF"></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-yarn="silver" data-name="Silver" aria-label="Silver yarn" style="--y:#BCC8D8"></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-yarn="green" data-name="Dark green" aria-label="Dark green yarn" style="--y:#1F6B3A"></button></div>
+          <button type="button" class="pf-yarn-btn" id="pf-yarn-btn" aria-haspopup="true" aria-expanded="false" aria-controls="pf-yarn-opts"><span class="pf-yarn-chip" aria-hidden="true"></span><span>Yarn color</span></button>
+        </div>
       </div></div>
     </div>
   </div>
@@ -801,24 +822,57 @@ body{overflow-wrap:break-word}
   (function(){
     var pf = document.getElementById("pf");
     if(!pf) return;
-    var sws = [].slice.call(pf.querySelectorAll('[role="radio"]'));
+    var sws = [].slice.call(pf.querySelectorAll('.pf-swatches [role="radio"]'));
     var tabs = [].slice.call(pf.querySelectorAll('[role="tab"]'));
     var panel = document.getElementById("pf-panel");
     var vid = panel.querySelector("video");
     var nameEl = document.getElementById("pf-name");
     var paper = sws[0], shape = tabs[0], shown = "orange-plane";
+    /* Yarn color (Present only). Each paper starts on its own yarn; once the visitor picks one, it stays. */
+    var yarnBox = document.getElementById("pf-yarn"), yarnBtn = document.getElementById("pf-yarn-btn"), yarnOpts = document.getElementById("pf-yarn-opts");
+    var yarns = [].slice.call(yarnOpts.querySelectorAll('[role="radio"]'));
+    var yarn = paper.dataset.yarn, yarnPicked = false, freeze = null;
+    function openYarn(on){ yarnOpts.hidden = !on; yarnBtn.setAttribute("aria-expanded", on ? "true" : "false"); }
+    function thaw(){ if(freeze && freeze.parentNode) freeze.parentNode.removeChild(freeze); freeze = null; }
+    /* same fold, other yarn: hold the frame on screen, load the other clip, and carry on from the same moment */
+    function swapKeepingTime(src){
+      var t = vid.currentTime || 0;
+      thaw();
+      try{
+        if(vid.readyState >= 2 && vid.videoWidth){
+          freeze = document.createElement("canvas"); freeze.className = "pf-freeze"; freeze.width = vid.videoWidth; freeze.height = vid.videoHeight;
+          freeze.getContext("2d").drawImage(vid, 0, 0); panel.insertBefore(freeze, vid.nextSibling);
+        }
+      }catch(e){ thaw(); }
+      vid.addEventListener("loadedmetadata", function(){ try{ vid.currentTime = Math.max(0, Math.min(t, (vid.duration || t) - 0.05)); }catch(e){} }, { once:true });
+      vid.addEventListener("seeked", thaw, { once:true });
+      setTimeout(thaw, 2500);
+      vid.dataset.src = src; vid.setAttribute("src", src); vid.load();
+      if(!reduce){ var pr = vid.play(); if(pr && pr.catch) pr.catch(function(){}); }
+    }
     function show(){
       sws.forEach(function(b){ var on = b === paper; b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
       tabs.forEach(function(b){ var on = b === shape; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
       panel.setAttribute("aria-labelledby", shape.id);
       nameEl.textContent = paper.dataset.name;
-      var key = paper.dataset.paper + "-" + shape.dataset.shape;
+      var isPresent = shape.dataset.shape === "present";
+      if(!yarnPicked) yarn = paper.dataset.yarn;
+      yarnBox.hidden = !isPresent;
+      if(!isPresent) openYarn(false);
+      var yb = yarns.filter(function(b){ return b.dataset.yarn === yarn; })[0];
+      yarns.forEach(function(b){ var on = b === yb; b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
+      yarnBtn.style.setProperty("--y", yb.style.getPropertyValue("--y"));
+      yarnBtn.setAttribute("aria-label", "Yarn color: " + yb.dataset.name);
+      var fold = paper.dataset.paper + "-" + shape.dataset.shape;
+      var key = isPresent ? fold + "-" + yarn : fold;
       if(key === shown){ return; }
+      var sameFold = isPresent && shown.indexOf(fold + "-") === 0 && vid.getAttribute("src");
       shown = key;
-      var base = "/origami-motion/art/fold/" + key;
-      vid.setAttribute("aria-label", paper.dataset.name + " paper folding into a " + shape.textContent.toLowerCase());
-      vid.poster = base + "-poster.jpg";
-      vid.dataset.src = base + ".mp4";
+      vid.setAttribute("aria-label", paper.dataset.name + " paper folding into a " + shape.textContent.toLowerCase() + (isPresent ? ", tied with " + yb.dataset.name.toLowerCase() + " yarn" : ""));
+      vid.poster = "/origami-motion/art/fold/" + fold + "-poster.jpg";
+      if(sameFold){ swapKeepingTime("/origami-motion/art/fold/" + key + ".mp4"); return; }
+      thaw();
+      vid.dataset.src = "/origami-motion/art/fold/" + key + ".mp4";
       vid.removeAttribute("src");
       loadVideo(vid);
     }
@@ -836,6 +890,14 @@ body{overflow-wrap:break-word}
     }
     wire(sws, function(b){ paper = b; });
     wire(tabs, function(b){ shape = b; });
+    wire(yarns, function(b){ yarn = b.dataset.yarn; yarnPicked = true; });
+    yarns.forEach(function(b){ b.addEventListener("click", function(){ openYarn(false); yarnBtn.focus(); }); });
+    yarnBtn.addEventListener("click", function(){
+      var on = yarnOpts.hidden; openYarn(on);
+      if(on){ var cur = yarns.filter(function(b){ return b.getAttribute("aria-checked") === "true"; })[0]; if(cur) cur.focus(); }
+    });
+    yarnBox.addEventListener("keydown", function(e){ if(e.key === "Escape" && !yarnOpts.hidden){ openYarn(false); yarnBtn.focus(); } });
+    document.addEventListener("click", function(e){ if(!yarnOpts.hidden && !yarnBox.contains(e.target)) openYarn(false); });
   })();
 
   // scroll-spy + read progress
