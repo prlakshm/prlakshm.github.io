@@ -54,7 +54,35 @@ type Work = {
 
 const ASSET = "/home/work/";
 
-const CASE_STUDIES: Work[] = [
+/* Origami Motion while its case study is being written.
+   On the live site it is last on the rail, tagged Coming soon, and opens the
+   plugin on Figma Community. On the local dev server it is the finished card,
+   third on the rail, so the case study can be worked on in place.
+   To launch: set ORIGAMI_LIVE to true, then update the Next links in
+   public/<case study>/index.html, the list in index.html, and the sitemap. */
+const ORIGAMI_LIVE = import.meta.env.DEV;
+
+const ORIGAMI: Work = {
+  id: "origami-motion",
+  demo: "/home/work/wide/origami-four.webp",
+  title: "Folding frames into origami shapes, 4.4K+ views on X",
+  tag: "Origami Motion · figma plugin · 2026",
+  href: "/origami-motion/",
+  tint: ["#fbbec9", "#45d4cf"],
+  loopBg: "#f0f0f4",
+  badge: "read",
+  posterAlt: "Origami Motion poster: five teal paper cranes hanging on cords around a pink house that reads ORIGAMI MOTION, with FIGMA PLUGIN below.",
+};
+
+const ORIGAMI_SOON: Work = {
+  ...ORIGAMI,
+  cta: "VIEW TOOL",
+  flag: "Coming soon",
+  href: "https://www.figma.com/community/generative-plugin/1706893807269277972/origami-motion",
+  external: true,
+};
+
+const OTHER_CASE_STUDIES: Work[] = [
   {
     /* The HBO Max slot. The id stays "surprise-rail" because it names the
        poster and loop files (/home/work/surprise-rail-*), which are the chrome
@@ -105,24 +133,12 @@ const CASE_STUDIES: Work[] = [
     badge: "read",
     posterAlt: "Mixr poster: MIXR DJ App set over glass tiles of heat-map colour.",
   },
-  {
-    /* Last on the rail while its case study is being written: the poster
-       opens the plugin on Figma Community. When the case study is ready,
-       drop cta, flag and external, and point href back at /origami-motion/. */
-    id: "origami-motion",
-    demo: "/home/work/wide/origami-four.webp",
-    title: "Folding frames into origami shapes, 4.4K+ views on X",
-    tag: "Origami Motion · figma plugin · 2026",
-    cta: "VIEW TOOL",
-    flag: "Coming soon",
-    href: "https://www.figma.com/community/generative-plugin/1706893807269277972/origami-motion",
-    external: true,
-    tint: ["#fbbec9", "#45d4cf"],
-    loopBg: "#f0f0f4",
-    badge: "read",
-    posterAlt: "Origami Motion poster: five teal paper cranes hanging on cords around a pink house that reads ORIGAMI MOTION, with FIGMA PLUGIN below.",
-  },
 ];
+
+/* Third when live, last while coming soon. */
+const CASE_STUDIES: Work[] = ORIGAMI_LIVE
+  ? [...OTHER_CASE_STUDIES.slice(0, 2), ORIGAMI, ...OTHER_CASE_STUDIES.slice(2)]
+  : [...OTHER_CASE_STUDIES, ORIGAMI_SOON];
 
 /* Off the wall, in the retired box. The pages still live at /figma/ and /codex/. */
 export const CONCEPTS_ARCHIVE: Work[] = [

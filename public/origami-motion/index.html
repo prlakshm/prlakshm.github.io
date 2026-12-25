@@ -294,6 +294,74 @@ section p:not(.links) a:focus-visible{outline:2px solid var(--brass);outline-off
 .tabpanel > * + *{margin-top:14px}
 .tabpanel .say{font-family:var(--fm);font-size:var(--fs-micro);line-height:1.7;letter-spacing:.02em;color:var(--tab-ink);max-width:none}
 .tabpanel .say b{font-weight:400;color:var(--tab-on)}
+
+/* The top video: plain, like Textile's opening picture. */
+.hero-vid video{background:#fff}
+
+/* A post of mine on X, quoted. The link opens the post itself. */
+.xpost{margin:0;max-width:var(--measure);border:1px solid var(--rule);border-radius:14px;background:#fff;padding:16px 18px 13px}
+.xpost blockquote{margin:0}
+.xpost blockquote p{color:var(--ink);max-width:none}
+.xpost figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-top:11px;max-width:none}
+.plate--post{margin-top:24px;padding-block:clamp(20px,5vw,54px)}
+.plate--post .xpost{margin:0 auto}
+/* Views on the left, one reply on the right; the person icon is the HBO tester icon */
+.proof{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(22px,5vw,56px);max-width:var(--measure);margin:8px 0 12px}
+.proof .stats span{white-space:nowrap}
+.proof-quote{display:flex;align-items:center;gap:16px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 0}
+.trio figure{margin:0}
+@media (max-width:640px){.trio{grid-template-columns:1fr}}
+.tq-icon{width:56px;height:56px;flex:none;fill:none;stroke:#737373;stroke-width:1.8;transform:translateY(-5.6%)}
+.proof q{font-family:var(--fm);font-size:var(--fs-body);line-height:1.6;color:var(--ink);quotes:"\201C" "\201D"}
+@media (max-width:560px){.proof{grid-template-columns:1fr;gap:16px}}
+.plate--post .xp-media video{border:0;border-radius:0;box-shadow:none}
+.xpost--full{padding:18px 18px 14px}
+.plate--post .xp-head img{border-radius:50%;box-shadow:none;width:42px;height:42px}
+@media (max-width:480px){.xpost--full{padding:14px 12px 12px}.xpost--full figcaption{gap:6px 8px;flex-wrap:nowrap}.xpost--full figcaption>*{white-space:nowrap;letter-spacing:0}}
+.xp-head{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.xp-head img{width:42px;height:42px;border-radius:50%;flex:none}
+.xp-who{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.xp-who b{display:flex;align-items:center;gap:5px;color:var(--ink);font-weight:700}
+.xp-who span{color:var(--soft)}
+.xp-check{width:16px;height:16px;flex:none}
+.xp-at{color:#1475B8}
+.xp-media{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;margin-top:14px;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--rule)}
+.xp-media video{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:0;margin:0;box-shadow:none;border:0}
+.xpost--full figcaption b{color:var(--ink);font-weight:700}
+.xpost-link{display:inline-flex;align-items:center;gap:5px;color:var(--body);text-decoration:none;letter-spacing:.04em;transition:color .18s ease}
+.xpost-link:hover,.xpost-link:focus-visible{color:#262626}
+.xpost-link:focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:2px}
+.x-arrow{width:9px;height:9px;flex:none}
+
+/* Outcome: choose a paper on the left, a shape on the folder's tabs. The
+   folder plays that paper folding into that shape. */
+.pf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(16px,3vw,30px);align-items:stretch}
+.pf-pick{display:flex;flex-direction:column;min-width:0}
+.pf-folder{--tab-bg:#fff;--tab-line:#cfcfcf;--tab-line-dim:#e6e6e6;--tab-ink:var(--soft);--tab-on:var(--ink);--tab-hover:#bdbdbd;min-width:0}
+:where(.shell) p.pf-lab,:where(.shell) p.pf-name{font-family:var(--fm);font-size:var(--fs-micro);letter-spacing:.04em;line-height:1.5;color:var(--soft)}
+/* The label row is as tall as the tabs, so the papers start with the folder body; the color name ends with it */
+.pf-head{height:36px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+:where(.shell) p.pf-lab{text-transform:uppercase}
+:where(.shell) p.pf-name{margin-top:8px;color:var(--ink)}
+.pf-swatches{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px}
+.pf-swatches button{appearance:none;display:block;width:100%;height:100%;min-height:0;padding:0;cursor:pointer;background:none;border:0;border-radius:8px;transition:transform .18s ease,box-shadow .18s ease}
+.pf-swatches span{display:block;width:100%;height:100%;min-height:inherit;border:1px solid rgba(0,0,0,.08);border-radius:8px;background-color:#eee;background-size:cover;background-position:center}
+.pf-swatches button:hover{transform:translateY(-1px)}
+.pf-swatches button[aria-checked="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.pf-swatches button:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.pf-panel video{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:8px;background:#f3f3ee}
+.pf-panel video[hidden]{display:none}
+.todo-note{font-family:var(--fm);font-size:var(--fs-micro);letter-spacing:.06em;color:var(--soft);margin-top:8px}
+@media (max-width:620px){
+  .pf{grid-template-columns:1fr}
+  .pf-swatches{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:auto;gap:8px}
+  .pf-swatches button{height:56px}
+  .pf-head{height:auto;padding-bottom:8px}
+  .pf-folder .tablist{gap:4px}
+  .pf-folder .tablist button{padding-left:9px;padding-right:9px}
+}
+@media (prefers-reduced-motion:reduce){.pf-swatches button{transition:none}}
 /* the original screenshots under a re-rendered video */
 .stills{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .stills figure{margin:0}
@@ -392,11 +460,11 @@ body{overflow-wrap:break-word}
 <aside class="side">
   <div class="who"><span>Origami Motion</span><span>figma&nbsp;plugin &middot; 2026</span></div>
   <nav class="jump" id="jump" aria-label="Sections">
-    <a href="#folds"><span class="n">01</span>Real folds</a>
-    <a href="#capybara"><span class="n">02</span>Capybara</a>
-    <a href="#back"><span class="n">03</span>Paper back</a>
-    <a href="#panel"><span class="n">04</span>Panel</a>
-    <a href="#process"><span class="n">05</span>Process</a>
+    <a href="#opportunity"><span class="n">01</span>Opportunity</a>
+    <a href="#idea"><span class="n">02</span>Idea</a>
+    <a href="#design"><span class="n">03</span>Design</a>
+    <a href="#iteration"><span class="n">04</span>Iteration</a>
+    <a href="#testing"><span class="n">05</span>Testing</a>
     <a href="#outcome"><span class="n">06</span>Outcome</a>
   </nav>
   <div class="prog" id="prog">
@@ -410,10 +478,10 @@ body{overflow-wrap:break-word}
 <header class="rv">
   <p class="lab">Case study</p>
   <h1>Origami Motion Figma Plugin</h1>
-  <p class="lede" style="margin-top:20px">When Figma released 3D transforms, I made origami page transitions to show them off. The animation got 4.4K+ views on X, and people asked how to make it. So I made Origami Motion, a Figma plugin that folds any frame or image into moving origami.</p>
+  <p class="lede" style="margin-top:20px">Origami Motion is a Figma plugin that folds any frame into origami using Figma Motion and 3D transforms. It started as an experiment that I posted on X, and it got 4.4K+ views. People asked how to make it, so I turned it into a plugin.</p>
   <div class="meta">
     <div><span>Role</span><span>Solo designer</span></div>
-    <div><span>Timeline</span><span>Nov 2026</span></div>
+    <div><span>Timeline</span><span>3 days</span></div>
     <div><span>Built with</span><span>Figma, Claude Code</span></div>
     <div><span>Status</span><span>Live on Figma Community</span></div>
   </div>
@@ -422,57 +490,89 @@ body{overflow-wrap:break-word}
   </p>
 </header>
 
-<div class="rv d1">
-  <div class="demo demo--paper">
-    <div class="rowlab">
-      <span class="demo-title">Origami Motion</span>
-      <span class="hint">PLANE &middot; BIRD &middot; PRESENT &middot; CAPYBARA</span>
-    </div>
-    <figure class="shot"><video muted loop playsinline preload="none" data-src="/origami-motion/art/promo.mp4" poster="/origami-motion/art/promo-poster.jpg" width="1440" height="810" aria-label="The plugin folding four papers into a plane, bird, present, and capybara"></video></figure>
-    <p class="foot">The four shapes, folded by the plugin.</p>
-  </div>
-</div>
+<figure class="rv d1 hero-vid">
+  <video muted loop playsinline preload="none" data-src="/origami-motion/art/promo.mp4" poster="/origami-motion/art/promo-poster.jpg" width="1440" height="810" aria-label="The plugin folding four papers into a plane, bird, present, and capybara"></video>
+  <figcaption>Preview of the plugin&rsquo;s four shapes: plane, bird, present, and capybara.</figcaption>
+</figure>
 
-<div class="rv d2">
-  <div class="demo demo--paper">
-    <div class="rowlab">
-      <span class="demo-title">Where it started</span>
-      <span class="hint">PAGE TRANSITION TESTS</span>
-    </div>
-    <div class="vgrid"><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/lab-plane.mp4" poster="/origami-motion/art/lab-plane-poster.jpg" width="1280" height="800" aria-label="My home page folding into a Plane"></video><figcaption>Plane</figcaption></figure><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/lab-bird.mp4" poster="/origami-motion/art/lab-bird-poster.jpg" width="1280" height="800" aria-label="My home page folding into a Bird"></video><figcaption>Bird</figcaption></figure><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/lab-bear.mp4" poster="/origami-motion/art/lab-bear-poster.jpg" width="1280" height="800" aria-label="My home page folding into a Bear"></video><figcaption>Bear</figcaption></figure><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/lab-present.mp4" poster="/origami-motion/art/lab-present-poster.jpg" width="1280" height="800" aria-label="My home page folding into a Present"></video><figcaption>Present</figcaption></figure></div>
-    <p class="foot">My home page folding into each shape. The bird&rsquo;s flight and the present&rsquo;s burst stayed in these tests. The plugin only does the fold.</p>
-  </div>
-</div>
-
-<section id="folds">
-  <div class="sechead rv"><p class="lab">01 &mdash; Real folds</p><h2>The paper had to fold, not pop into place.</h2></div>
+<section id="opportunity">
+  <div class="sechead rv"><p class="lab">01 &mdash; Opportunity</p><h2>People loved the animation and asked how to make it.</h2></div>
   <div class="stack rv">
-    <p>My first note on Nov 19 was &ldquo;Fold into a bear, then dance off screen.&rdquo; The first detailed bear looked good, but its pieces just appeared. So I wrote:</p>
+    <p>When Figma released 3D transforms, I made origami animations to explore page transitions from the home page to the gallery page of my portfolio. I posted them on X, and it took off.</p>
+    <div class="plate plate--post">
+    <figure class="xpost xpost--full">
+      <div class="xp-head">
+        <img src="/origami-motion/art/x-avatar.webp" alt="" width="120" height="120" loading="lazy" decoding="async">
+        <div class="xp-who"><b>pranaviram<svg class="xp-check" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><path fill="#1D9BF0" d="M11 .8l2.7 2 3.3-.3 1.3 3.1 2.9 1.7-.8 3.3.8 3.3-2.9 1.7-1.3 3.1-3.3-.3-2.7 2-2.7-2-3.3.3-1.3-3.1-2.9-1.7.8-3.3-.8-3.3 2.9-1.7L5 2.500l3.300.300z"/><path d="M6.900 11.200l2.800 2.800 5.400-5.700" fill="none" stroke="#fff" stroke-width="2"/></svg></b><span>@pranavibuilds</span></div>
+      </div>
+      <blockquote><p>experimenting with page transitions in <span class="xp-at">@figma</span> motion! By far my favorite use case of 3D transforms<br>(it&rsquo;s super easy, just ask to splice up your image and fold into its origami shape + an origami tutorial)</p></blockquote>
+      <div class="xp-media"><video muted loop playsinline preload="none" data-src="/origami-motion/art/lab-bear.mp4" poster="/origami-motion/art/lab-bear-poster.jpg" width="1280" height="800" aria-label="My home page folding into a bear"></video><video muted loop playsinline preload="none" data-src="/origami-motion/art/lab-bird.mp4" poster="/origami-motion/art/lab-bird-poster.jpg" width="1280" height="800" aria-label="My home page folding into a bird"></video><video muted loop playsinline preload="none" data-src="/origami-motion/art/lab-plane.mp4" poster="/origami-motion/art/lab-plane-poster.jpg" width="1280" height="800" aria-label="My home page folding into a plane"></video><video muted loop playsinline preload="none" data-src="/origami-motion/art/lab-present.mp4" poster="/origami-motion/art/lab-present-poster.jpg" width="1280" height="800" aria-label="My home page folding into a present"></video></div>
+      <figcaption><span>Nov 20, 2026</span><a class="xpost-link" href="https://x.com/pranavibuilds/status/2123895218969718939" target="_blank" rel="noreferrer" aria-label="View the page transitions post on X">View post<svg class="x-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2.5 7.5 L7.5 2.5 M3.6 2.5 H7.5 V6.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/></svg></a></figcaption>
+    </figure>
+    </div>
+  </div>
+</section>
+
+<section id="idea">
+  <div class="sechead rv"><p class="lab">02 &mdash; Idea</p><h2>There was demand, so I made it a plugin.</h2></div>
+  <div class="stack rv">
+    <div class="proof">
+      <ul class="stats"><li><b>4.4K+</b><span>views on X</span></li></ul>
+      <div class="proof-quote"><svg class="tq-icon" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="30" r="13"/><path d="M14 72c3-14 13-22 26-22s23 8 26 22"/></svg><q>How do you do this in Figma motion would love a tutorial</q></div>
+    </div>
+    <p>The post got 4.4K+ views on X, and people asked how to make it. I wanted to make it easy to recreate these animations.</p>
+    <p>I envisioned a simple plugin where anyone can fold their own origami in three steps:</p>
+    <div class="trio">
+      <figure><img src="/origami-motion/art/step-1-select.webp" alt="A frame of orange paper, selected in Figma" width="660" height="660" loading="lazy" decoding="async"><figcaption>1. Select a frame.</figcaption></figure>
+      <figure><img src="/origami-motion/art/step-2-shape.webp" alt="The four shapes in the plugin panel, with Capybara selected" width="660" height="660" loading="lazy" decoding="async"><figcaption>2. Select a shape.</figcaption></figure>
+      <figure><img src="/origami-motion/art/step-3-fold.webp" alt="The Fold it button in the plugin" width="660" height="660" loading="lazy" decoding="async"><figcaption>3. Press &ldquo;Fold it.&rdquo;</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="design">
+  <div class="sechead rv"><p class="lab">03 &mdash; Design</p><h2>The paper had to fold, not pop into place.</h2></div>
+  <div class="stack rv">
+    <p>Origami is about watching paper fold. The first detailed bear looked good, but its pieces just appeared. That is a puzzle snapping together, not origami. I rejected it and asked for real folds, even if they looked worse at first.</p>
     <div class="flag"><h3>&ldquo;I need you to FOLD the paper into the shapes!&rdquo;</h3><span class="who-said">My note, Nov 19</span></div>
     <div class="two">
       <figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-3-facets.mp4" poster="/origami-motion/art/bear-3-facets-poster.jpg" width="1280" height="800" aria-label="Bear facets popping into place"></video><figcaption>Before: the pieces pop into place.</figcaption></figure>
       <figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-4-first-folds.mp4" poster="/origami-motion/art/bear-4-first-folds-poster.jpg" width="1280" height="800" aria-label="First real folds"></video><figcaption>After: the first real folds. Blocky, but real.</figcaption></figure>
     </div>
+    <h3>The panel shows real folds, not drawings.</h3>
+    <p>Each tile shows a real fold from the plugin, so what you pick is what you get. My note was to &ldquo;Use visuals from actual origami test papers, instead of your inaccurate illustrations.&rdquo;</p>
+    <p>The panel asks for three things: a shape, the speed, and the paper back. Then you press &ldquo;Fold it.&rdquo;</p>
+    <div class="plate panels">
+      <figure class=""><img src="/origami-motion/art/panel-5-final-light.webp" alt="Origami Motion panel in light mode with Capybara selected" width="562" height="828" loading="lazy" decoding="async"><figcaption>Light, Capybara selected.</figcaption></figure>
+      <figure class=""><img src="/origami-motion/art/panel-6-final-dark.webp" alt="Origami Motion panel in dark mode with Present selected" width="562" height="952" loading="lazy" decoding="async"><figcaption>Dark, Present selected.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="iteration">
+  <div class="sechead rv"><p class="lab">04 &mdash; Iteration</p><h2>It was a bear before it was a capybara.</h2></div>
+  <div class="stack rv">
+    <p>The plugin started with the bear from my tests. I couldn&rsquo;t get it to look like a bear, so I changed it to a capybara. It was more original anyway. Only the name changed. The folds stayed the same.</p>
+    <div class="plate"><figure class=""><img src="/origami-motion/art/plugin-bear-stills.webp" alt="The fold in five steps while it was called bear" width="1600" height="313" loading="lazy" decoding="async"><figcaption>Saved as Bear, two minutes before the rename.</figcaption></figure></div>
+    <div class="plate"><figure class=""><img src="/origami-motion/art/plugin-capybara-stills.webp" alt="The same fold saved as capybara" width="1600" height="313" loading="lazy" decoding="async"><figcaption>The same fold, saved as Capybara. The salmon back is a separate change, in 05.</figcaption></figure></div>
+    <div class="plate narrow"><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/capybara-final.mp4" poster="/origami-motion/art/capybara-final-poster.jpg" width="1080" height="1080" aria-label="The capybara folding on marigold squiggles paper"></video><figcaption>From the Community listing video.</figcaption></figure></div>
+    <h3>Every bear, from the first teddy to the final fold</h3>
     <p>The real folds were blocky. I wrote &ldquo;for bear, neither looks intricate enough. why? So audit.&rdquo; The audit moved the folds to the surface, where you can see them: pleats at the neck and shoulder, the muzzle, the paws, and the tail.</p>
     <p>Then I caught &ldquo;a protrusion out of front legs.&rdquo; We tucked those flaps inside, and all four feet landed on one line.</p>
     <div class="plate"><figure class=""><img src="/origami-motion/art/bear-7-legs-before-after.webp" alt="The bear's front legs before and after the flap fix" width="1600" height="1138" loading="lazy" decoding="async"><figcaption>The bear&rsquo;s front legs, before and after the flap fix.</figcaption></figure></div>
     <p>Timing came from my notes, like &ldquo;The folds take too long.&rdquo; When a curve felt &ldquo;panicky and jagged,&rdquo; I diagnosed it, and we swapped the curve.</p>
+    <div class="demo demo--paper"><div class="tabset"><div class="tablist" role="tablist" aria-label="Every bear"><button type="button" role="tab" id="Every bear-t0" aria-controls="Every bear-p0" aria-selected="true" tabindex="0">Teddy</button><button type="button" role="tab" id="Every bear-t1" aria-controls="Every bear-p1" aria-selected="false" tabindex="-1">Net</button><button type="button" role="tab" id="Every bear-t2" aria-controls="Every bear-p2" aria-selected="false" tabindex="-1">Facets</button><button type="button" role="tab" id="Every bear-t3" aria-controls="Every bear-p3" aria-selected="false" tabindex="-1">First folds</button><button type="button" role="tab" id="Every bear-t4" aria-controls="Every bear-p4" aria-selected="false" tabindex="-1">More pieces</button><button type="button" role="tab" id="Every bear-t5" aria-controls="Every bear-p5" aria-selected="false" tabindex="-1">A and B</button><button type="button" role="tab" id="Every bear-t6" aria-controls="Every bear-p6" aria-selected="false" tabindex="-1">Leg fix</button><button type="button" role="tab" id="Every bear-t7" aria-controls="Every bear-p7" aria-selected="false" tabindex="-1">Final</button></div><div class="tabbody"><div class="tabpanel" role="tabpanel" id="Every bear-p0" aria-labelledby="Every bear-t0"><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-1-teddy.mp4" poster="/origami-motion/art/bear-1-teddy-poster.jpg" width="1280" height="800" aria-label="Home page folding into a teddy"></video></figure><p class="say"><b>Nov 19.</b> My home page folds into a teddy with its arms down.</p><div class="stills"><figure class=""><img src="/origami-motion/art/bear-1-teddy-1.webp" alt="Teddy fold, early" width="560" height="350" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-1-teddy-2.webp" alt="Teddy fold, middle" width="560" height="350" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-1-teddy-3.webp" alt="Teddy fold, end" width="560" height="350" loading="lazy" decoding="async"></figure></div></div><div class="tabpanel" role="tabpanel" id="Every bear-p1" aria-labelledby="Every bear-t1" hidden><div class="stack-imgs duo"><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-2a-net.mp4" poster="/origami-motion/art/bear-2a-net-poster.jpg" width="1280" height="800" aria-label="Four-legged net before a camera fix"></video><figcaption>Before the camera fix</figcaption></figure><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-2b-net.mp4" poster="/origami-motion/art/bear-2b-net-poster.jpg" width="1280" height="800" aria-label="Four-legged net after a camera fix"></video><figcaption>After the camera fix</figcaption></figure></div><p class="say">A four-legged net, the first try at an animal on four legs.</p><div class="stills"><figure class=""><img src="/origami-motion/art/bear-2a-net-1.webp" alt="Net fold" width="560" height="350" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-2a-net-2.webp" alt="Net fold" width="560" height="350" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-2a-net-3.webp" alt="Net fold" width="800" height="500" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-2b-net-1.webp" alt="Net fold after camera fix" width="560" height="350" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-2b-net-2.webp" alt="Net fold after camera fix" width="800" height="500" loading="lazy" decoding="async"></figure></div></div><div class="tabpanel" role="tabpanel" id="Every bear-p2" aria-labelledby="Every bear-t2" hidden><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-3-facets.mp4" poster="/origami-motion/art/bear-3-facets-poster.jpg" width="1280" height="800" aria-label="Bear facets popping into place"></video></figure><p class="say">Traced facets that pop into place. Detailed, but nothing folds. This is the one I rejected.</p><div class="stills"><figure class=""><img src="/origami-motion/art/bear-3-facets-1.webp" alt="Facet bear" width="640" height="400" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-3-facets-2.webp" alt="Facet bear" width="800" height="500" loading="lazy" decoding="async"></figure></div></div><div class="tabpanel" role="tabpanel" id="Every bear-p3" aria-labelledby="Every bear-t3" hidden><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-4-first-folds.mp4" poster="/origami-motion/art/bear-4-first-folds-poster.jpg" width="1280" height="800" aria-label="First real folds, a blocky bear"></video></figure><p class="say">Right after my note: the first real folds. A blocky box bear.</p><div class="stills"><figure class=""><img src="/origami-motion/art/bear-4-first-folds-1.webp" alt="Blocky bear" width="640" height="400" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-4-first-folds-2.webp" alt="Blocky bear" width="800" height="500" loading="lazy" decoding="async"></figure></div></div><div class="tabpanel" role="tabpanel" id="Every bear-p4" aria-labelledby="Every bear-t4" hidden><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-5-more-pieces.mp4" poster="/origami-motion/art/bear-5-more-pieces-poster.jpg" width="1280" height="800" aria-label="Bear with more folded pieces"></video></figure><p class="say">More pieces, still folding.</p><div class="stills"><figure class=""><img src="/origami-motion/art/bear-5-more-pieces-1.webp" alt="Bear with more pieces" width="700" height="438" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-5-more-pieces-2.webp" alt="Bear with more pieces" width="700" height="438" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-5-more-pieces-3.webp" alt="Bear with more pieces" width="900" height="563" loading="lazy" decoding="async"></figure></div></div><div class="tabpanel" role="tabpanel" id="Every bear-p5" aria-labelledby="Every bear-t5" hidden><div class="stack-imgs duo"><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-6a-bear-a.mp4" poster="/origami-motion/art/bear-6a-bear-a-poster.jpg" width="1280" height="800" aria-label="Bear A"></video><figcaption>Bear A, the reference look</figcaption></figure><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-6b-bear-b.mp4" poster="/origami-motion/art/bear-6b-bear-b-poster.jpg" width="1280" height="800" aria-label="Bear B"></video><figcaption>Bear B, truly foldable</figcaption></figure></div><p class="say">Two bears to compare. I said neither looked intricate enough.</p><figure class=""><img src="/origami-motion/art/bear-6-compare.webp" alt="Bears A and B side by side" width="1120" height="380" loading="lazy" decoding="async"></figure></div><div class="tabpanel" role="tabpanel" id="Every bear-p6" aria-labelledby="Every bear-t6" hidden><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-7-legs-before.mp4" poster="/origami-motion/art/bear-7-legs-before-poster.jpg" width="1280" height="800" aria-label="Bear C before the leg flap fix"></video></figure><p class="say">The bear before the fix, with paper poking out of the front legs.</p><figure class=""><img src="/origami-motion/art/bear-7-legs-before-after.webp" alt="Bear C legs before and after the flap fix" width="1600" height="1138" loading="lazy" decoding="async"><figcaption>Before and after</figcaption></figure></div><div class="tabpanel" role="tabpanel" id="Every bear-p7" aria-labelledby="Every bear-t7" hidden><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/lab-bear.mp4" poster="/origami-motion/art/lab-bear-poster.jpg" width="1280" height="800" aria-label="Final bear C folding my home page"></video></figure><p class="say"><b>Nov 20.</b> The final bear, exported from Figma.</p></div></div></div></div>
   </div>
 </section>
 
-<section id="capybara">
-  <div class="sechead rv"><p class="lab">02 &mdash; Capybara</p><h2>It was originally a bear. I rolled with it.</h2></div>
+<section id="testing">
+  <div class="sechead rv"><p class="lab">05 &mdash; Testing</p><h2>Scaling it to any paper, any size.</h2></div>
   <div class="stack rv">
-    <p>The plugin started with the bear from my tests. I couldn&rsquo;t get it to look like a bear, so I changed it to a capybara. It was more original anyway. Only the name changed. The folds stayed the same.</p>
-    <div class="plate"><figure class=""><img src="/origami-motion/art/plugin-bear-stills.webp" alt="The fold in five steps while it was called bear" width="1600" height="313" loading="lazy" decoding="async"><figcaption>Saved as Bear, two minutes before the rename.</figcaption></figure></div>
-    <div class="plate"><figure class=""><img src="/origami-motion/art/plugin-capybara-stills.webp" alt="The same fold saved as capybara" width="1600" height="313" loading="lazy" decoding="async"><figcaption>The same fold, saved as Capybara. The salmon back is a separate change, in 03.</figcaption></figure></div>
-    <div class="plate narrow"><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/capybara-final.mp4" poster="/origami-motion/art/capybara-final-poster.jpg" width="1080" height="1080" aria-label="The capybara folding on marigold squiggles paper"></video><figcaption>From the Community listing video.</figcaption></figure></div>
-  </div>
-</section>
-
-<section id="back">
-  <div class="sechead rv"><p class="lab">03 &mdash; Paper back</p><h2>The back of the paper should be a real color.</h2></div>
-  <div class="stack rv">
+    <p>Origami usually starts with a square, but Figma frames come in every size. Stretching the folds to fit would break them. So the plugin folds the extra paper behind first, until the sheet is the right shape. If there is a lot extra, it pleats the ends like a fan. The plane is the exception. Its creases adapt to any sheet.</p>
+    <p>I tested tall and wide frames. Then I folded my home page at phone, tablet, square, and desktop sizes.</p>
+    <div class="plate"><figure class=""><img src="/origami-motion/art/plugin-bear-all-sizes.webp" alt="The finished bear at every tested frame size" width="1600" height="367" loading="lazy" decoding="async"><figcaption>The finished bear at every tested frame size.</figcaption></figure></div>
+    <p>If a sheet is too long and thin to fold well, the plugin says so.</p>
+    <h3>The back of the paper showed as white patches.</h3>
     <p>Paper has two sides, and folds show the back. The plugin first made it white, which showed as white patches. I asked: &ldquo;Make it an actual color, not white.&rdquo; I wanted one rule for every paper, not a fix for each color.</p>
     <div class="plate stack-imgs">
       <figure class=""><img src="/origami-motion/art/back-1-white.webp" alt="Four shapes with a white paper back" width="1600" height="395" loading="lazy" decoding="async"><figcaption>Before: a white back.</figcaption></figure>
@@ -483,43 +583,47 @@ body{overflow-wrap:break-word}
       <figure class=""><img src="/origami-motion/art/back-4-homepage-before.webp" alt="Plane folded from my home page with a near-black back" width="1096" height="403" loading="lazy" decoding="async"><figcaption>Before: the average color gave a near-black back.</figcaption></figure>
       <figure class=""><img src="/origami-motion/art/back-5-homepage-after.webp" alt="Plane folded from my home page with a warm paper back" width="1096" height="403" loading="lazy" decoding="async"><figcaption>After: the most common color gives a warm back.</figcaption></figure>
     </div>
-  </div>
-</section>
-
-<section id="panel">
-  <div class="sechead rv"><p class="lab">04 &mdash; Panel</p><h2>The panel shows real folds, not drawings.</h2></div>
-  <div class="stack rv">
-    <p>For the panel, I asked to &ldquo;Use visuals from actual origami test papers, instead of your inaccurate illustrations.&rdquo; Each tile shows a real fold. You pick a shape, set the speed and paper back, and press Fold it. A sheet that is too long and thin gets one warning.</p>
-    <div class="plate panels">
-      <figure class=""><img src="/origami-motion/art/panel-5-final-light.webp" alt="Origami Motion panel in light mode with Capybara selected" width="562" height="828" loading="lazy" decoding="async"><figcaption>Light, Capybara selected.</figcaption></figure>
-      <figure class=""><img src="/origami-motion/art/panel-6-final-dark.webp" alt="Origami Motion panel in dark mode with Present selected" width="562" height="952" loading="lazy" decoding="async"><figcaption>Dark, Present selected.</figcaption></figure>
-    </div>
-  </div>
-</section>
-
-<section id="process">
-  <div class="sechead rv"><p class="lab">05 &mdash; Process</p><h2>Every bear, and the rest of the build.</h2></div>
-  <div class="stack rv">
-    <p>Every bear I tried, from the first teddy to the final fold.</p>
-    <div class="demo demo--paper"><div class="tabset"><div class="tablist" role="tablist" aria-label="Every bear"><button type="button" role="tab" id="Every bear-t0" aria-controls="Every bear-p0" aria-selected="true" tabindex="0">Teddy</button><button type="button" role="tab" id="Every bear-t1" aria-controls="Every bear-p1" aria-selected="false" tabindex="-1">Net</button><button type="button" role="tab" id="Every bear-t2" aria-controls="Every bear-p2" aria-selected="false" tabindex="-1">Facets</button><button type="button" role="tab" id="Every bear-t3" aria-controls="Every bear-p3" aria-selected="false" tabindex="-1">First folds</button><button type="button" role="tab" id="Every bear-t4" aria-controls="Every bear-p4" aria-selected="false" tabindex="-1">More pieces</button><button type="button" role="tab" id="Every bear-t5" aria-controls="Every bear-p5" aria-selected="false" tabindex="-1">A and B</button><button type="button" role="tab" id="Every bear-t6" aria-controls="Every bear-p6" aria-selected="false" tabindex="-1">Leg fix</button><button type="button" role="tab" id="Every bear-t7" aria-controls="Every bear-p7" aria-selected="false" tabindex="-1">Final</button></div><div class="tabbody"><div class="tabpanel" role="tabpanel" id="Every bear-p0" aria-labelledby="Every bear-t0"><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-1-teddy.mp4" poster="/origami-motion/art/bear-1-teddy-poster.jpg" width="1280" height="800" aria-label="Home page folding into a teddy"></video></figure><p class="say"><b>Nov 19.</b> My home page folds into a teddy with its arms down.</p><div class="stills"><figure class=""><img src="/origami-motion/art/bear-1-teddy-1.webp" alt="Teddy fold, early" width="560" height="350" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-1-teddy-2.webp" alt="Teddy fold, middle" width="560" height="350" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-1-teddy-3.webp" alt="Teddy fold, end" width="560" height="350" loading="lazy" decoding="async"></figure></div></div><div class="tabpanel" role="tabpanel" id="Every bear-p1" aria-labelledby="Every bear-t1" hidden><div class="stack-imgs duo"><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-2a-net.mp4" poster="/origami-motion/art/bear-2a-net-poster.jpg" width="1280" height="800" aria-label="Four-legged net before a camera fix"></video><figcaption>Before the camera fix</figcaption></figure><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-2b-net.mp4" poster="/origami-motion/art/bear-2b-net-poster.jpg" width="1280" height="800" aria-label="Four-legged net after a camera fix"></video><figcaption>After the camera fix</figcaption></figure></div><p class="say">A four-legged net, the first try at an animal on four legs.</p><div class="stills"><figure class=""><img src="/origami-motion/art/bear-2a-net-1.webp" alt="Net fold" width="560" height="350" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-2a-net-2.webp" alt="Net fold" width="560" height="350" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-2a-net-3.webp" alt="Net fold" width="800" height="500" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-2b-net-1.webp" alt="Net fold after camera fix" width="560" height="350" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-2b-net-2.webp" alt="Net fold after camera fix" width="800" height="500" loading="lazy" decoding="async"></figure></div></div><div class="tabpanel" role="tabpanel" id="Every bear-p2" aria-labelledby="Every bear-t2" hidden><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-3-facets.mp4" poster="/origami-motion/art/bear-3-facets-poster.jpg" width="1280" height="800" aria-label="Bear facets popping into place"></video></figure><p class="say">Traced facets that pop into place. Detailed, but nothing folds. This is the one I rejected.</p><div class="stills"><figure class=""><img src="/origami-motion/art/bear-3-facets-1.webp" alt="Facet bear" width="640" height="400" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-3-facets-2.webp" alt="Facet bear" width="800" height="500" loading="lazy" decoding="async"></figure></div></div><div class="tabpanel" role="tabpanel" id="Every bear-p3" aria-labelledby="Every bear-t3" hidden><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-4-first-folds.mp4" poster="/origami-motion/art/bear-4-first-folds-poster.jpg" width="1280" height="800" aria-label="First real folds, a blocky bear"></video></figure><p class="say">Right after my note: the first real folds. A blocky box bear.</p><div class="stills"><figure class=""><img src="/origami-motion/art/bear-4-first-folds-1.webp" alt="Blocky bear" width="640" height="400" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-4-first-folds-2.webp" alt="Blocky bear" width="800" height="500" loading="lazy" decoding="async"></figure></div></div><div class="tabpanel" role="tabpanel" id="Every bear-p4" aria-labelledby="Every bear-t4" hidden><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-5-more-pieces.mp4" poster="/origami-motion/art/bear-5-more-pieces-poster.jpg" width="1280" height="800" aria-label="Bear with more folded pieces"></video></figure><p class="say">More pieces, still folding.</p><div class="stills"><figure class=""><img src="/origami-motion/art/bear-5-more-pieces-1.webp" alt="Bear with more pieces" width="700" height="438" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-5-more-pieces-2.webp" alt="Bear with more pieces" width="700" height="438" loading="lazy" decoding="async"></figure><figure class=""><img src="/origami-motion/art/bear-5-more-pieces-3.webp" alt="Bear with more pieces" width="900" height="563" loading="lazy" decoding="async"></figure></div></div><div class="tabpanel" role="tabpanel" id="Every bear-p5" aria-labelledby="Every bear-t5" hidden><div class="stack-imgs duo"><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-6a-bear-a.mp4" poster="/origami-motion/art/bear-6a-bear-a-poster.jpg" width="1280" height="800" aria-label="Bear A"></video><figcaption>Bear A, the reference look</figcaption></figure><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-6b-bear-b.mp4" poster="/origami-motion/art/bear-6b-bear-b-poster.jpg" width="1280" height="800" aria-label="Bear B"></video><figcaption>Bear B, truly foldable</figcaption></figure></div><p class="say">Two bears to compare. I said neither looked intricate enough.</p><figure class=""><img src="/origami-motion/art/bear-6-compare.webp" alt="Bears A and B side by side" width="1120" height="380" loading="lazy" decoding="async"></figure></div><div class="tabpanel" role="tabpanel" id="Every bear-p6" aria-labelledby="Every bear-t6" hidden><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-7-legs-before.mp4" poster="/origami-motion/art/bear-7-legs-before-poster.jpg" width="1280" height="800" aria-label="Bear C before the leg flap fix"></video></figure><p class="say">The bear before the fix, with paper poking out of the front legs.</p><figure class=""><img src="/origami-motion/art/bear-7-legs-before-after.webp" alt="Bear C legs before and after the flap fix" width="1600" height="1138" loading="lazy" decoding="async"><figcaption>Before and after</figcaption></figure></div><div class="tabpanel" role="tabpanel" id="Every bear-p7" aria-labelledby="Every bear-t7" hidden><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/lab-bear.mp4" poster="/origami-motion/art/lab-bear-poster.jpg" width="1280" height="800" aria-label="Final bear C folding my home page"></video></figure><p class="say"><b>Nov 20.</b> The final bear, exported from Figma.</p></div></div></div></div>
+    <p>I checked the final rule on nine papers and pictures, front and back. The sheet is in the Paper back tab below.</p>
+    <h3>The rest of the build</h3>
     <p>Sizes, shading, paper back, and panel, step by step.</p>
-    <div class="demo demo--paper"><div class="tabset"><div class="tablist" role="tablist" aria-label="From the plugin build"><button type="button" role="tab" id="From the plugin build-t0" aria-controls="From the plugin build-p0" aria-selected="true" tabindex="0">Sizes</button><button type="button" role="tab" id="From the plugin build-t1" aria-controls="From the plugin build-p1" aria-selected="false" tabindex="-1">Long sheets</button><button type="button" role="tab" id="From the plugin build-t2" aria-controls="From the plugin build-p2" aria-selected="false" tabindex="-1">Shading</button><button type="button" role="tab" id="From the plugin build-t3" aria-controls="From the plugin build-p3" aria-selected="false" tabindex="-1">Paper back</button><button type="button" role="tab" id="From the plugin build-t4" aria-controls="From the plugin build-p4" aria-selected="false" tabindex="-1">Panel</button><button type="button" role="tab" id="From the plugin build-t5" aria-controls="From the plugin build-p5" aria-selected="false" tabindex="-1">First capybara</button></div><div class="tabbody"><div class="tabpanel" role="tabpanel" id="From the plugin build-p0" aria-labelledby="From the plugin build-t0"><figure class=""><img src="/origami-motion/art/plugin-bear-all-sizes.webp" alt="The finished bear at every tested frame size" width="1600" height="367" loading="lazy" decoding="async"><figcaption>The finished bear at every tested frame size.</figcaption></figure><figure class=""><img src="/origami-motion/art/plugin-bear-homepage-sizes.webp" alt="Bear folding from my home page at four frame sizes" width="1400" height="1483" loading="lazy" decoding="async"><figcaption>Folding my home page at phone, tablet, square, and desktop sizes.</figcaption></figure></div><div class="tabpanel" role="tabpanel" id="From the plugin build-p1" aria-labelledby="From the plugin build-t1" hidden><figure class=""><img src="/origami-motion/art/plugin-bear-pleats.webp" alt="Bear folding on very long sheets" width="1600" height="662" loading="lazy" decoding="async"><figcaption>On very long sheets, the ends pleat behind first.</figcaption></figure></div><div class="tabpanel" role="tabpanel" id="From the plugin build-p2" aria-labelledby="From the plugin build-t2" hidden><figure class=""><img src="/origami-motion/art/plugin-shading-match.webp" alt="Plugin capybara beside the lab bear at the same moments" width="1600" height="592" loading="lazy" decoding="async"><figcaption>The plugin&rsquo;s capybara next to my lab bear at the same moments, to match the shading.</figcaption></figure><figure class=""><img src="/origami-motion/art/plugin-capybara-shaded.webp" alt="Capybara fold after the shading match" width="1600" height="313" loading="lazy" decoding="async"><figcaption>After the shading match.</figcaption></figure></div><div class="tabpanel" role="tabpanel" id="From the plugin build-p3" aria-labelledby="From the plugin build-t3" hidden><div class="stack-imgs duo"><figure class=""><img src="/origami-motion/art/plugin-bear-closeups.webp" alt="Close-up with a white back" width="1080" height="300" loading="lazy" decoding="async"><figcaption>White back</figcaption></figure><figure class=""><img src="/origami-motion/art/plugin-capybara-closeups.webp" alt="Close-up with a salmon back" width="1080" height="300" loading="lazy" decoding="async"><figcaption>Salmon back</figcaption></figure></div><figure class=""><img src="/origami-motion/art/back-3-salmon-shaded.webp" alt="All four shapes with a salmon back and matched shading" width="1600" height="396" loading="lazy" decoding="async"><figcaption>Salmon back with the matched shading.</figcaption></figure><figure class=""><img src="/origami-motion/art/back-6-all-cases.webp" alt="The paper back rule on nine papers and pictures" width="1400" height="1561" loading="lazy" decoding="async"><figcaption>The final rule on nine papers and pictures, front and back.</figcaption></figure></div><div class="tabpanel" role="tabpanel" id="From the plugin build-p4" aria-labelledby="From the plugin build-t4" hidden><figure class=""><img src="/origami-motion/art/panel-1-first.webp" alt="The earliest saved panel, light and dark" width="1600" height="394" loading="lazy" decoding="async"><figcaption>The earliest saved panel, still called Origami fold.</figcaption></figure><figure class=""><img src="/origami-motion/art/panel-2-bird-tile.webp" alt="Bird tile before and after" width="1520" height="660" loading="lazy" decoding="async"><figcaption>The bird tile, before and after it was redrawn.</figcaption></figure><figure class=""><img src="/origami-motion/art/panel-3-spacing.webp" alt="Panel spacing before and after" width="1600" height="374" loading="lazy" decoding="async"><figcaption>Spacing before and after an equal-gap pass.</figcaption></figure><div class="panels"><figure class=""><img src="/origami-motion/art/panel-4-warning.webp" alt="Panel with the long and thin warning" width="584" height="1076" loading="lazy" decoding="async"><figcaption>The warning on Nov 22. Its wording changed later.</figcaption></figure></div></div><div class="tabpanel" role="tabpanel" id="From the plugin build-p5" aria-labelledby="From the plugin build-t5" hidden><div class="plate narrow"><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/capybara-first.mp4" poster="/origami-motion/art/capybara-first-poster.jpg" width="1080" height="1080" aria-label="The earliest capybara video"></video></figure></div><p class="say">The earliest capybara video, a listing draft from Nov 23.</p><figure class=""><img src="/origami-motion/art/plugin-capybara-first-sheet.webp" alt="Frames from the earliest capybara video" width="1600" height="640" loading="lazy" decoding="async"><figcaption>Frames from that video. The second row turns to show the back.</figcaption></figure></div></div></div></div>
+    <div class="demo demo--paper"><div class="tabset"><div class="tablist" role="tablist" aria-label="From the plugin build"><button type="button" role="tab" id="From the plugin build-t0" aria-controls="From the plugin build-p0" aria-selected="true" tabindex="0">Sizes</button><button type="button" role="tab" id="From the plugin build-t1" aria-controls="From the plugin build-p1" aria-selected="false" tabindex="-1">Long sheets</button><button type="button" role="tab" id="From the plugin build-t2" aria-controls="From the plugin build-p2" aria-selected="false" tabindex="-1">Shading</button><button type="button" role="tab" id="From the plugin build-t3" aria-controls="From the plugin build-p3" aria-selected="false" tabindex="-1">Paper back</button><button type="button" role="tab" id="From the plugin build-t4" aria-controls="From the plugin build-p4" aria-selected="false" tabindex="-1">Panel</button><button type="button" role="tab" id="From the plugin build-t5" aria-controls="From the plugin build-p5" aria-selected="false" tabindex="-1">First capybara</button></div><div class="tabbody"><div class="tabpanel" role="tabpanel" id="From the plugin build-p0" aria-labelledby="From the plugin build-t0"><figure class=""><img src="/origami-motion/art/plugin-bear-homepage-sizes.webp" alt="Bear folding from my home page at four frame sizes" width="1400" height="1483" loading="lazy" decoding="async"><figcaption>Folding my home page at phone, tablet, square, and desktop sizes.</figcaption></figure></div><div class="tabpanel" role="tabpanel" id="From the plugin build-p1" aria-labelledby="From the plugin build-t1" hidden><figure class=""><img src="/origami-motion/art/plugin-bear-pleats.webp" alt="Bear folding on very long sheets" width="1600" height="662" loading="lazy" decoding="async"><figcaption>On very long sheets, the ends pleat behind first.</figcaption></figure></div><div class="tabpanel" role="tabpanel" id="From the plugin build-p2" aria-labelledby="From the plugin build-t2" hidden><figure class=""><img src="/origami-motion/art/plugin-shading-match.webp" alt="Plugin capybara beside the lab bear at the same moments" width="1600" height="592" loading="lazy" decoding="async"><figcaption>The plugin&rsquo;s capybara next to my lab bear at the same moments, to match the shading.</figcaption></figure><figure class=""><img src="/origami-motion/art/plugin-capybara-shaded.webp" alt="Capybara fold after the shading match" width="1600" height="313" loading="lazy" decoding="async"><figcaption>After the shading match.</figcaption></figure></div><div class="tabpanel" role="tabpanel" id="From the plugin build-p3" aria-labelledby="From the plugin build-t3" hidden><div class="stack-imgs duo"><figure class=""><img src="/origami-motion/art/plugin-bear-closeups.webp" alt="Close-up with a white back" width="1080" height="300" loading="lazy" decoding="async"><figcaption>White back</figcaption></figure><figure class=""><img src="/origami-motion/art/plugin-capybara-closeups.webp" alt="Close-up with a salmon back" width="1080" height="300" loading="lazy" decoding="async"><figcaption>Salmon back</figcaption></figure></div><figure class=""><img src="/origami-motion/art/back-3-salmon-shaded.webp" alt="All four shapes with a salmon back and matched shading" width="1600" height="396" loading="lazy" decoding="async"><figcaption>Salmon back with the matched shading.</figcaption></figure><figure class=""><img src="/origami-motion/art/back-6-all-cases.webp" alt="The paper back rule on nine papers and pictures" width="1400" height="1561" loading="lazy" decoding="async"><figcaption>The final rule on nine papers and pictures, front and back.</figcaption></figure></div><div class="tabpanel" role="tabpanel" id="From the plugin build-p4" aria-labelledby="From the plugin build-t4" hidden><figure class=""><img src="/origami-motion/art/panel-1-first.webp" alt="The earliest saved panel, light and dark" width="1600" height="394" loading="lazy" decoding="async"><figcaption>The earliest saved panel, still called Origami fold.</figcaption></figure><figure class=""><img src="/origami-motion/art/panel-2-bird-tile.webp" alt="Bird tile before and after" width="1520" height="660" loading="lazy" decoding="async"><figcaption>The bird tile, before and after it was redrawn.</figcaption></figure><figure class=""><img src="/origami-motion/art/panel-3-spacing.webp" alt="Panel spacing before and after" width="1600" height="374" loading="lazy" decoding="async"><figcaption>Spacing before and after an equal-gap pass.</figcaption></figure><div class="panels"><figure class=""><img src="/origami-motion/art/panel-4-warning.webp" alt="Panel with the long and thin warning" width="584" height="1076" loading="lazy" decoding="async"><figcaption>The warning on Nov 22. Its wording changed later.</figcaption></figure></div></div><div class="tabpanel" role="tabpanel" id="From the plugin build-p5" aria-labelledby="From the plugin build-t5" hidden><div class="plate narrow"><figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/capybara-first.mp4" poster="/origami-motion/art/capybara-first-poster.jpg" width="1080" height="1080" aria-label="The earliest capybara video"></video></figure></div><p class="say">The earliest capybara video, a listing draft from Nov 23.</p><figure class=""><img src="/origami-motion/art/plugin-capybara-first-sheet.webp" alt="Frames from the earliest capybara video" width="1600" height="640" loading="lazy" decoding="async"><figcaption>Frames from that video. The second row turns to show the back.</figcaption></figure></div></div></div></div>
   </div>
 </section>
 
 <section id="outcome">
   <div class="sechead rv"><p class="lab">06 &mdash; Outcome</p><h2>Live on Figma Community.</h2></div>
-  <div class="findings rv">
-    <ul class="stats">
-      <li><b>4.4K+</b><span>views on X for the animation</span></li>
-    </ul>
-  </div>
   <div class="stack rv">
-    <p>I turned an animation with 4.4K+ views on X into a Figma plugin. Its launch was reposted by well-known members of the Figma community.</p>
-    <p>I set the direction and made the calls. Claude wrote the code.</p>
+    <p>I built the plugin in three days and published it to Figma Community. Its launch post on X was reposted and quoted by well-known members of the Figma community.</p>
   </div>
+  <div class="demo demo--paper rv pf" id="pf">
+    <div class="pf-pick">
+      <div class="pf-head"><p class="pf-lab" id="pf-lab">Choose a paper</p></div>
+      <div class="pf-swatches" role="radiogroup" aria-labelledby="pf-lab">
+        <button type="button" role="radio" aria-checked="true" tabindex="0" data-paper="orange" data-name="Orange" aria-label="Orange paper"><span style="background-color:#FF4A1C"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="yellow" data-name="Yellow" aria-label="Yellow paper"><span style="background-color:#FFC53D"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="green" data-name="Green" aria-label="Green paper"><span style="background-color:#2E9E5B"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="teal" data-name="Teal" aria-label="Teal paper"><span style="background-color:#12A5A0"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="blue" data-name="Blue" aria-label="Blue paper"><span style="background-color:#2F6BFF"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="purple" data-name="Purple" aria-label="Purple paper"><span style="background-color:#7B3FE4"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="pink" data-name="Pink" aria-label="Pink paper"><span style="background-color:#FF5FA2"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="navy" data-name="Navy" aria-label="Navy paper"><span style="background-color:#14213D"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="dots" data-name="Blue dots" aria-label="Blue dots paper"><span style="background-image:url(/origami-motion/art/fold/paper-dots.webp)"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="stars" data-name="Pink stars" aria-label="Pink stars paper"><span style="background-image:url(/origami-motion/art/fold/paper-stars.webp)"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="confetti" data-name="Mint confetti" aria-label="Mint confetti paper"><span style="background-image:url(/origami-motion/art/fold/paper-confetti.webp)"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="squiggles" data-name="Marigold squiggles" aria-label="Marigold squiggles paper"><span style="background-image:url(/origami-motion/art/fold/paper-squiggles.webp)"></span></button>
+      </div>
+      <p class="pf-name" id="pf-name">Orange</p>
+    </div>
+    <div class="pf-folder">
+      <div class="tablist" role="tablist" aria-label="Shape"><button type="button" role="tab" id="pf-t0" aria-controls="pf-panel" aria-selected="true" tabindex="0" data-shape="plane">Plane</button><button type="button" role="tab" id="pf-t1" aria-controls="pf-panel" aria-selected="false" tabindex="-1" data-shape="bird">Bird</button><button type="button" role="tab" id="pf-t2" aria-controls="pf-panel" aria-selected="false" tabindex="-1" data-shape="present">Present</button><button type="button" role="tab" id="pf-t3" aria-controls="pf-panel" aria-selected="false" tabindex="-1" data-shape="capybara">Capybara</button></div>
+      <div class="tabbody"><div class="pf-panel" role="tabpanel" id="pf-panel" aria-labelledby="pf-t0">
+        <video muted loop playsinline preload="none" data-src="/origami-motion/art/fold/orange-plane.mp4" poster="/origami-motion/art/fold/orange-plane-poster.jpg" width="900" height="900" aria-label="Orange paper folding into a plane"></video>
+      </div></div>
+    </div>
+  </div>
+  <p class="todo-note rv">Choose a paper, then a shape. Watch the plugin in action.</p>
   <div class="flag flag--reflect rv d2"><h3>Reflection</h3>
-    <p>Sometimes the idea that gets attention isn&rsquo;t what you&rsquo;d expect. I noticed what people responded to and turned it into a product.</p>
+    <p>Sometimes the idea that gets attention isn&rsquo;t what you&rsquo;d expect. I tested the demand before I built the product. People asked for a tutorial, and I made it easy for them to make it themselves.</p>
     <p class="links" style="margin-top:14px">
       <a href="https://www.figma.com/community/generative-plugin/1706893807269277972/origami-motion" target="_blank" rel="noreferrer"><i class="ico">🔗</i><span class="lbl">Figma Community<span class="nav-rule" aria-hidden="true"></span></span></a>
       <span class="sep" aria-hidden="true">|</span>
@@ -537,7 +641,7 @@ body{overflow-wrap:break-word}
 
 <div class="case-actions">
   <a class="case-home" href="/" aria-label="Home: return to the portfolio">HOME <svg class="next-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2 5 H8 M5.5 2.5 L8 5 L5.5 7.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter"/></svg></a>
-  <a class="case-next" href="/personalized-descriptions/" aria-label="Next: the Personalized Descriptions case study">NEXT <svg class="next-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2 5 H8 M5.5 2.5 L8 5 L5.5 7.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter"/></svg></a>
+  <a class="case-next" href="/surprise-rail/" aria-label="Next: the Surprise Rail case study">NEXT <svg class="next-arrow" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2 5 H8 M5.5 2.5 L8 5 L5.5 7.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter"/></svg></a>
 </div>
 
 </main>
@@ -691,6 +795,48 @@ body{overflow-wrap:break-word}
       });
     });
   });
+
+  /* Outcome folder: the paper squares and the shape tabs choose one video,
+     /origami-motion/art/fold/<paper>-<shape>.mp4. Every pair has a clip. */
+  (function(){
+    var pf = document.getElementById("pf");
+    if(!pf) return;
+    var sws = [].slice.call(pf.querySelectorAll('[role="radio"]'));
+    var tabs = [].slice.call(pf.querySelectorAll('[role="tab"]'));
+    var panel = document.getElementById("pf-panel");
+    var vid = panel.querySelector("video");
+    var nameEl = document.getElementById("pf-name");
+    var paper = sws[0], shape = tabs[0], shown = "orange-plane";
+    function show(){
+      sws.forEach(function(b){ var on = b === paper; b.setAttribute("aria-checked", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
+      tabs.forEach(function(b){ var on = b === shape; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
+      panel.setAttribute("aria-labelledby", shape.id);
+      nameEl.textContent = paper.dataset.name;
+      var key = paper.dataset.paper + "-" + shape.dataset.shape;
+      if(key === shown){ return; }
+      shown = key;
+      var base = "/origami-motion/art/fold/" + key;
+      vid.setAttribute("aria-label", paper.dataset.name + " paper folding into a " + shape.textContent.toLowerCase());
+      vid.poster = base + "-poster.jpg";
+      vid.dataset.src = base + ".mp4";
+      vid.removeAttribute("src");
+      loadVideo(vid);
+    }
+    function wire(list, set){
+      list.forEach(function(b, k){
+        b.addEventListener("click", function(){ set(b); show(); });
+        b.addEventListener("keydown", function(e){
+          var d = (e.key === "ArrowRight" || e.key === "ArrowDown") ? 1 : (e.key === "ArrowLeft" || e.key === "ArrowUp") ? -1 : 0;
+          if(!d) return;
+          e.preventDefault();
+          var n = list[(k + d + list.length) % list.length];
+          set(n); show(); n.focus();
+        });
+      });
+    }
+    wire(sws, function(b){ paper = b; });
+    wire(tabs, function(b){ shape = b; });
+  })();
 
   // scroll-spy + read progress
   var links = [].slice.call(document.querySelectorAll("#jump a"));
