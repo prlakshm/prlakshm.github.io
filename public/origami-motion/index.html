@@ -130,6 +130,8 @@ h3{font-size:var(--fs-lede);line-height:1.24;font-variation-settings:"wght" 620;
 .plate img,.plate video{border:0;border-radius:8px;
   box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 28px rgba(0,0,0,.08)}
 .plate.narrow img,.plate.narrow video{max-width:440px;margin:0 auto}
+/* A fold filmed on the plate gray sits straight on the plate, with no card around it. */
+.plate.narrow video{border-radius:0;box-shadow:none}
 .reflect{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;max-width:66ch}
 .reflect li{font-family:var(--fm);font-size:var(--fs-body);line-height:1.5;color:var(--body);
   padding-left:16px;border-left:2px solid var(--rule)}
@@ -350,7 +352,7 @@ section p:not(.links) a:focus-visible{outline:2px solid var(--brass);outline-off
 .pf-swatches button:hover{transform:translateY(-1px)}
 .pf-swatches button[aria-checked="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
 .pf-swatches button:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
-.pf-panel video{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:8px;background:#f3f3ee}
+.pf-panel video{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:8px;background:#eef1f4}
 .pf-panel video[hidden]{display:none}
 /* Yarn color, on the Present tab only: a chip in the clip's bottom right corner that opens the four yarns.
    Each yarn is its own clip of the same fold, so a change swaps the clip and keeps its place in time. */
@@ -621,9 +623,9 @@ body{overflow-wrap:break-word}
         <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="green" data-yarn="blue" data-name="Green" aria-label="Green paper"><span style="background-color:#2E9E5B"></span></button>
         <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="teal" data-yarn="pink" data-name="Teal" aria-label="Teal paper"><span style="background-color:#12A5A0"></span></button>
         <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="blue" data-yarn="blue" data-name="Blue" aria-label="Blue paper"><span style="background-color:#2F6BFF"></span></button>
-        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="purple" data-yarn="silver" data-name="Purple" aria-label="Purple paper"><span style="background-color:#7B3FE4"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="purple" data-yarn="blue" data-name="Purple" aria-label="Purple paper"><span style="background-color:#7B3FE4"></span></button>
         <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="pink" data-yarn="green" data-name="Pink" aria-label="Pink paper"><span style="background-color:#FF5FA2"></span></button>
-        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="navy" data-yarn="silver" data-name="Navy" aria-label="Navy paper"><span style="background-color:#14213D"></span></button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="navy" data-yarn="blue" data-name="Navy" aria-label="Navy paper"><span style="background-color:#14213D"></span></button>
         <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="dots" data-yarn="pink" data-name="Blue dots" aria-label="Blue dots paper"><span style="background-image:url(/origami-motion/art/fold/paper-dots.webp)"></span></button>
         <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="stars" data-yarn="yellow" data-name="Pink stars" aria-label="Pink stars paper"><span style="background-image:url(/origami-motion/art/fold/paper-stars.webp)"></span></button>
         <button type="button" role="radio" aria-checked="false" tabindex="-1" data-paper="confetti" data-yarn="pink" data-name="Mint confetti" aria-label="Mint confetti paper"><span style="background-image:url(/origami-motion/art/fold/paper-confetti.webp)"></span></button>
@@ -636,7 +638,7 @@ body{overflow-wrap:break-word}
       <div class="tabbody"><div class="pf-panel" role="tabpanel" id="pf-panel" aria-labelledby="pf-t0">
         <video muted loop playsinline preload="none" data-src="/origami-motion/art/fold/orange-plane.mp4" poster="/origami-motion/art/fold/orange-plane-poster.jpg" width="900" height="900" aria-label="Orange paper folding into a plane"></video>
         <div class="pf-yarn" id="pf-yarn" hidden>
-          <div class="pf-yarn-opts" id="pf-yarn-opts" role="radiogroup" aria-label="Yarn color" hidden><button type="button" role="radio" aria-checked="false" tabindex="-1" data-yarn="yellow" data-name="Yellow" aria-label="Yellow yarn" style="--y:#FFD23F"></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-yarn="pink" data-name="Pink" aria-label="Pink yarn" style="--y:#FF3E8A"></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-yarn="blue" data-name="Light blue" aria-label="Light blue yarn" style="--y:#8FD6FF"></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-yarn="silver" data-name="Silver" aria-label="Silver yarn" style="--y:#BCC8D8"></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-yarn="green" data-name="Dark green" aria-label="Dark green yarn" style="--y:#1F6B3A"></button></div>
+          <div class="pf-yarn-opts" id="pf-yarn-opts" role="radiogroup" aria-label="Yarn color" hidden><button type="button" role="radio" aria-checked="false" tabindex="-1" data-yarn="yellow" data-name="Yellow" aria-label="Yellow yarn" style="--y:#FFD23F"></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-yarn="pink" data-name="Pink" aria-label="Pink yarn" style="--y:#FF3E8A"></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-yarn="blue" data-name="Light blue" aria-label="Light blue yarn" style="--y:#8FD6FF"></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-yarn="green" data-name="Dark green" aria-label="Dark green yarn" style="--y:#1F6B3A"></button></div>
           <button type="button" class="pf-yarn-btn" id="pf-yarn-btn" aria-haspopup="true" aria-expanded="false" aria-controls="pf-yarn-opts"><span class="pf-yarn-chip" aria-hidden="true"></span><span>Yarn color</span></button>
         </div>
       </div></div>
