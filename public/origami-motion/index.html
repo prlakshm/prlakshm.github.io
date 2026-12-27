@@ -298,7 +298,7 @@ section p:not(.links) a:focus-visible{outline:2px solid var(--brass);outline-off
 .tabpanel .say b{font-weight:400;color:var(--tab-on)}
 
 /* The top video: plain, like Textile's opening picture. */
-.hero-vid video{background:#fff}
+.hero-vid video,.demo-vid video{background:#fff}
 
 /* A post of mine on X, quoted. The link opens the post itself. */
 .xpost{margin:0;max-width:var(--measure);border:1px solid var(--rule);border-radius:14px;background:#fff;padding:16px 18px 13px}
@@ -442,6 +442,40 @@ body{overflow-wrap:break-word}
 .case-home::after{content:"";position:absolute;inset:-18px 0 -5px}
 .case-next::after{content:"";position:absolute;inset:-5px 0 -18px}
 
+/* speed:css */
+.sp-panel{--bg:#fff;--line:#e6e6e6;--text:rgba(0,0,0,.9);--text2:rgba(0,0,0,.5);width:280px;border-radius:13px;background:var(--bg);color:var(--text);font:400 11px/16px Inter,system-ui,-apple-system,sans-serif;letter-spacing:.005em;box-shadow:0 0 .5px rgba(0,0,0,.18),0 3px 8px rgba(0,0,0,.08),0 10px 28px rgba(0,0,0,.08);text-align:left}
+.sp-panel .om-top{display:flex;align-items:center;gap:10px;height:40px;padding:0 14px 0 17px;border-bottom:1px solid var(--line);font-weight:500}
+.sp-panel .om-top svg{display:block;flex:none}
+.sp-panel .om-top .dots{margin-left:auto;margin-right:3px}
+.sp-panel .om-foot{display:flex;justify-content:flex-end;padding:11px;border-top:1px solid var(--line)}
+.sp-panel .om-go{appearance:none;margin:0;height:24px;padding:0 8px;border:0;border-radius:5px;background:#0d99ff;color:#fff;font:500 11px/24px Inter,system-ui,sans-serif}
+.sp-panel .om-go:disabled{background:#d9d9d9;color:#fff}
+.sp-panel .om-top .puz{flex:none;width:13px;height:13px;background:currentColor;-webkit-mask:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAB6ElEQVR42tWW7UobURCGn0SlejGCYkUraqEqXo81kXxi1FDoBUkbXGkN/eflGCGJWbd/3oXX4+6aWAo6EM4yc+bznZkTeGNU+t8O5ux7G7gE/gC14M4h0AMiYAI0X+ukC4yAROcEqJt8ADxIPtE5BDZmcVgDxjLUBVoyMgYawLFkl6bTA2LgahoHZWFTUYR9kzXFe7AgHMtPymw0C/AbMhoDW8ZvWLlawHygdydZbiMtZfA6UoqCjDsq3abxd1SyRLJcWpaBSsBPoy/rl0WRyjVSBXKpbh1zB1yIXxUWReB2FEzYkc9waVhdewZ2Yq3dLnD0RXfGwiyXhrpYk+MmcKMS/FAnvURHFlw9L6O+dVBIC1M4SbuuZYN7mHVxXRcSlfFf6Gs4e949t8C5vk8FLhnzEeLSV/S/LcBFnY9F0Xy3AT0ouHcG3Bu2Y50/rZG6ecrr1nGxjOVRunoqtngH5rhRtBUS+0UFOxCVK86YpQrwOdj+T6gl5QhYDVZKVQY+WJTXyuh41kcyzeRjwL+y2ahZpCumszbtq1w2pYPgVU3xSmzOSvbuJEUrJxyyR5ViFzgRqADfdLYVzIVwSB3vSbcUZJJMW75BsOuw5erZxS/ttSJq21PdA/YDeRX4pXnZeu0/pDLvnf4CYQyxtKykMl8AAAAASUVORK5CYII=) center/contain no-repeat;mask:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAB6ElEQVR42tWW7UobURCGn0SlejGCYkUraqEqXo81kXxi1FDoBUkbXGkN/eflGCGJWbd/3oXX4+6aWAo6EM4yc+bznZkTeGNU+t8O5ux7G7gE/gC14M4h0AMiYAI0X+ukC4yAROcEqJt8ADxIPtE5BDZmcVgDxjLUBVoyMgYawLFkl6bTA2LgahoHZWFTUYR9kzXFe7AgHMtPymw0C/AbMhoDW8ZvWLlawHygdydZbiMtZfA6UoqCjDsq3abxd1SyRLJcWpaBSsBPoy/rl0WRyjVSBXKpbh1zB1yIXxUWReB2FEzYkc9waVhdewZ2Yq3dLnD0RXfGwiyXhrpYk+MmcKMS/FAnvURHFlw9L6O+dVBIC1M4SbuuZYN7mHVxXRcSlfFf6Gs4e949t8C5vk8FLhnzEeLSV/S/LcBFnY9F0Xy3AT0ouHcG3Bu2Y50/rZG6ecrr1nGxjOVRunoqtngH5rhRtBUS+0UFOxCVK86YpQrwOdj+T6gl5QhYDVZKVQY+WJTXyuh41kcyzeRjwL+y2ahZpCumszbtq1w2pYPgVU3xSmzOSvbuJEUrJxyyR5ViFzgRqADfdLYVzIVwSB3vSbcUZJJMW75BsOuw5erZxS/ttSJq21PdA/YDeRX4pXnZeu0/pDLvnf4CYQyxtKykMl8AAAAASUVORK5CYII=) center/contain no-repeat}
+.stack > h3.sp-head{margin-top:clamp(28px,4vw,44px)}
+.sp-list{margin:0;padding-left:1.2em;max-width:var(--measure);font-family:var(--fm);font-size:var(--fs-body);line-height:1.5;color:var(--body);display:flex;flex-direction:column;gap:6px}
+.sp-table,.sp-demo{margin:6px 0 0}
+.sp-scroll{overflow-x:auto}
+.sp-table table{width:100%;min-width:430px;border-collapse:collapse;font-family:var(--fm);font-size:var(--fs-micro);font-variant-numeric:tabular-nums;color:var(--body)}
+.sp-table th,.sp-table td{padding:9px 10px;text-align:right;border-bottom:1px solid rgba(20,26,46,.1);white-space:nowrap}
+.sp-table thead th{color:var(--soft);font-weight:400;letter-spacing:.06em}
+.sp-table tbody th{font-weight:400;color:var(--soft)}
+.sp-table tr>:first-child{text-align:left;padding-left:2px}
+.sp-table tbody tr:last-child>*{border-bottom:0}
+.sp-table figcaption,.sp-demo figcaption{margin-top:12px}
+.sp-demo{display:flex;flex-direction:column;align-items:center}
+@media (pointer:fine){.sp-panel{zoom:.9}}
+.sp-body{padding:18px 16px 16px;text-align:center;display:flex;flex-direction:column}
+.sp-big svg{display:block;width:100%;height:110px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.22))}
+.sp-title{font-size:13px;font-weight:600;margin:10px 0 2px}
+.sp-meta,.sp-row,.sp-hint{color:var(--text2)}
+.sp-bar{height:6px;border-radius:3px;background:#e6e6e6;overflow:hidden;margin:12px 0 6px}
+.sp-bar i{display:block;height:6px;width:0;background:#0d99ff;border-radius:3px;transition:width .15s linear}
+.sp-row{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.sp-row span:last-child{color:var(--text)}
+.sp-hint{margin-top:10px}
+@media (prefers-reduced-motion:reduce){.sp-bar i{transition:none}}
+/* speed:css end */
+
 /* bare green check, drawn to match the ❌ emoji beside it */
 .ok{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.22em}
 </style>
@@ -482,8 +516,8 @@ body{overflow-wrap:break-word}
   <nav class="jump" id="jump" aria-label="Sections">
     <a href="#opportunity"><span class="n">01</span>Opportunity</a>
     <a href="#idea"><span class="n">02</span>Idea</a>
-    <a href="#motion"><span class="n">03</span>Motion Design</a>
-    <a href="#plugin"><span class="n">04</span>Plugin</a>
+    <a href="#motion"><span class="n">03</span>Motion</a>
+    <a href="#plugin"><span class="n">04</span>Design</a>
     <a href="#testing"><span class="n">05</span>Testing</a>
     <a href="#outcome"><span class="n">06</span>Outcome</a>
   </nav>
@@ -551,14 +585,14 @@ body{overflow-wrap:break-word}
 </section>
 
 <section id="motion">
-  <div class="sechead rv"><p class="lab">03 &mdash; Motion Design</p><h2>Getting the folds exactly right.</h2></div>
+  <div class="sechead rv"><p class="lab">03 &mdash; Motion</p><h2>Getting the folds exactly right.</h2></div>
   <div class="stack rv">
     <h3>It was a bear before it was a capybara.</h3>
     <p>The bear was the hardest shape to figure out. Once I got it to fold like real origami, the other shapes followed suit.</p>
     <p>The trick to detailed folds was to prompt Claude Code with step-by-step instructions and a video tutorial on how to fold the origami.</p>
     <div class="two">
       <figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-3-facets.mp4" poster="/origami-motion/art/bear-3-facets-poster.jpg" width="1280" height="800" aria-label="Bear facets popping into place"></video><figcaption>1. Pieces fall from paper. ❌</figcaption></figure>
-      <figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-4-first-folds.mp4" poster="/origami-motion/art/bear-4-first-folds-poster.jpg" width="1280" height="800" aria-label="First real folds"></video><figcaption>2. Better folds. Not quite a bear. ❌</figcaption></figure>
+      <figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-4-first-folds.mp4" poster="/origami-motion/art/bear-4-first-folds-poster.jpg" width="1280" height="800" aria-label="First real folds"></video><figcaption>2. Better folds. Rough shape. ❌</figcaption></figure>
       <figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/lab-bear.mp4" poster="/origami-motion/art/lab-bear-poster.jpg" width="1280" height="800" aria-label="The final bear folding from my home page"></video><figcaption>3. Final animation. 🟡</figcaption></figure>
       <figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-8-plugin.mp4" poster="/origami-motion/art/bear-8-plugin-poster.jpg" width="1280" height="800" aria-label="The same folds in the plugin, on orange paper"></video><figcaption>4. Shipped in plugin. <svg class="ok" viewBox="0 0 16 16" role="img" aria-label="Works"><path d="M2.2 8.9 6.2 13 13.8 3" fill="none" stroke="#00B51D" stroke-width="2.7"/></svg></figcaption></figure>
     </div>
@@ -567,15 +601,54 @@ body{overflow-wrap:break-word}
 </section>
 
 <section id="plugin">
-  <div class="sechead rv"><p class="lab">04 &mdash; Plugin</p><h2>My goal was for users to be confident about the result.</h2></div>
+  <div class="sechead rv"><p class="lab">04 &mdash; Design</p><h2>My goal was for users to feel in control.</h2></div>
   <div class="stack rv">
-    <p>People can&rsquo;t see the animation until it&rsquo;s made. A shape can take up to a couple of minutes to fold, so it&rsquo;s important not to waste users&rsquo; time. My goal was simple: what they get should match what they pictured.</p>
-    <p>I did this by setting clear expectations in the plugin. Each option tile shows the real origami result.</p>
-    <p>Users can also choose the paper back and the present&rsquo;s yarn color before they fold. If a sheet is too long and thin to fold well, the &ldquo;Fold it&rdquo; button is disabled.</p>
+    <h3>Users make every decision.</h3>
+    <p>The difference between a motion plugin and keyframing by hand is that users can&rsquo;t control every step. People don&rsquo;t see the animation until it&rsquo;s made, and a fold can take up to a minute. Users should be satisfied with every fold.</p>
+    <p>I set clear expectations about what users would get and kept them in control of every decision.</p>
+    <p>Each option tile shows the real origami result, and users choose the paper back, yarn color, and speed.</p>
     <div class="plate panels">
       <figure class=""><img src="/origami-motion/art/panel-5-light-clean.webp" alt="Origami Motion panel in light mode with Capybara selected" width="559" height="828" loading="lazy" decoding="async"><figcaption>Light mode. Ready to fold.</figcaption></figure>
-      <figure class=""><img src="/origami-motion/art/panel-7-warning.webp" alt="Origami Motion panel in dark mode with a warning that the sheet is too long and thin, and Fold it turned off" width="560" height="1076" loading="lazy" decoding="async"><figcaption>Dark mode. &ldquo;Fold it&rdquo; is disabled and a warning is shown.</figcaption></figure>
+      <figure class=""><img src="/origami-motion/art/panel-7-warning.webp" alt="Origami Motion panel in dark mode with a warning that the sheet is too long and thin, and Fold it turned off" width="560" height="1076" loading="lazy" decoding="async"><figcaption>Dark mode. If the sheet is too thin, &ldquo;Fold it&rdquo; is disabled.</figcaption></figure>
     </div>
+    <!-- speed:start -->
+    <h3 class="sp-head">How I kept folding fast.</h3>
+    <p>Most of the wait is creating Figma layers and keyframes. For example, the capybara needs about 2,500 layers and 21,000 keyframes. I used a few tricks so the plugin works faster:</p>
+    <ol class="sp-list">
+      <li>It plans every fold first. This takes &lt;&#8239;1 second. Figma doesn&rsquo;t have to think and can just follow the plan.</li>
+      <li>It only animates panels that change. A panel that doesn&rsquo;t move gets no keyframes.</li>
+      <li>It skips changes too small to see. This cut the capybara&rsquo;s shade changes by about 27%.</li>
+    </ol>
+    <figure class="plate sp-table">
+      <div class="sp-scroll"><table>
+        <thead><tr><th scope="col">Sheet size</th><th scope="col">Plane</th><th scope="col">Bird</th><th scope="col">Present</th><th scope="col">Capybara</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1440 &times; 900</th><td>1.7s</td><td>2.8s</td><td>5.8s</td><td>30.5s</td></tr>
+          <tr><th scope="row">3840 &times; 2400</th><td>1.6s</td><td>3.9s</td><td>6.9s</td><td>32.1s</td></tr>
+          <tr><th scope="row">2048 &times; 2732</th><td>1.7s</td><td>2.7s</td><td>7.7s</td><td>36.0s</td></tr>
+          <tr><th scope="row">1440 &times; 3600</th><td>1.8s</td><td>2.7s</td><td>6.2s</td><td>34.6s</td></tr>
+        </tbody>
+      </table></div>
+      <figcaption>Seconds it takes for each run. Small sheets vs. big.</figcaption>
+    </figure>
+    <h3 class="sp-head">Waiting shouldn&rsquo;t feel like a black box.</h3>
+    <p>The loading menu shows how far along the progress is. The bar moves every 10 panels, and users see it working. This way, they stay in control while they wait.</p>
+    <figure class="plate sp-demo">
+      <div class="om-panel sp-panel" id="sp-panel" aria-hidden="true">
+        <div class="om-top"><i class="puz"></i>Origami Motion<svg class="dots" viewBox="0 0 16 4" width="16" height="4"><g fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="14" cy="2" r="1.5"/></g></svg><svg viewBox="0 0 10 10" width="11" height="11"><path d="M.6.6l8.8 8.8M9.4.6L.6 9.4" stroke="currentColor" stroke-width="1.1"/></svg></div>
+        <div class="sp-body">
+          <div class="sp-big" id="sp-big"><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 235.1' aria-hidden='true'><path d='M103 185.5L122.3 190.3L118.8 213.2L110.9 213.2L97.3 201.8Z' fill='#bf3a1d'/><path d='M103 185.5L109.2 187.1M109.2 187.1L122.3 190.3M118.8 213.2L110.9 213.2M97.3 201.8L103 185.5M122.3 190.3L118.8 213.2M110.9 213.2L97.3 201.8' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M122.3 190.4L109.3 189.6L108 210.9L110.9 213.3L118.8 213.3Z' fill='#bf786c'/><path d='M122.3 190.4L109.3 189.6M110.9 213.3L118.8 213.3M118.8 213.3L122.3 190.4M108 210.9L110.9 213.3M109.3 189.6L108 210.9' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M118.8 213.4L114.3 184.1L82.4 182.4L85.9 192.5L110.9 213.4Z' fill='#f99a84'/><path d='M114.3 184.1L82.4 182.4M82.4 182.4L85.9 192.5M118.8 213.4L114.3 184.1M110.9 213.4L118.8 213.4M85.9 192.5L110.9 213.4' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M96.1 209.8L80.9 207.9L83.9 183.7L92.2 184.1Z' fill='#bf3a1d'/><path d='M80.9 207.9L83.9 183.7M96.1 209.8L80.9 207.9M83.9 183.7L92.2 184.1M92.2 184.1L96.1 209.8' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M92.2 184.2L96.6 213.5L88.7 213.5L63.8 192.6L60.2 182.5Z' fill='#f1461c'/><path d='M60.2 182.5L92.2 184.2M63.8 192.6L60.2 182.5M92.2 184.2L96.6 213.5M96.6 213.5L88.7 213.5M88.7 213.5L63.8 192.6' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M106.1 183.7L105.6 186.6L113.3 187.9L114.3 184.2Z' fill='#bf786c'/><path d='M105.6 186.6L113.3 187.9M113.3 187.9L114.3 184.2M114.3 184.2L106.1 183.7' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M176.2 192L176.1 182.1L196.6 183.7L202.5 213L194.2 213Z' fill='#bf3a1d'/><path d='M176.2 192L176.1 182.1M202.5 213L194.2 213M176.1 182.1L196.6 183.7M196.6 183.7L202.5 213M194.2 213L176.2 192' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M88.6 213.1L88.5 213.4L63.7 192.6L85.6 196.2Z' fill='#e3431c'/><path d='M88.5 213.4L63.7 192.6M85.6 196.2L88.6 213.1M63.7 192.6L85.6 196.2' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M83.4 186.7L83.9 183.8L92.1 184.2L91.1 188Z' fill='#bf3a1d'/><path d='M91.1 188L83.4 186.7M92.1 184.2L91.1 188M83.9 183.8L92.1 184.2' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M83.6 209.4L79.3 199.8L85.6 196.3L88.7 213.6Z' fill='#ff4a1c'/><path d='M82.8 207.5L79.3 199.8M88.7 213.6L83.6 209.4M79.3 199.8L85.6 196.3M85.6 196.3L88.7 213.6' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M177.8 104.7L204.8 73L212.2 165.1L202.6 213.3L194.3 213.3L176.8 192.8Z' fill='#bf3a1d'/><path d='M187.7 93.1L204.8 73M176.8 192.8L177.8 104.7M212.2 165.1L202.6 213.3M202.6 213.3L194.3 213.3M194.3 213.3L176.8 192.8M184.9 96.4L187.7 93.1M177.8 104.7L184.9 96.4M204.8 73L212.2 165.1' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M177.6 128.6L199 130.9L215.2 150.8L202.7 213.4L194.3 213.4L176.8 192.9Z' fill='#f7481c'/><path d='M177.6 128.6L199 130.9M202.7 213.4L194.3 213.4M199 130.9L215.2 150.8M176.8 192.9L177.6 128.6M215.2 150.8L202.7 213.4M194.3 213.4L176.8 192.9' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M113.3 188.3L121.1 104L121.1 76.4L76.5 121L82.3 182.9Z' fill='#bf786c'/><path d='M121.1 76.4L76.5 121M76.5 121L82.3 182.9M113.3 188.3L121.1 104M82.3 182.9L113.3 188.3M121.1 104L121.1 76.4' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M311.7 165.7L294.1 164.4L287.7 134.5L336.1 121.7Z' fill='#bf3a1d'/><path d='M287.7 134.5L336.1 121.7M294.1 164.4L287.7 134.5M311.7 165.7L294.1 164.4M336.1 121.7L311.7 165.7' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M263.7 21.4L275.7 22.3L290.2 90.5L278.9 92.9Z' fill='#bf3a1d'/><path d='M275.7 22.3L290.2 90.5M290.2 90.5L278.9 92.9M263.7 21.4L275.7 22.3M278.9 92.9L263.7 21.4' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M98.9 76.4L98.9 104.1L91.1 188.4L60.1 183L54.3 121Z' fill='#c93d1d'/><path d='M54.3 121L98.9 76.4M60.1 183L54.3 121M98.9 104.1L91.1 188.4M91.1 188.4L60.1 183M98.9 76.4L98.9 104.1' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M41.7 67.5L30.2 49.1L63.4 28.4Z' fill='#f3471c'/><path d='M63.4 28.4L41.7 67.5M41.7 67.5L30.2 49.1M30.2 49.1L63.4 28.4' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M378.6 128.1L355.7 166.2L304 155.1L349.7 84.8L371 97.6Z' fill='#ff4a1c'/><path d='M378.6 128.1L355.7 166.2M304 155.1L349.7 84.8M349.7 84.8L371 97.6M355.7 166.2L304 155.1M371 97.6L378.6 128.1' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M304 155.1L311.9 165.8L354.8 88.4L349.7 84.8Z' fill='#bf786c'/><path d='M311.9 165.8L354.8 88.4M354.8 88.4L349.7 84.8M304 155.1L311.9 165.8M349.7 84.8L304 155.1' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M311.9 165.9L294.3 164.6L270.5 52.6L354.9 88.4Z' fill='#ff4a1c'/><path d='M279.1 93L270.5 52.6M270.5 52.6L354.9 88.4M311.9 165.9L294.3 164.6M294.3 164.6L279.1 93M354.9 88.4L311.9 165.9' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M287.9 134.6L299.4 132.8L304.9 158.9L294.3 164.6Z' fill='#bf3a1d'/><path d='M287.9 134.6L299.4 132.8M299.4 132.8L304.9 158.9M294.3 164.6L287.9 134.6M304.9 158.9L294.3 164.6' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M161.2 152L23.3 152L23.3 67.6L63.3 27.6L192.2 27.6Z' fill='#fc491c'/><path d='M63.3 27.6L192.2 27.6M161.2 152L23.3 152M23.3 152L23.3 67.6M23.3 67.6L63.3 27.6M192.2 27.6L161.2 152' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M305 159L271.5 156.6L263 35L280.2 42.3Z' fill='#ff4a1c'/><path d='M271.5 156.6L263 35M263 35L280.2 42.3M305 159L271.5 156.6M280.2 42.3L290.4 90.6M290.4 90.6L305 159' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M155.2 148.8L161.2 152L192.2 27.6Z' fill='#bf786c'/><path d='M161.2 152L192.2 27.6M155.2 148.8L161.2 152M192.2 27.6L155.2 148.8' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M48.2 42.7L94.4 103.1L94.4 152.1L23.3 152.1L23.3 67.6Z' fill='#bf3a1d'/><path d='M94.4 103.1L94.4 152.1M23.3 152.1L23.3 67.6M94.4 152.1L23.3 152.1M48.2 42.7L94.4 103.1M23.3 67.6L48.2 42.7' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M177.7 75.2L180.1 76.5L161.2 152.1L155.2 148.8Z' fill='#c43b1d'/><path d='M180.1 76.5L161.2 152.1M161.2 152.1L155.2 148.8M155.2 148.8L177.7 75.2' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M74 76.5L23.3 76.5L23.3 152.1L94.4 152.1L94.4 103.2Z' fill='#ff9e87'/><path d='M23.3 152.1L94.4 152.1M23.3 76.5L23.3 152.1M94.4 103.2L74 76.5M94.4 136.7L94.4 128.3M94.4 152.1L94.4 136.7M94.4 128L94.4 111.7M94.4 111.7L94.4 103.2M74 76.5L23.3 76.5' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M270.4 140.5L276 141.1L277.8 155.3L271.5 156.6Z' fill='#bf3a1d'/><path d='M270.4 140.5L276 141.1M276 141.1L277.8 155.3M277.8 155.3L271.5 156.6M271.5 156.6L270.4 140.5' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M26.6 64.2L21.4 83.4L94.4 103.2L48.2 42.7Z' fill='#eb927e'/><path d='M94.4 103.2L48.2 42.7M21.4 83.4L94.4 103.2M26.6 64.2L21.4 83.4M48.2 42.7L26.6 64.2' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M277.8 155.3L235.1 156.7L233.9 156.3L263 35Z' fill='#ff4a1c'/><path d='M233.9 156.3L263 35M277.8 155.3L235.1 156.7M263 35L277.8 155.3' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M94.4 103.2L21.4 83.4L26.6 64.2L48.1 42.7Z' fill='#ff4a1c'/><path d='M48.1 42.7L94.4 103.2M94.4 103.2L21.4 83.4M21.4 83.4L26.6 64.2M26.6 64.2L48.1 42.7' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M209.1 108.3L246.6 154.6L234.8 213.3L225.7 213.3L208.1 192.7Z' fill='#e3431c'/><path d='M208.1 192.7L209.1 108.3M246.6 154.6L234.8 213.3M234.8 213.3L225.7 213.3M225.7 213.3L208.1 192.7M209.1 108.3L246.5 154.4' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M182.8 75.8L177.8 75.3L155.2 149.1L245.9 158.6L246.5 154.4Z' fill='#d78776'/><path d='M246.5 154.4L209.1 108.3M209.1 108.3L182.8 75.8M245.9 158.6L246.5 154.4M177.8 75.3L155.2 149.1M155.2 149.1L245.9 158.6M182.8 75.8L177.8 75.3' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M245.9 158.6L155.2 149.1L192.4 27.6L263.3 35Z' fill='#ff4a1c'/><path d='M263.3 35L245.9 158.6M155.2 149.1L192.4 27.6M192.4 27.6L263.3 35M245.9 158.6L155.2 149.1' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M208.2 192.8L228.5 195.8L225.7 213.4Z' fill='#bf3a1d'/><path d='M225.7 213.4L208.2 192.8M208.2 192.8L228.5 195.8M228.5 195.8L225.7 213.4' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/><path d='M214.2 200L215.9 193.8L228.6 196L225.8 213.6Z' fill='#ff4a1c'/><path d='M225.8 213.6L214.2 200M228.6 196L225.8 213.6M214.2 200L215.9 193.8M215.9 193.8L228.6 196' fill='none' stroke='rgba(20,26,46,.45)' stroke-width='.5'/></svg></div>
+          <b class="sp-title" id="sp-title">Folding the capybara&hellip;</b>
+          <span class="sp-meta">184 panels &middot; about 30 seconds</span>
+          <div class="sp-bar"><i id="sp-fill"></i></div>
+          <div class="sp-row"><span id="sp-stage">Building panel 0 of 184</span><span id="sp-pct">0%</span></div>
+          <span class="sp-hint" id="sp-hint">When it&rsquo;s done, press play under the new frame.</span>
+        </div>
+        <div class="om-foot"><button type="button" class="om-go" id="sp-go" tabindex="-1" disabled>Fold it</button></div>
+      </div>
+      <figcaption>Loading menu while the capybara folds, sped up.</figcaption>
+    </figure>
+    <!-- speed:end -->
   </div>
 </section>
 
@@ -596,6 +669,10 @@ body{overflow-wrap:break-word}
       <figure class=""><img src="/origami-motion/art/back-4-homepage-before-clean.webp" alt="Plane folded from my home page with a near-black back" width="1096" height="335" loading="lazy" decoding="async"><figcaption>Before: the average color gave a near-black back.</figcaption></figure>
       <figure class=""><img src="/origami-motion/art/back-5-homepage-after-clean.webp" alt="Plane folded from my home page with a warm paper back" width="1096" height="335" loading="lazy" decoding="async"><figcaption>After: the most common color gives a warm back.</figcaption></figure>
     </div>
+    <figure class="demo-vid">
+      <video muted loop playsinline preload="none" data-src="/origami-motion/art/plugin-demo.mp4" poster="/origami-motion/art/plugin-demo-poster.jpg" width="1600" height="884" aria-label="In Figma, a sheet is selected, Present is picked, the yarn is set to yellow and the paper back to cream, then Fold it builds the present and it plays"></video>
+      <figcaption>Folding a present in Figma, sped up.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -737,6 +814,24 @@ body{overflow-wrap:break-word}
   }
 })();
 </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 <!-- The site footer, mounted by src/static-chrome.tsx. -->
 <div id="site-foot" style="display:contents"></div>
@@ -938,3 +1033,27 @@ body{overflow-wrap:break-word}
 })();
 
 </script>
+<script>/* speed:start */
+(function(){
+  /* The plugin's folding view, as it really reads: the bar moves every 10 panels. Its 30 seconds play here in about 6. */
+  var root = document.getElementById("sp-panel"); if(!root) return;
+  var $ = function(i){ return document.getElementById("sp-" + i); }, N = 184, steps = Math.ceil(N / 10), step = 0, timer = null, on = false;
+  function show(done){
+    var d = Math.min(N, done), p = Math.round(100 * d / N), end = d >= N;
+    $("fill").style.width = p + "%"; $("pct").textContent = p + "%";
+    $("stage").textContent = end ? "Done" : "Building panel " + d + " of " + N;
+    $("title").textContent = end ? "Capybara folded" : "Folding the capybara\u2026";
+    $("hint").textContent = end ? "Press play under the new frame." : "When it\u2019s done, press play under the new frame.";
+    $("go").textContent = end ? "Fold another" : "Fold it"; $("go").disabled = !end;
+  }
+  function run(){
+    if(!on) return;
+    if(step > steps + 6){ step = 0; $("fill").style.transition = "none"; show(0); void $("fill").offsetWidth; $("fill").style.transition = ""; timer = setTimeout(run, 700); return; }
+    show(step === 0 ? 0 : step > steps ? N : (step - 1) * 10 + 1); step++;
+    timer = setTimeout(run, step > steps ? 400 : 300);
+  }
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){ show(41); return; }
+  show(0);
+  new IntersectionObserver(function(e){ var v = e[0].isIntersecting; if(v && !on){ on = true; run(); } else if(!v && on){ on = false; clearTimeout(timer); } }, { threshold: .3 }).observe(root);
+})();
+/* speed:end */</script>
