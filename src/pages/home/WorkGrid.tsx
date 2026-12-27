@@ -60,7 +60,7 @@ const ASSET = "/home/work/";
    third on the rail, so the case study can be worked on in place.
    To launch: set ORIGAMI_LIVE to true, then update the Next links in
    public/<case study>/index.html, the list in index.html, and the sitemap. */
-const ORIGAMI_LIVE = import.meta.env.DEV;
+const ORIGAMI_LIVE = true;
 
 const ORIGAMI: Work = {
   id: "origami-motion",
