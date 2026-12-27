@@ -299,7 +299,7 @@ section p:not(.links) a:focus-visible{outline:2px solid var(--brass);outline-off
 
 /* The top video: plain, like Textile's opening picture. */
 .hero-vid video,.demo-vid video{background:#fff}
-#outcome .stack > figure.demo-vid:last-child{margin-bottom:10px}
+#outcome .stack > p:last-child{margin-bottom:10px}
 
 /* A post of mine on X, quoted. The link opens the post itself. */
 .xpost{margin:0;max-width:var(--measure);border:1px solid var(--rule);border-radius:14px;background:#fff;padding:16px 18px 13px}
@@ -455,6 +455,8 @@ body{overflow-wrap:break-word}
 .sp-panel .om-top .puz{flex:none;width:13px;height:13px;background:currentColor;-webkit-mask:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAB6ElEQVR42tWW7UobURCGn0SlejGCYkUraqEqXo81kXxi1FDoBUkbXGkN/eflGCGJWbd/3oXX4+6aWAo6EM4yc+bznZkTeGNU+t8O5ux7G7gE/gC14M4h0AMiYAI0X+ukC4yAROcEqJt8ADxIPtE5BDZmcVgDxjLUBVoyMgYawLFkl6bTA2LgahoHZWFTUYR9kzXFe7AgHMtPymw0C/AbMhoDW8ZvWLlawHygdydZbiMtZfA6UoqCjDsq3abxd1SyRLJcWpaBSsBPoy/rl0WRyjVSBXKpbh1zB1yIXxUWReB2FEzYkc9waVhdewZ2Yq3dLnD0RXfGwiyXhrpYk+MmcKMS/FAnvURHFlw9L6O+dVBIC1M4SbuuZYN7mHVxXRcSlfFf6Gs4e949t8C5vk8FLhnzEeLSV/S/LcBFnY9F0Xy3AT0ouHcG3Bu2Y50/rZG6ecrr1nGxjOVRunoqtngH5rhRtBUS+0UFOxCVK86YpQrwOdj+T6gl5QhYDVZKVQY+WJTXyuh41kcyzeRjwL+y2ahZpCumszbtq1w2pYPgVU3xSmzOSvbuJEUrJxyyR5ViFzgRqADfdLYVzIVwSB3vSbcUZJJMW75BsOuw5erZxS/ttSJq21PdA/YDeRX4pXnZeu0/pDLvnf4CYQyxtKykMl8AAAAASUVORK5CYII=) center/contain no-repeat;mask:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAAB6ElEQVR42tWW7UobURCGn0SlejGCYkUraqEqXo81kXxi1FDoBUkbXGkN/eflGCGJWbd/3oXX4+6aWAo6EM4yc+bznZkTeGNU+t8O5ux7G7gE/gC14M4h0AMiYAI0X+ukC4yAROcEqJt8ADxIPtE5BDZmcVgDxjLUBVoyMgYawLFkl6bTA2LgahoHZWFTUYR9kzXFe7AgHMtPymw0C/AbMhoDW8ZvWLlawHygdydZbiMtZfA6UoqCjDsq3abxd1SyRLJcWpaBSsBPoy/rl0WRyjVSBXKpbh1zB1yIXxUWReB2FEzYkc9waVhdewZ2Yq3dLnD0RXfGwiyXhrpYk+MmcKMS/FAnvURHFlw9L6O+dVBIC1M4SbuuZYN7mHVxXRcSlfFf6Gs4e949t8C5vk8FLhnzEeLSV/S/LcBFnY9F0Xy3AT0ouHcG3Bu2Y50/rZG6ecrr1nGxjOVRunoqtngH5rhRtBUS+0UFOxCVK86YpQrwOdj+T6gl5QhYDVZKVQY+WJTXyuh41kcyzeRjwL+y2ahZpCumszbtq1w2pYPgVU3xSmzOSvbuJEUrJxyyR5ViFzgRqADfdLYVzIVwSB3vSbcUZJJMW75BsOuw5erZxS/ttSJq21PdA/YDeRX4pXnZeu0/pDLvnf4CYQyxtKykMl8AAAAASUVORK5CYII=) center/contain no-repeat}
 .stack > h3.sp-head{margin-top:clamp(28px,4vw,44px)}
 .stack > h3.ag-head{margin-top:24px}
+.stack > p + .plate.panels,.stack > p + .plate.stack-imgs.swatches{margin-top:6px}
+.stack > h3.ag-head + figure.demo-vid{margin-top:0}
 .trio:has(+ h3.ag-head){margin-bottom:0}
 .stack > p.sp-lead{margin-top:clamp(10px,1.6vw,18px)}
 .sp-list{margin:0;padding-left:1.2em;max-width:var(--measure);font-family:var(--fm);font-size:var(--fs-body);line-height:1.5;color:var(--body);display:flex;flex-direction:column;gap:6px}
@@ -484,7 +486,9 @@ body{overflow-wrap:break-word}
 .plate.sheets .sheet-row video{width:100%;height:auto;display:block;box-shadow:none;border-radius:0;background:#f1f3f6}
 .plate.swatches img{box-shadow:none;border-radius:0;background:none}
 .plate.stack-imgs.swatches{gap:clamp(18px,2.4vw,28px)}
-.sheet-cell{position:relative}
+.sheet-frame{position:relative}
+.plate.sheets > figcaption{margin-top:20px}
+.plate .sheet-dim{margin:8px 0 0;text-align:center;font-family:var(--fm);font-size:var(--fs-micro);line-height:1.3;color:var(--soft);white-space:nowrap}
 .sheet-goal{position:absolute;outline:1.5px solid rgba(23,23,23,.55);outline-offset:1px;border-radius:0;pointer-events:none}
 @media (max-width:620px){.sheet-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* speed:css end */
@@ -531,7 +535,7 @@ body{overflow-wrap:break-word}
     <a href="#idea"><span class="n">02</span>Idea</a>
     <a href="#motion"><span class="n">03</span>Motion</a>
     <a href="#plugin"><span class="n">04</span>Design</a>
-    <a href="#testing"><span class="n">05</span>Testing</a>
+    <a href="#testing"><span class="n">05</span>Edge cases</a>
     <a href="#outcome"><span class="n">06</span>Outcome</a>
   </nav>
   <div class="prog" id="prog">
@@ -570,7 +574,7 @@ body{overflow-wrap:break-word}
       <ul class="stats"><li><b>4.4K+</b><span>views on X</span></li></ul>
       <div class="proof-quote"><svg class="tq-icon" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="30" r="13"/><path d="M14 72c3-14 13-22 26-22s23 8 26 22"/></svg><q>How do you do this in Figma motion would love a tutorial</q></div>
     </div>
-    <p>People loved the animations and asked how to make them. I wanted to give people an easy way to do it themselves.</p>
+    <p>People asked how to make the animations, and I wanted to give them an easy way to do it themselves.</p>
     <div class="plate plate--post">
     <figure class="xpost xpost--full">
       <div class="xp-head">
@@ -613,6 +617,8 @@ body{overflow-wrap:break-word}
       <figure class=""><video muted loop playsinline preload="none" data-src="/origami-motion/art/bear-8-plugin.mp4" poster="/origami-motion/art/bear-8-plugin-poster.jpg" width="1280" height="800" aria-label="The same folds in the plugin, on orange paper"></video><figcaption>4. Shipped in plugin. <svg class="ok" viewBox="0 0 16 16" role="img" aria-label="Works"><path d="M2.2 8.9 6.2 13 13.8 3" fill="none" stroke="#00B51D" stroke-width="2.7"/></svg></figcaption></figure>
     </div>
     <p>The final shape looked more like a capybara than a bear. The folds were already good, so I didn&rsquo;t want to force a change. I renamed it instead, and it gave the plugin more personality.</p>
+    <h3 class="ag-head">Timing mattered just as much as how it folds.</h3>
+    <p>When animations ran too long, I made some folds happen simultaneously. I also added short holds, so body parts could start and finish at the same time.</p>
   </div>
 </section>
 
@@ -621,7 +627,7 @@ body{overflow-wrap:break-word}
   <div class="stack rv">
     <h3>Users make every decision.</h3>
     <p>The difference between a motion plugin and keyframing by hand is that users can&rsquo;t control every step. People don&rsquo;t see the animation until it&rsquo;s made, and folding can take over 15 seconds. I wanted every run to feel worth it.</p>
-    <p>So I set clear expectations about what users would get and kept them in control of every decision.</p>
+    <p>So I set clear expectations about what users would get and kept them in the driver&rsquo;s seat.</p>
     <p>Each option tile shows the real origami result, and users choose the paper back, yarn color, and speed.</p>
     <div class="plate panels">
       <figure class=""><img src="/origami-motion/art/panel-5-light-clean.webp" alt="Origami Motion panel in light mode with Capybara selected" width="559" height="828" loading="lazy" decoding="async"><figcaption>Light mode. Ready to fold.</figcaption></figure>
@@ -659,19 +665,24 @@ body{overflow-wrap:break-word}
       <figcaption>Seconds on a MacBook. Sheet size barely changes time.</figcaption>
     </figure>
     <!-- speed:end -->
+    <h3 class="ag-head">The full flow, start to finish.</h3>
+    <figure class="demo-vid">
+      <video muted loop playsinline preload="none" data-src="/origami-motion/art/plugin-demo.mp4" poster="/origami-motion/art/plugin-demo-poster.jpg" width="1600" height="884" aria-label="In Figma, a sheet is selected, Present is picked, the yarn is set to yellow and the paper back to cream, then Fold it builds the present and it plays"></video>
+      <figcaption>Demo of Origami Motion plugin in Figma.</figcaption>
+    </figure>
   </div>
 </section>
 
 <section id="testing">
-  <div class="sechead rv"><p class="lab">05 &mdash; Testing</p><h2>Any paper, any size.</h2></div>
+  <div class="sechead rv"><p class="lab">05 &mdash; Edge cases</p><h2>Any paper, any size.</h2></div>
   <div class="stack rv">
     <p>Origami usually starts with a square, and my wider shapes start with an 8:5 rectangle. But Figma frames come in every size. The plugin folds the extra paper behind until the sheet is the right shape.</p>
     <figure class="plate sheets">
       <div class="sheet-row">
-        <div class="sheet-cell"><video muted loop playsinline preload="none" data-src="/origami-motion/art/sheet-mobile.mp4" poster="/origami-motion/art/sheet-mobile-poster.jpg" width="560" height="560" aria-label="Orange 393 by 852 mobile sheet turns a quarter turn, then folds its sides behind into the outlined shape"></video><span class="sheet-goal" style="left:18.57%;top:28.57%;width:62.86%;height:38.93%" aria-hidden="true"></span></div>
-        <div class="sheet-cell"><video muted loop playsinline preload="none" data-src="/origami-motion/art/sheet-desktop.mp4" poster="/origami-motion/art/sheet-desktop-poster.jpg" width="560" height="560" aria-label="Orange 1440 by 1024 desktop sheet folds thin top and bottom strips behind into the outlined shape, no turn"></video><span class="sheet-goal" style="left:10.36%;top:22.86%;width:79.64%;height:50%" aria-hidden="true"></span></div>
-        <div class="sheet-cell"><video muted loop playsinline preload="none" data-src="/origami-motion/art/sheet-video.mp4" poster="/origami-motion/art/sheet-video-poster.jpg" width="560" height="560" aria-label="Orange 1920 by 1080 video sheet folds thin left and right strips behind into the outlined shape, no turn"></video><span class="sheet-goal" style="left:14.29%;top:25.71%;width:71.79%;height:44.64%" aria-hidden="true"></span></div>
-        <div class="sheet-cell"><video muted loop playsinline preload="none" data-src="/origami-motion/art/sheet-reel.mp4" poster="/origami-motion/art/sheet-reel-poster.jpg" width="560" height="560" aria-label="Orange 1080 by 1920 reel sheet turns a quarter turn, then folds its sides behind into the outlined shape"></video><span class="sheet-goal" style="left:14.64%;top:26.07%;width:70.71%;height:43.93%" aria-hidden="true"></span></div>
+        <div class="sheet-cell"><div class="sheet-frame"><video muted loop playsinline preload="none" data-src="/origami-motion/art/sheet-mobile.mp4" poster="/origami-motion/art/sheet-mobile-poster.jpg" width="560" height="560" aria-label="Orange 393 by 852 mobile sheet turns a quarter turn, then folds its sides behind into the outlined shape"></video><span class="sheet-goal" style="left:18.57%;top:28.57%;width:62.86%;height:38.93%" aria-hidden="true"></span></div><p class="sheet-dim">Mobile 393 &times; 852</p></div>
+        <div class="sheet-cell"><div class="sheet-frame"><video muted loop playsinline preload="none" data-src="/origami-motion/art/sheet-desktop.mp4" poster="/origami-motion/art/sheet-desktop-poster.jpg" width="560" height="560" aria-label="Orange 1440 by 1024 desktop sheet folds thin top and bottom strips behind into the outlined shape, no turn"></video><span class="sheet-goal" style="left:10.36%;top:22.86%;width:79.64%;height:50%" aria-hidden="true"></span></div><p class="sheet-dim">Desktop 1440 &times; 1024</p></div>
+        <div class="sheet-cell"><div class="sheet-frame"><video muted loop playsinline preload="none" data-src="/origami-motion/art/sheet-video.mp4" poster="/origami-motion/art/sheet-video-poster.jpg" width="560" height="560" aria-label="Orange 1920 by 1080 video sheet folds thin left and right strips behind into the outlined shape, no turn"></video><span class="sheet-goal" style="left:14.29%;top:25.71%;width:71.79%;height:44.64%" aria-hidden="true"></span></div><p class="sheet-dim">Video 1920 &times; 1080</p></div>
+        <div class="sheet-cell"><div class="sheet-frame"><video muted loop playsinline preload="none" data-src="/origami-motion/art/sheet-reel.mp4" poster="/origami-motion/art/sheet-reel-poster.jpg" width="560" height="560" aria-label="Orange 1080 by 1920 reel sheet turns a quarter turn, then folds its sides behind into the outlined shape"></video><span class="sheet-goal" style="left:14.64%;top:26.07%;width:70.71%;height:43.93%" aria-hidden="true"></span></div><p class="sheet-dim">Reel 1080 &times; 1920</p></div>
       </div>
       <figcaption>Sheet turns if it saves more paper. The rest folds behind.</figcaption>
     </figure>
@@ -692,10 +703,6 @@ body{overflow-wrap:break-word}
   <div class="stack rv">
     <p>I built the plugin in three days and published it to Figma Community. Its launch post on X was reposted and quoted by well-known members of the Figma community.</p>
     <p>If you have any shape requests, let me know and I can add them!</p>
-    <figure class="demo-vid">
-      <video muted loop playsinline preload="none" data-src="/origami-motion/art/plugin-demo.mp4" poster="/origami-motion/art/plugin-demo-poster.jpg" width="1600" height="884" aria-label="In Figma, a sheet is selected, Present is picked, the yarn is set to yellow and the paper back to cream, then Fold it builds the present and it plays"></video>
-      <figcaption>Demo of Origami Motion plugin in Figma.</figcaption>
-    </figure>
   </div>
   <div class="demo demo--paper rv pf" id="pf">
     <div class="pf-pick">
@@ -729,7 +736,7 @@ body{overflow-wrap:break-word}
   </div>
   <p class="todo-note rv">Choose a paper, then a shape. Watch the plugin in action!</p>
   <div class="flag flag--reflect rv d2"><h3>Reflection</h3>
-    <p>Sometimes the idea that gets attention isn&rsquo;t what you&rsquo;d expect. I tested the demand before I built the product. People asked for a tutorial, and I made it easy for them to make it themselves.</p>
+    <p>Sometimes the idea that gets attention isn&rsquo;t what you&rsquo;d expect. I tested the demand before I built the product. People asked for a tutorial, and I made it easy for them to make their own.</p>
     <p class="links" style="margin-top:14px">
       <a href="https://www.figma.com/community/generative-plugin/1706893807269277972/origami-motion" target="_blank" rel="noreferrer"><i class="ico">🔗</i><span class="lbl">Figma Community<span class="nav-rule" aria-hidden="true"></span></span></a>
       <span class="sep" aria-hidden="true">|</span>
