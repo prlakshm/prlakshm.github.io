@@ -55,9 +55,8 @@ type Work = {
 const ASSET = "/home/work/";
 
 /* Origami Motion while its case study is being written.
-   On the live site it is last on the rail, tagged Coming soon, and opens the
-   plugin on Figma Community. On the local dev server it is the finished card,
-   third on the rail, so the case study can be worked on in place.
+   Coming soon, it is last on the rail, tagged, and opens the
+   plugin on Figma Community. Live, it is the finished card, still last.
    To launch: set ORIGAMI_LIVE to true, then update the Next links in
    public/<case study>/index.html, the list in index.html, and the sitemap. */
 const ORIGAMI_LIVE = true;
@@ -100,15 +99,16 @@ const OTHER_CASE_STUDIES: Work[] = [
     posterAlt: "HBO Max poster: a chrome HBO Max logo.",
   },
   {
-    id: "textile",
-    demo: "/textile/art/hero-split.webp?v=3",
-    title: "Turning layers into cross stitch or quilt patterns, 400+ users",
-    tag: "Textile · figma shader · 2026",
-    href: "/textile/",
-    tint: ["#e6e2cc", "#b9b594"],
-    loopBg: "#efede2",
+    id: "mixr",
+    demo: "/home/work/wide/mixr-sfx-fit.webp",
+    demoFit: true,
+    title: "Building a DJ app for beginners, live on App Store",
+    tag: "Mixr · iOS DJ App · 2026",
+    href: "/mixr/",
+    tint: ["#ff5fa2", "#38c6ff"],
+    loopBg: "#0a0c18",
     badge: "read",
-    posterAlt: "Textile poster: black cross-stitch flowers on cream beside the word Textile repeated sideways in red.",
+    posterAlt: "Mixr poster: MIXR DJ App set over glass tiles of heat-map colour.",
   },
   {
     id: "surprise-eye",
@@ -122,23 +122,20 @@ const OTHER_CASE_STUDIES: Work[] = [
     posterAlt: "Surprise Rail poster: a wide eye in a black burst, with SURPRISE and RAIL in cut-paper letters.",
   },
   {
-    id: "mixr",
-    demo: "/home/work/wide/mixr-sfx-fit.webp",
-    demoFit: true,
-    title: "Building a DJ app for beginners, live on App Store",
-    tag: "Mixr · iOS DJ App · 2026",
-    href: "/mixr/",
-    tint: ["#ff5fa2", "#38c6ff"],
-    loopBg: "#0a0c18",
+    id: "textile",
+    demo: "/textile/art/hero-split.webp?v=3",
+    title: "Turning layers into cross stitch or quilt patterns, 400+ users",
+    tag: "Textile · figma shader · 2026",
+    href: "/textile/",
+    tint: ["#e6e2cc", "#b9b594"],
+    loopBg: "#efede2",
     badge: "read",
-    posterAlt: "Mixr poster: MIXR DJ App set over glass tiles of heat-map colour.",
+    posterAlt: "Textile poster: black cross-stitch flowers on cream beside the word Textile repeated sideways in red.",
   },
 ];
 
-/* Third when live, last while coming soon. */
-const CASE_STUDIES: Work[] = ORIGAMI_LIVE
-  ? [...OTHER_CASE_STUDIES.slice(0, 2), ORIGAMI, ...OTHER_CASE_STUDIES.slice(2)]
-  : [...OTHER_CASE_STUDIES, ORIGAMI_SOON];
+/* Strongest first. Origami Motion closes the rail, live or coming soon. */
+const CASE_STUDIES: Work[] = [...OTHER_CASE_STUDIES, ORIGAMI_LIVE ? ORIGAMI : ORIGAMI_SOON];
 
 /* Off the wall, in the retired box. The pages still live at /figma/ and /codex/. */
 export const CONCEPTS_ARCHIVE: Work[] = [
